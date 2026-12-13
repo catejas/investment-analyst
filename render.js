@@ -10412,7 +10412,316 @@ function finderDeepBlock(x, dd, K){
   return out;
 }
 
-global.EQDocs = { buildDeck:buildDeck, buildEventNote:buildEventNote, buildResultNote:buildResultNote, buildTearSheetDoc:buildTearSheetDoc, buildCompany:buildCompany, buildExec:buildExec, buildUpdate:buildUpdate, buildFinder:buildFinder,
+
+/* ===================== Build 53: Mutual Fund Research =====================
+   Two documents from the weekly fund study (data/funds, computed from AMFI
+   NAVs) and the research tool's reply:
+     buildFundScreen   every scheme type ranked, the Top 5 and why
+     buildFundCompare  each Top 5 type's funds compared across fund houses
+   Every chart carries a reading, "What it shows", in plain words. */
+var FPER = [['r6m', '6 Months'], ['r1y', '1 Year'], ['r3y', '3 Years'], ['r5y', '5 Years']];
+var FGRP = { equity: 'Equity', hybrid: 'Hybrid', index: 'Index Funds & ETFs', debt: 'Debt' };
+function fPct(v, dp){ return v == null || isNaN(v) ? '—' : (v > 0 ? '+' : '') + n(v, dp == null ? 1 : dp) + '%'; }
+function fNum(v, dp){ return v == null || isNaN(v) ? '—' : n(v, dp == null ? 2 : dp); }
+function fDmy(iso){ var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? m[3] + '-' + m[2] + '-' + m[1] : S(iso); }
+function fMed(st, k){ return st && st[k] ? st[k].median : null; }
+function fPctFmt(v){ return (v > 0 ? '+' : '') + n(v, 0) + '%'; }
+function fShort(nm){ return S(nm).replace(/ \(Solution Oriented\)/, '').replace(/Balanced Advantage \/ Dynamic Asset Allocation/, 'Balanced Advantage').replace(/International \(Overseas FoF & ETFs\)/, 'International')
+  .replace(/Index Funds · Debt & Target Maturity/, 'Index · Debt').replace(/Index Funds · Equity/, 'Index · Equity').replace(/Gilt with 10-Year Constant Maturity/, 'Gilt 10-Yr CM').replace(/Medium to Long Duration/, 'Medium-Long Dur.'); }
+function fMonths(asOf, n){ var m = /^(\d{4})-(\d{2})/.exec(S(asOf)); if(!m) return [];
+  var y = +m[1], mo = +m[2], out = [], MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  for(var i = n; i >= 0; i--){ var t = mo - 1 - i, yy = y + Math.floor(t / 12), mm = ((t % 12) + 12) % 12; out.push(MN[mm] + ' ' + String(yy).slice(2)); }
+  return out; }
+function fStrength(p){
+  var L = { returns: 'returns', riskAdj: 'return for the risk taken', consistency: 'consistency', downside: 'protection in falls', outlook: 'outlook', cost: 'low cost' };
+  var ks = Object.keys(p || {}).filter(function(k){ return p[k] != null; });
+  var hi = ks.filter(function(k){ return p[k] >= 70; }).map(function(k){ return L[k]; });
+  var lo = ks.filter(function(k){ return p[k] < 35; }).map(function(k){ return L[k]; });
+  return (hi.length ? 'strong on ' + hi.join(', ') : 'no pillar above 70') + (lo.length ? '; weak on ' + lo.join(', ') : '');
+}
+
+function buildFundScreen(p, lang){
+  lang = lang || 'en';
+  var F = (p && p.fund) || {}, R = arr(F.ranked), T = arr(F.top), K = CH_(), out = '', no = 0;
+  var DOC = 'Scheme Type Screen';
+  function S3(t){ no += 1; return sec(no < 10 ? '0' + no : String(no), t); }
+  var plan = F.plan === 'regular' ? 'Regular' : 'Direct', byKey = {};
+  R.forEach(function(r){ byKey[r.key] = r; });
+  var top = T.map(function(k){ return byKey[k]; }).filter(Boolean);
+  var W = F.weights || {}, PL = F.pillars || [];
+  if(window.EQCharts) window.EQCharts.resetFigures();
+  var leadIn = '<div style="height:3mm"></div>'
+    + '<div class="eyebrow en">' + e(DOC) + ' &nbsp;·&nbsp; Indian mutual funds &nbsp;·&nbsp; open-ended, growth option &nbsp;·&nbsp; ' + e(plan) + ' plans</div>'
+    + '<h1 class="en" style="margin-top:1.5mm;font-size:17pt">Mutual Fund Research</h1>'
+    + '<div class="mut" style="margin-top:1mm;font-size:7.9pt">NAVs to ' + e(fDmy(F.asOf)) + ' &nbsp;·&nbsp; ' + countOf(R.length, 'scheme type', 'scheme types')
+      + ' &nbsp;·&nbsp; ' + n(F.schemes || 0) + ' schemes (Direct and Regular) &nbsp;·&nbsp; returns over 6 months, 1, 3 and 5 years</div>'
+    + '<div style="height:.9mm;background:var(--accent);width:22mm;margin:3mm 0 4mm"></div>'
+    + '<div class="vb"><div class="h">Top 5 Scheme Types' + (F.approved ? ' · approved ' + e(fDmy(F.approved)) : '') + (F.topFrom && F.topFrom !== 'all' ? ' · from ' + e(FGRP[F.topFrom] || F.topFrom) : '') + '</div><div class="c"><div class="v">'
+      + (top.length ? top.map(function(x){ return e(x.name); }).join(' · ') : 'No scheme type has three years of NAVs yet') + '</div>'
+      + (top.length ? '<div class="lead" style="margin-top:2mm">' + top.map(function(x){ return e(fShort(x.name)) + ' ' + n(x.score, 1); }).join(' &nbsp;|&nbsp; ') + ' &nbsp;·&nbsp; out of 100, against the other types of the same group</div>' : '')
+      + '</div></div>';
+
+  /* 01 the bottom line */
+  var bl = top.map(function(x, i){ var s = x.st || {};
+    return '<b>' + (i + 1) + '. ' + e(x.name) + '</b> (' + e(FGRP[x.group] || '') + ') · scored ' + n(x.score, 1) + '. The median ' + plan + ' plan returned '
+      + fPct(fMed(s, 'r6m')) + ' over 6 months, ' + fPct(fMed(s, 'r1y')) + ' over a year, ' + fPct(fMed(s, 'r3y')) + ' a year over 3 years'
+      + (fMed(s, 'r5y') != null ? ' and ' + fPct(fMed(s, 'r5y')) + ' a year over 5' : '') + '; ' + e(fStrength(x.pillars)) + '.'
+      + (x.outlook ? ' Outlook from the research: <b>' + e(x.outlook.view) + '</b>, ' + e(x.outlook.why) : ''); });
+  var groupsIn = {}; top.forEach(function(x){ groupsIn[x.group] = 1; });
+  if(top.length && Object.keys(groupsIn).length === 1)
+    bl.push('The five are drawn from ' + e(FGRP[top[0].group] || top[0].group) + ' types. Each type is scored against the other types of its own group: equity against equity, debt against debt. Across groups a comparison of risk says little (a money market fund barely moves, so it would always look safest), so each group has its own ranking below, and the leaders of every group are listed later in this report.');
+  out += S3('The Bottom Line') + (bl.length ? updList(bl) : '<div class="lead"><p>The fund study has not yet been loaded.</p></div>');
+
+  /* 02 returns, Top 5 */
+  if(top.length && K){
+    out += S3('How the Top 5 Have Returned')
+      + K.columns({ title: 'Median ' + plan + ' plan return, by period', source: 'AMFI NAVs; computed by the application', unit: '%', xTitle: 'Scheme Type',
+          categories: top.map(function(x){ return fShort(x.name); }), yFmt: fPctFmt,
+          series: FPER.map(function(pr){ return { name: pr[1], values: top.map(function(x){ return fMed(x.st, pr[0]); }) }; }),
+          note: (function(){ var b = top.slice().sort(function(a, c){ return (fMed(c.st, 'r3y') || -99) - (fMed(a.st, 'r3y') || -99); })[0];
+            var r6 = top.filter(function(x){ return fMed(x.st, 'r6m') != null && fMed(x.st, 'r1y') != null && fMed(x.st, 'r6m') * 2 < fMed(x.st, 'r1y') - 4; });
+            return 'Six months and one year are shown as the gain over the period; three and five years as a yearly rate. ' + (b ? b.name + ' leads over three years at ' + fPct(fMed(b.st, 'r3y')) + ' a year. ' : '')
+              + (r6.length ? 'The last six months have been slower than the year for ' + r6.map(function(x){ return fShort(x.name); }).join(', ') + ', so the recent pace is below the longer trend.' : 'The recent six months keep pace with the year in each of them.'); })() })
+      + K.lines({ title: 'What ₹10,000 became over five years: the median scheme of each type', source: 'AMFI NAVs; median of each type’s ' + plan + ' plans, rebased',
+          categories: fMonths(F.asOf, 60), unit: '₹', wide: true, yFmt: function(v){ return n(v, 0); },
+          series: top.map(function(x){ return { name: fShort(x.name), values: arr(x.st && x.st.growth) }; }).filter(function(s){ return s.values.length; }),
+          note: (function(){ var L = top.map(function(x){ var g = arr(x.st && x.st.growth); return [x, g[g.length - 1]]; }).filter(function(y){ return y[1] != null; }).sort(function(a, c){ return c[1] - a[1]; });
+            return L.length ? 'At the median, ₹10,000 placed five years ago is ₹' + n(L[0][1], 0) + ' in ' + fShort(L[0][0].name) + (L.length > 1 ? ' and ₹' + n(L[L.length - 1][1], 0) + ' in ' + fShort(L[L.length - 1][0].name) : '')
+              + '. Where a line starts late, the type had too few schemes five years ago. The median scheme is a guide; the fund you pick can sit well above or below it.' : ''; })() });
+  }
+
+  /* 03 the whole field */
+  var eligible = R.filter(function(r){ return r.eligible; });
+  /* The charts follow the Top 5's own group (equity, unless the reader chose another), in its own order. */
+  var tg = {}; top.forEach(function(x){ tg[x.group] = 1; });
+  var focus = eligible.filter(function(r){ return tg[r.group]; }).sort(function(a, b){ return (a.group === b.group ? 0 : a.group < b.group ? -1 : 1) || (a.groupRank || 0) - (b.groupRank || 0); });
+  if(!focus.length) focus = eligible;
+  var focusName = Object.keys(tg).length === 1 ? (FGRP[Object.keys(tg)[0]] || '') + ' ' : '';
+  if(K && eligible.length){
+    var heat = focus.slice(0, 22);
+    out += S3('Every Scheme Type, Returns at a Glance')
+      + K.heatgrid({ title: 'Every ' + focusName + 'scheme type: median ' + plan + ' plan return, % (6 months and 1 year absolute; 3 and 5 years a year)', source: 'AMFI NAVs; computed by the application', corner: 'Scheme Type',
+          columns: FPER.map(function(pr){ return pr[1]; }),
+          rows: heat.map(function(r){ return { label: fShort(r.name), cells: FPER.map(function(pr){ var v = fMed(r.st, pr[0]); return { value: v, text: v == null ? '—' : fPct(v) }; }) }; }),
+          note: 'The ' + heat.length + ' ' + focusName.toLowerCase() + 'types, in their ranking order. Darker is higher. A type high on every column has done well in every market of the last five years; one dark only on the left has had a strong recent run that its longer record does not yet show.' });
+  }
+  out += '<div class="lead"><p>The full ranking follows, grouped as SEBI groups the schemes, with each type’s rank in its group. The score combines the five pillars below, each a percentile against the other types of the same group (100 is the best of them).</p></div>';
+  Object.keys(FGRP).forEach(function(g){
+    var G = R.filter(function(r){ return r.group === g; }); if(!G.length) return;
+    out += '<h3 class="en" style="margin:3mm 0 1mm">' + e(FGRP[g]) + '</h3>'
+      + tbl(['Rank', 'Scheme Type', 'Schemes', '6 M', '1 Y', '3 Y', '5 Y', 'Sharpe', 'Worst Fall', 'Score'], G.map(function(r){ var s = r.st || {};
+          return { cells: [r.eligible ? String(r.groupRank || r.rank) : '—', (T.indexOf(r.key) >= 0 ? '<b>' : '') + e(r.name) + (T.indexOf(r.key) >= 0 ? '</b>' : '') + (r.why ? '<br><span class="mut">' + e(r.why) + '</span>' : ''),
+            n(s.schemes || 0), fPct(fMed(s, 'r6m')), fPct(fMed(s, 'r1y')), fPct(fMed(s, 'r3y')), fPct(fMed(s, 'r5y')), fNum(s.sharpe), fPct(s.fall3y, 0), r.score == null ? '—' : n(r.score, 1)] }; }),
+        { num: [0, 2, 3, 4, 5, 6, 7, 8, 9], widths: ['7%', '27%', '8%', '8%', '8%', '8%', '8%', '8%', '9%', '9%'], chunk: 24 });
+  });
+
+  /* 04 risk against return */
+  if(K && eligible.length){
+    var pts = eligible.filter(function(r){ return r.st && r.st.vol != null && fMed(r.st, 'r3y') != null; });
+    out += S3('Return for the Risk Taken')
+      + K.scatter({ title: 'Three-year return against volatility, every scheme type', source: 'AMFI NAVs; medians of each type’s ' + plan + ' plans', wide: true,
+          xLabel: 'Volatility, % a year (weekly, 3 years)', yLabel: 'Return, % a year (3 years)', xRange: [0, 25], yRange: [0, 25], shade: 'tl',
+          points: pts.map(function(r){ return { x: r.st.vol, y: fMed(r.st, 'r3y'), label: T.indexOf(r.key) >= 0 ? fShort(r.name) : '', color: T.indexOf(r.key) >= 0 ? K.palette.gold : (r.group === 'debt' ? K.palette.teal : r.group === 'index' ? K.palette.navy2 : r.group === 'hybrid' ? K.palette.s4 : K.palette.s2) }; }),
+          note: 'Up and to the left is better: more return for each unit of swing. The Top 5 are labelled in gold; debt types (teal) sit at the bottom left, steady and lower-returning; equity types to the right, '
+            + 'where higher returns came with larger swings. The risk-free rate used for Sharpe is ' + n(F.rf || 6.5, 1) + '% a year.' })
+      + tbl(['Scheme Type', 'Volatility', 'Sharpe', 'Sortino', 'Worst Fall, 3 Y', 'Worst Fall, 5 Y'], top.map(function(x){ var s = x.st || {};
+          return { cells: [e(x.name), fPct(s.vol), fNum(s.sharpe), fNum(s.sortino), fPct(s.fall3y), fPct(s.fall5y)] }; }), { num: [1, 2, 3, 4, 5] })
+      + '<p class="mut">Sharpe is the return above the risk-free rate for each unit of volatility; Sortino counts only the downward swings. Above 1 is strong for an equity type. The worst fall is the deepest drop from a peak to a later low.</p>';
+  }
+
+  /* 05 consistency and how much the fund house matters */
+  if(K && top.length){
+    var ten = focus.slice(0, 10);
+    out += S3('Consistency, and How Much the Fund House Matters')
+      + K.columns({ title: 'A year’s holding, every week of the last three years: how often it gained', source: 'AMFI NAVs; rolling one-year returns, median scheme', unit: '%', xTitle: 'Scheme Type', yFmt: fPctFmt,
+          categories: ten.map(function(r){ return fShort(r.name); }),
+          series: [{ name: 'Rolling years with a gain', values: ten.map(function(r){ return r.st && r.st.roll1yPos; }) }, { name: 'Worst rolling year', values: ten.map(function(r){ return r.st && r.st.roll1yMin; }) }],
+          note: 'An investor who bought in any week and held for a year gained in the share of cases shown; the second bar is the worst such year. A type that gains in nearly every rolling year rewards patience; one with a deep worst year needs a longer horizon than a year.' })
+      + K.columns({ title: 'The gap between good and poor funds in each type: spread of three-year returns', source: 'AMFI NAVs; top quartile minus bottom quartile, ' + plan + ' plans', unit: 'points', xTitle: 'Scheme Type', yFmt: function(v){ return n(v, 1); },
+          categories: ten.map(function(r){ return fShort(r.name); }),
+          series: [{ name: 'Top quartile minus bottom quartile, % a year', values: ten.map(function(r){ return r.st && r.st.spread3y; }) }],
+          note: 'Where the spread is wide, choosing the fund house matters as much as choosing the type: the Fund House Comparison report is where that choice is made. Where it is narrow, most schemes give much the same, and cost decides.' });
+  }
+
+  /* 06 cost: Direct against Regular */
+  var gaps = R.filter(function(r){ return r.gap && r.gap.r3y != null; });
+  if(K && gaps.length){
+    var g10 = gaps.filter(function(r){ return tg[r.group]; }).sort(function(a, b){ return (b.gap.r3y) - (a.gap.r3y); }).slice(0, 10); if(g10.length < 3) g10 = gaps.slice().sort(function(a, b){ return (b.gap.r3y) - (a.gap.r3y); }).slice(0, 10);
+    out += S3('What the Regular Plan Costs')
+      + K.columns({ title: 'Yearly return given up in the Regular plan, three years', wide: true, source: 'AMFI NAVs; Direct minus Regular plan of the same scheme, median', unit: 'points a year', xTitle: 'Scheme Type', yFmt: function(v){ return n(v, 2); },
+          categories: g10.map(function(r){ return fShort(r.name); }), series: [{ name: 'Direct minus Regular, % a year', values: g10.map(function(r){ return r.gap.r3y; }) }],
+          note: 'The same portfolio, the same manager: the difference is the distributor’s commission inside the Regular plan’s expense ratio. On ₹10 lakh over ten years, a gap of 1 point a year compounds to about ₹2.5 lakh less at a 12% return.' });
+  }
+
+  /* 07 the pillars */
+  if(eligible.length){
+    out += S3('How Each Type Scored')
+      + tbl(['Rank', 'Scheme Type', 'Returns', 'Risk-Adjusted', 'Consistency', 'Falls', 'Outlook', 'Score'], focus.slice(0, 15).map(function(r){
+          return { cells: [String(r.groupRank || r.rank), e(r.name)].concat(PL.map(function(x){ var v = r.pillars[x[0]]; return v == null ? '—' : n(v, 0); })).concat(['<b>' + n(r.score, 1) + '</b>']) }; }),
+        { num: [0, 2, 3, 4, 5, 6, 7], widths: ['7%', '29%', '10%', '12%', '12%', '9%', '9%', '12%'], headWrap: true })
+      + '<p class="mut">' + e(focusName) + 'types, ranked within their group. Each pillar is 0 to 100 against the other types of the group; Falls is protection in falls.</p>'
+      + '<p class="mut">Weights in use: ' + PL.map(function(x){ return x[1] + ' ' + n(W[x[0]], 0); }).join(', ') + (F.ownWeights ? ' (your own)' : ' (the defaults)') + '. Returns weigh the four periods 10, 20, 30 and 40, so the longer record counts most.</p>';
+  }
+
+  /* 08 group leaders */
+  var lead = Object.keys(FGRP).map(function(g){ var G = eligible.filter(function(r){ return r.group === g; }); return G.length ? [g, G[0], G[1]] : null; }).filter(Boolean);
+  if(lead.length) out += S3('The Leaders in Each Group')
+    + tbl(['Group', 'Leader', 'Score', 'Runner-Up', 'Score'], lead.map(function(x){ return { cells: [e(FGRP[x[0]]), e(x[1].name), n(x[1].score, 1), x[2] ? e(x[2].name) : '—', x[2] ? n(x[2].score, 1) : '—'] }; }), { num: [2, 4] })
+    + '<p class="mut">For an investor whose need fits one group (a debt type for money needed within three years, say), this is the shortlist within it.</p>';
+
+  /* 09 method */
+  out += S3('Method in Full') + '<div class="lead"><p>Every open-ended scheme in AMFI’s daily NAV file, growth option only, Direct and Regular plans, is grouped into its SEBI scheme type. AMFI is part-way through SEBI’s renaming of categories, so a type found under an old and a new heading (Short Duration and Short Term, for example) is one type here; index funds and ETFs under AMFI’s old combined headings are sorted into equity, debt, and gold and silver by their names. Fund-of-funds that invest at home, close-ended and interval schemes are left out.</p>'
+    + '<p>About five years of each scheme’s NAVs come from mfapi.in, which republishes AMFI’s NAVs. The application computes the returns (6 months and 1 year as the gain over the period; 3 and 5 years as a yearly rate), volatility and Sharpe from weekly NAVs over three years, the worst fall, and rolling one- and three-year returns every week. Risk, falls and consistency need three full years, so a young scheme’s short history is not set beside older ones. A type’s figures are the medians of its schemes; a type needs three years of NAVs and at least three schemes to be ranked.</p>'
+    + '<p>Five pillars score each type against the other types of its group (equity against equity, debt against debt; a cash-like fund’s tiny swings would otherwise make it look better on risk than any equity type): returns (40), return for the risk taken (20), consistency (15), protection in falls (15) and the outlook from the research tool (10, average until it is researched). The Top 5 are the highest scores in the group chosen (equity unless the reader picks another, or all groups), or the reader’s own choice. Past returns are no promise of future ones; this is a study for academic purposes, not advice.</p></div>';
+  out += S3('Sources') + tbl(['Source', 'Used For'], [
+      { cells: ['AMFI, NAVAll.txt (amfiindia.com)', 'Every scheme, its fund house, plan, option and SEBI category'] },
+      { cells: ['mfapi.in (republishes AMFI NAVs)', 'Each scheme’s NAV history, about five years'] },
+      { cells: ['Research tool reply' + (F.researchAsOf ? ', ' + e(F.researchAsOf) : ''), 'Outlook for each researched type'] }], { widths: ['45%', '55%'] });
+  if(arr(F.notes).length) out += S3('Notes') + eqList(F.notes);
+  var built = blocksFromBody(out);
+  return packDoc(p, lang, { B: built.B, TITLES: built.TITLES, leadIn: leadIn, runHead: DOC, docName: DOC, shellTitle: 'Mutual Fund Research — ' + DOC, noContents: true, seedPages: 10, maxPages: 24 });
+}
+
+function fundFlags(f, type, x){
+  var m = f.m || {}, st = type.stats && type.stats.direct, out = [];
+  x = x || {};
+  if(m.r3y == null) out.push('Under three years old: not ranked');
+  if(st && m.fall3y != null && st.fall3y != null && m.fall3y < st.fall3y - 5) out.push('Fell ' + fPct(m.fall3y, 0) + ' at worst, deeper than the type’s ' + fPct(st.fall3y, 0));
+  if(m.vs && m.vs.beatType != null && m.vs.beatType < 35 && m.r3y != null) out.push('Ahead of its type in only ' + n(m.vs.beatType, 0) + '% of rolling years');
+  if(x.terDirect != null && st && type.terMedian != null && x.terDirect > type.terMedian + 0.4) out.push('Expense ratio ' + n(x.terDirect, 2) + '%, above the type’s ' + n(type.terMedian, 2) + '%');
+  if(x.aumCr != null && x.aumCr < 300) out.push('Small: ₹' + n(x.aumCr, 0) + ' Crs');
+  if(x.aumCr != null && /small cap|mid cap/i.test(type.name) && x.aumCr > 25000) out.push('Very large for its type (₹' + n(x.aumCr, 0) + ' Crs): size can slow it');
+  if(x.managerSince && /^\d{4}/.test(x.managerSince) && (new Date().getFullYear() - +String(x.managerSince).slice(0, 4)) < 2) out.push('Manager in charge since ' + e(String(x.managerSince).slice(0, 4)) + ': the record is mostly a predecessor’s');
+  if(x.note) out.push(S(x.note));
+  return out;
+}
+
+function buildFundCompare(p, lang){
+  lang = lang || 'en';
+  var C = (p && p.compare) || {}, TY = arr(C.types), K = CH_(), out = '', no = 0;
+  var DOC = TY.length === 1 ? TY[0].name + ': Fund House Comparison' : 'Top 5 Scheme Types: Fund House Comparison';
+  function S3(t){ no += 1; return sec(no < 10 ? '0' + no : String(no), t); }
+  if(window.EQCharts) window.EQCharts.resetFigures();
+  var leadIn = '<div style="height:3mm"></div>'
+    + '<div class="eyebrow en">Fund House Comparison &nbsp;·&nbsp; Indian mutual funds &nbsp;·&nbsp; Direct and Regular plans</div>'
+    + '<h1 class="en" style="margin-top:1.5mm;font-size:17pt">' + e(TY.length === 1 ? TY[0].name : 'Top 5 Scheme Types') + '</h1>'
+    + '<div class="mut" style="margin-top:1mm;font-size:7.9pt">NAVs to ' + e(fDmy(C.asOf)) + ' &nbsp;·&nbsp; ' + TY.map(function(t){ return e(fShort(t.name)) + ' (' + arr(t.funds).length + ')'; }).join(', ')
+      + (C.researchAsOf ? ' &nbsp;·&nbsp; fund facts as of ' + e(C.researchAsOf) : ' &nbsp;·&nbsp; fund facts not yet researched') + '</div>'
+    + '<div style="height:.9mm;background:var(--accent);width:22mm;margin:3mm 0 4mm"></div>'
+    + '<div class="vb"><div class="h">Leaders by score · Direct plans</div><div class="c">'
+      + TY.map(function(t){ var L = arr(t.funds).filter(function(f){ return f.score != null; }).slice(0, 3);
+          return '<div class="lead" style="margin:.6mm 0"><b>' + e(fShort(t.name)) + ':</b> ' + (L.length ? L.map(function(f){ return e(f.house) + ' ' + n(f.score, 1); }).join(' · ') : 'no scheme with three years yet') + '</div>'; }).join('')
+      + '</div></div>';
+
+  /* the summary across the five */
+  if(TY.length > 1){
+    out += S3('The Five Types Side by Side')
+      + tbl(['Scheme Type', 'Schemes', 'Houses', '6 M', '1 Y', '3 Y', '5 Y', 'Spread, 3 Y', 'Leader'], TY.map(function(t){ var s = (t.stats && t.stats.direct) || {}, L = arr(t.funds).filter(function(f){ return f.score != null; })[0];
+          return { cells: [e(t.name), n(s.schemes || 0), n(s.houses || 0), fPct(fMed(s, 'r6m')), fPct(fMed(s, 'r1y')), fPct(fMed(s, 'r3y')), fPct(fMed(s, 'r5y')), fNum(s.spread3y, 1), L ? e(L.house) : '—'] }; }),
+        { num: [1, 2, 3, 4, 5, 6, 7], widths: ['22%', '8%', '8%', '8%', '8%', '8%', '8%', '10%', '20%'] })
+      + '<p class="mut">Medians of the Direct plans. Spread is how far the top quarter of schemes ran ahead of the bottom quarter over three years, in points a year: the wider it is, the more the fund house matters.</p>';
+  }
+
+  TY.forEach(function(t){
+    var st = (t.stats && t.stats.direct) || {}, sr = (t.stats && t.stats.regular) || {}, Fs = arr(t.funds), ranked = Fs.filter(function(f){ return f.score != null; });
+    var R = t.research || {}, X = R.schemes || {};
+    var top = ranked.slice(0, 10), five = ranked.slice(0, 5);
+    out += S3(t.name + ': the Type in Brief')
+      + tbl(['', 'Direct Plans', 'Regular Plans'], [
+          { cells: ['Schemes, fund houses', n(st.schemes || 0) + ' · ' + n(st.houses || 0), n(sr.schemes || 0) + ' · ' + n(sr.houses || 0)] },
+          { cells: ['Median return: 6 months, 1 year', fPct(fMed(st, 'r6m')) + ', ' + fPct(fMed(st, 'r1y')), fPct(fMed(sr, 'r6m')) + ', ' + fPct(fMed(sr, 'r1y'))] },
+          { cells: ['Median return: 3 and 5 years, a year', fPct(fMed(st, 'r3y')) + ', ' + fPct(fMed(st, 'r5y')), fPct(fMed(sr, 'r3y')) + ', ' + fPct(fMed(sr, 'r5y'))] },
+          { cells: ['Best and worst, 3 years', st.r3y ? fPct(st.r3y.best) + ' / ' + fPct(st.r3y.worst) : '—', sr.r3y ? fPct(sr.r3y.best) + ' / ' + fPct(sr.r3y.worst) : '—'] },
+          { cells: ['Volatility · Sharpe · worst fall (3 years)', fPct(st.vol) + ' · ' + fNum(st.sharpe) + ' · ' + fPct(st.fall3y), fPct(sr.vol) + ' · ' + fNum(sr.sharpe) + ' · ' + fPct(sr.fall3y)] },
+          { cells: ['Regular gives up, a year (3 years)', t.gap && t.gap.r3y != null ? fNum(t.gap.r3y) + ' points across ' + t.gap.pairs + ' pairs' : '—', ''] }
+        ], { widths: ['40%', '30%', '30%'] })
+      + '<div class="lead"><p>' + e(window.EQ && window.EQ.funds ? window.EQ.funds.readType(st) : '') + '</p>'
+      + (R.outlook ? '<p><b>Outlook (research tool): ' + e(R.outlook.view) + '.</b> ' + e(R.outlook.why) + (arr(R.outlook.risks).length ? ' Risks: ' + e(R.outlook.risks.join('; ')) + '.' : '') + '</p>' : '') + '</div>';
+
+    if(K && top.length){
+      out += S3(t.name + ': Returns by Fund House')
+        + K.columns({ title: fShort(t.name) + ': the ten highest-scored funds, Direct plan return by period', source: 'AMFI NAVs; computed by the application', unit: '%', xTitle: 'Fund House', wide: true, yFmt: fPctFmt,
+            categories: top.map(function(f){ return f.house; }),
+            series: FPER.map(function(pr){ return { name: pr[1], values: top.map(function(f){ return f.m[pr[0]]; }) }; }),
+            note: (function(){ var a = top.slice().sort(function(x, y){ return (y.m.r1y || -99) - (x.m.r1y || -99); })[0], b = top.slice().sort(function(x, y){ return (y.m.r5y || -99) - (x.m.r5y || -99); })[0];
+              return 'Over a year the strongest was ' + a.house + ' (' + fPct(a.m.r1y) + ')' + (b && b.m.r5y != null ? '; over five years, ' + b.house + ' (' + fPct(b.m.r5y) + ' a year)' : '') + '. '
+                + (a !== b ? 'A different leader over different periods is common: rank on the longer record and treat the last year as a check, not the reason.' : 'The same fund leads over one and five years, a sign the lead is not one good year.'); })() });
+      out += tbl(['#', 'Fund House · Scheme', '6 M', '1 Y', '3 Y', '5 Y', 'Quartile 1·3·5 Y', 'Score'], ranked.slice(0, 30).map(function(f){
+          var q = f.quartile || {}, qq = [q.r1y, q.r3y, q.r5y].map(function(v){ return v ? 'Q' + v : '–'; }).join(' ');
+          return { cells: [String(f.rank), '<b>' + e(f.house) + '</b><br><span class="mut">' + e(S(f.name).replace(/\s*-\s*(Direct Plan|Direct)[\s\S]*$/i, '')) + '</span>', fPct(f.m.r6m), fPct(f.m.r1y), fPct(f.m.r3y), fPct(f.m.r5y), qq, '<b>' + n(f.score, 1) + '</b>'] }; }),
+        { num: [0, 2, 3, 4, 5, 7], widths: ['5%', '37%', '9%', '9%', '9%', '9%', '13%', '9%'], chunk: 22 })
+        + '<p class="mut">' + (ranked.length > 30 ? 'The 30 highest-scored of ' + ranked.length + ' Direct schemes with three years of NAVs. ' : '') + 'Q1 is the top quarter of the type for that period, Q4 the bottom. A fund in Q1 or Q2 over one, three and five years has done well through more than one market.'
+        + (Fs.length > ranked.length ? ' ' + (Fs.length - ranked.length) + ' younger scheme' + (Fs.length - ranked.length === 1 ? ' is' : 's are') + ' not ranked.' : '') + '</p>';
+    }
+
+    if(K && five.length){
+      out += S3(t.name + ': Growth, Risk and Consistency')
+        + K.lines({ title: fShort(t.name) + ': what ₹10,000 became in the five leading funds', source: 'AMFI NAVs; Direct plans, rebased; type median for reference', categories: fMonths(C.asOf, 60), unit: '₹', wide: true, yFmt: function(v){ return n(v, 0); },
+            series: five.map(function(f){ var m = arr(f.m.monthly), b = null; for(var i = 0; i < m.length && b == null; i++) b = m[i];
+                return { name: f.house, values: m.map(function(v){ return v == null || !b ? null : Math.round(10000 * v / b); }) }; })
+              .concat(arr(st.growth).length ? [{ name: 'Type median', values: st.growth }] : []),
+            note: (function(){ var L = five.map(function(f){ var m = arr(f.m.monthly), b = null; for(var i = 0; i < m.length && b == null; i++) b = m[i]; return [f, b ? 10000 * m[m.length - 1] / b : null]; }).filter(function(y){ return y[1]; }).sort(function(a, c){ return c[1] - a[1]; });
+              var g = arr(st.growth); return L.length ? 'The highest ending value is ' + L[0][0].house + ' at ₹' + n(L[0][1], 0) + (g.length ? ', against ₹' + n(g[g.length - 1], 0) + ' for the type’s median scheme' : '') + '. The dips show each fund’s falls as an investor lived through them.' : ''; })() })
+        + K.scatter({ title: fShort(t.name) + ': return against volatility, every fund', source: 'AMFI NAVs; Direct plans, 3 years', wide: true, shade: 'tl',
+            xLabel: 'Volatility, % a year', yLabel: 'Return, % a year (3 years)', xRange: [Math.max(0, (st.vol || 10) - 6), (st.vol || 10) + 6], yRange: [Math.max(-5, (fMed(st, 'r3y') || 10) - 8), (fMed(st, 'r3y') || 10) + 8],
+            xMid: st.vol, yMid: fMed(st, 'r3y'),
+            points: ranked.filter(function(f){ return f.m.vol != null && f.m.r3y != null; }).map(function(f, i){ return { x: f.m.vol, y: f.m.r3y, label: i < 5 ? f.house : '', color: i < 5 ? K.palette.gold : K.palette.navy2 }; }),
+            note: 'The cross is the type’s median. Funds in the shaded upper-left quarter earned more than the median with less swing than it: the most efficient corner. The five leaders by score are labelled in gold.' })
+        + K.scatter({ title: fShort(t.name) + ': how much of the type’s rises and falls each fund caught', source: 'AMFI NAVs; weekly, against the type’s average of Direct plans', wide: true, shade: 'tl',
+            xLabel: 'Downside capture, % (lower is better)', yLabel: 'Upside capture, %', xRange: [60, 130], yRange: [60, 130], xMid: 100, yMid: 100,
+            points: ranked.filter(function(f){ return f.m.vs && f.m.vs.downCapture != null && f.m.vs.upCapture != null; }).map(function(f, i){ return { x: f.m.vs.downCapture, y: f.m.vs.upCapture, label: i < 5 ? f.house : '', color: i < 5 ? K.palette.gold : K.palette.navy2 }; }),
+            note: 'At 100 a fund moves exactly with its type. Upper-left funds caught more of the rises and less of the falls: they compounded ahead of the type without taking more pain. Lower-right funds did the opposite.' })
+        + K.columns({ title: fShort(t.name) + ': the range of one-year outcomes, five leading funds', source: 'AMFI NAVs; rolling one-year returns every week, last three years', unit: '%', xTitle: 'Fund House', yFmt: fPctFmt,
+            categories: five.map(function(f){ return f.house; }),
+            series: [{ name: 'Worst year', values: five.map(function(f){ return f.m.roll1y && f.m.roll1y.min; }) }, { name: 'Average year', values: five.map(function(f){ return f.m.roll1y && f.m.roll1y.avg; }) }, { name: 'Best year', values: five.map(function(f){ return f.m.roll1y && f.m.roll1y.max; }) }],
+            note: 'Every one-year holding period of the last three years, started any week. A narrow range and a worst year near zero mark a fund whose result depended least on when the investor came in.' });
+      out += tbl(['Fund House', 'Volatility', 'Sharpe', 'Sortino', 'Alpha vs Type', 'Beta', 'Worst Fall', 'Ahead of Type'], five.map(function(f){ var m = f.m, v = m.vs || {};
+          return { cells: [e(f.house), fPct(m.vol), fNum(m.sharpe), fNum(m.sortino), fPct(v.alpha), fNum(v.beta), fPct(m.fall3y), v.beatType == null ? '—' : n(v.beatType, 0) + '% of years'] }; }),
+        { num: [1, 2, 3, 4, 5, 6, 7], widths: ['22%', '11%', '10%', '10%', '12%', '9%', '12%', '14%'] })
+        + '<p class="mut">Alpha is the yearly return above what the fund’s sensitivity to its type (beta) would explain; "ahead of type" is the share of rolling one-year periods in which it beat the type’s average.</p>';
+    }
+
+    /* cost, size and portfolio */
+    var pr = typeof window !== 'undefined' && window.EQ && window.EQ.funds ? window.EQ.funds.pairs(t.schemes || []) : [];
+    var prT = pr.filter(function(x){ return x.direct && x.regular && x.direct.m.r3y != null; }).sort(function(a, b){ return b.direct.m.r3y - a.direct.m.r3y; }).slice(0, 12);
+    if(prT.length){
+      out += S3(t.name + ': Direct Against Regular, and Cost')
+        + tbl(['Fund House', 'Direct 3 Y', 'Regular 3 Y', 'Given Up', 'Expense Ratio D / R', 'Fund Size'], prT.map(function(x){ var k = X[x.direct.code] || X[x.regular.code] || {};
+            return { cells: [e(x.house), fPct(x.direct.m.r3y), fPct(x.regular.m.r3y), fNum(x.direct.m.r3y - x.regular.m.r3y) + ' pts', k.terDirect != null ? n(k.terDirect, 2) + '% / ' + n(k.terRegular, 2) + '%' : '—', k.aumCr != null ? '₹' + n(k.aumCr, 0) + ' Crs' : '—'] }; }),
+          { num: [1, 2, 3], widths: ['26%', '13%', '13%', '12%', '18%', '18%'] })
+        + '<p class="mut">The same scheme in its two plans. What the Regular plan gives up each year is close to the difference in their expense ratios: the distributor’s commission.' + (Object.keys(X).length ? '' : ' Expense ratios and fund size arrive with the research tool’s reply.') + '</p>';
+    }
+    var withX = five.filter(function(f){ return X[f.code]; });
+    if(withX.length){
+      var debt = t.group === 'debt';
+      out += S3(t.name + ': Inside the Leading Funds')
+        + tbl(debt ? ['Fund House', 'Fund Size', 'Manager, Since', 'YTM', 'Mod. Duration', 'AAA & Sovereign'] : ['Fund House', 'Fund Size', 'Manager, Since', 'Top 5 Holdings', 'Large · Mid · Small', 'P/E'],
+          withX.map(function(f){ var k = X[f.code];
+            return { cells: debt ? [e(f.house), k.aumCr != null ? '₹' + n(k.aumCr, 0) + ' Crs' : '—', e(S(k.manager) || '—') + (k.managerSince ? ', ' + e(k.managerSince) : ''), fPct(k.ytm, 2), fNum(k.modDuration) + (k.modDuration != null ? ' yrs' : ''), fPct(k.aaaPct, 0)]
+              : [e(f.house), k.aumCr != null ? '₹' + n(k.aumCr, 0) + ' Crs' : '—', e(S(k.manager) || '—') + (k.managerSince ? ', ' + e(k.managerSince) : ''), fPct(k.top5Weight, 0), arr(k.largeMidSmall).length ? k.largeMidSmall.map(function(v){ return v == null ? '–' : n(v, 0); }).join(' · ') : '—', fNum(k.pe, 1)] }; }),
+          { widths: debt ? ['22%', '16%', '26%', '10%', '13%', '13%'] : ['22%', '15%', '27%', '11%', '15%', '10%'] })
+        + '<p class="mut">From the research tool’s reply (latest factsheets' + (R.asOf ? ', ' + e(R.asOf) : '') + '). ' + (debt ? 'Yield to maturity is what the portfolio would earn if held to maturity before costs; modified duration is how much its value moves for a 1-point change in rates.' : 'A high top-5 weight means a concentrated fund; the market-cap mix shows how far a fund strays from its label.') + '</p>';
+    }
+
+    /* the picks and what to watch */
+    var picks = five.slice(0, 3);
+    if(picks.length){
+      out += S3(t.name + ': the Leaders and What to Watch')
+        + updList(picks.map(function(f, i){ var fl = fundFlags(f, t, X[f.code]);
+            return '<b>' + (i + 1) + '. ' + e(f.house) + '</b> · score ' + n(f.score, 1) + ' · ' + fPct(f.m.r3y) + ' a year over 3 years' + (f.m.r5y != null ? ', ' + fPct(f.m.r5y) + ' over 5' : '') + '. ' + e(fStrength(f.pillars)) + '.'
+              + (fl.length ? ' <span class="neg">Watch: ' + e(fl.join('; ')) + '.</span>' : ''); }));
+      var warns = ranked.slice(3, 15).map(function(f){ var fl = fundFlags(f, t, X[f.code]); return fl.length ? '<b>' + e(f.house) + '</b>: ' + e(fl.join('; ')) : ''; }).filter(Boolean);
+      if(warns.length) out += '<p class="mut" style="margin-top:1.5mm"><b>Further down the ranking:</b></p>' + updList(warns.slice(0, 8));
+    }
+  });
+
+  out += S3('Method and Sources') + '<div class="lead"><p>Each fund is scored against the other funds of its type on five pillars: returns (35; the four periods weighted 5, 10, 35 and 50), return for the risk taken (20; Sharpe, Sortino and alpha against the type), consistency against the type (20; the share of rolling years it beat the type’s average, years with a gain, and its worst year), protection in falls (15; worst fall and downside capture) and cost (10; Direct expense ratio, once researched). Funds under three years old are shown but not ranked. The type’s average is the mean weekly return of its Direct plans.</p>'
+    + '<p>NAVs: AMFI (NAVAll.txt) and mfapi.in, which republishes AMFI’s NAVs. Fund size, expense ratios, managers and portfolios: the research tool’s reply, from the latest factsheets. Past returns are no promise of future ones. This is a study for academic purposes and private circulation, not advice.</p></div>';
+  var built = blocksFromBody(out);
+  return packDoc(p, lang, { B: built.B, TITLES: built.TITLES, leadIn: leadIn, runHead: 'Fund House Comparison', docName: 'Fund House Comparison', shellTitle: 'Mutual Fund Research — ' + DOC, noContents: true, seedPages: 12, maxPages: 60 });
+}
+
+global.EQDocs = { buildFundScreen:buildFundScreen, buildFundCompare:buildFundCompare, buildDeck:buildDeck, buildEventNote:buildEventNote, buildResultNote:buildResultNote, buildTearSheetDoc:buildTearSheetDoc, buildCompany:buildCompany, buildExec:buildExec, buildUpdate:buildUpdate, buildFinder:buildFinder,
                    buildCompanyExec:buildCompanyExec,
                    buildSector:buildSector,
                    charts:{ financials:chartFinancials, gauge:chartGauge,

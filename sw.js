@@ -2,7 +2,7 @@
 /* One line to change per release, and the same line as APP_BUILD in
    index.html. The cache name carries the build, so a new build cannot be
    served out of an old cache. */
-var BUILD = '13-12-2026.52';
+var BUILD = '13-12-2026.53';
 var CACHE = 'equity-analyst-' + BUILD;
 var ASSETS = [
   './', './index.html', './manifest.webmanifest',
@@ -34,6 +34,7 @@ var ASSETS = [
   './src/core/fetched.js',
   './src/core/portfolio.js',
   './src/core/cas.js',
+  './src/core/funds.js',
   /* Build 52: IPO Research */
   './ipo/index.html', './ipo/render.js', './ipo/docs.js', './icons/favicon.png',
   './src/core/readcheck.js',
@@ -103,6 +104,15 @@ self.addEventListener('fetch', function(e){
      from one build or the other, never one of each. */
   /* Build 42: filed results change weekly; never serve them from the cache. */
   if(url.pathname.indexOf('/data/filings/') !== -1){ return; }
+  /* Build 53: the weekly fund study. Network-first, with the last copy kept,
+     so Mutual Fund Research still opens offline on last week's figures. */
+  if(url.pathname.indexOf('/data/funds/') !== -1){
+    e.respondWith(fetch(e.request).then(function(res){
+      if(res.ok){ var copy = res.clone(); caches.open(CACHE).then(function(c){ c.put(e.request, copy); }); }
+      return res;
+    }).catch(function(){ return caches.match(e.request); }));
+    return;
+  }
   if(/\.(js|mjs)$/.test(url.pathname)){
     e.respondWith(
       fetch(e.request).then(function(res){

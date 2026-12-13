@@ -110,7 +110,9 @@ ok('every type scored on the five pillars; the default weights 40/20/15/15/10', 
 ok('the Top 5 come from the ranking', F.topTypes(rk, 5).length === 5 && rk[0].rank === 1);
 ok('a type can be held back to a group: the Top 2 of debt', F.topTypes(rk, 2, ['debt']).map((r) => r.key).sort().join() === 'gilt,liquid');
 const heavy = F.scoreTypes(types, { weights: { returns: 0, riskAdj: 0, consistency: 0, downside: 100, outlook: 0 } });
-ok('weights the reader sets change the order: downside only puts liquid first', heavy[0].key === 'liquid', heavy.map((r) => r.key).join());
+ok('weights the reader sets change the order: downside only puts large cap first among equity', F.topTypes(heavy, 1, ['equity'])[0].key === 'large-cap' && F.topTypes(F.scoreTypes(types), 1, ['equity'])[0].key !== 'large-cap', heavy.map((r) => r.key).join());
+const cross = F.scoreTypes(types, { within: false });
+ok('scored within its own group: liquid no longer "beats" equity on risk; each group has its own ranking', F.topTypes(rk, 1, ['equity'])[0].group === 'equity' && rk.every((r) => r.groupRank >= 1) && rk.filter((r) => r.group === 'debt').map((r) => r.groupRank).sort().join() === '1,2' && cross.length === rk.length);
 const youngType = F.scoreTypes([...types, { key: 'new', name: 'new', group: 'equity', stats: { direct: { schemes: 5, r6m: { median: 30 }, r1y: { median: 40 }, r3y: { median: null }, r5y: { median: null } } } }]);
 ok('a type without three years of NAVs is shown but not ranked', youngType[youngType.length - 1].key === 'new' && !youngType[youngType.length - 1].eligible && /three years/.test(youngType[youngType.length - 1].why));
 
@@ -118,7 +120,10 @@ console.log('\nThe research tool’s part');
 const pr = F.fundPrompt([{ name: 'Small Cap', group: 'equity', funds: [{ code: '900001', name: 'TEST Alpha Small Cap Fund - Direct Plan - Growth' }] }], '2026-12-11');
 ok('the prompt asks only what NAVs cannot tell, in parts, and never for returns', /do NOT send returns/.test(pr) && /PART 1 of 1/.test(pr) && /900001/.test(pr) && /terDirect/.test(pr));
 const rd = F.readFundResearch([{ fundResearch: { asOf: '2026-11', type: 'Small Cap Fund', outlook: { view: 'Cautious', why: 'TEST valuations', risks: ['TEST'] }, schemes: [{ code: 900001, aumCr: '12500', terDirect: 0.7, terRegular: 1.6 }] } }], ['small-cap']);
+ok('"Mid Cap" is Mid Cap, not Large & Mid Cap', Object.keys(F.readFundResearch([{ fundResearch: { type: 'Mid Cap', schemes: [] } }], ['large-and-mid-cap', 'mid-cap']).types)[0] === 'mid-cap' && Object.keys(F.readFundResearch([{ fundResearch: { type: 'Mid Cap Fund', schemes: [] } }], ['large-and-mid-cap', 'mid-cap']).types)[0] === 'mid-cap');
 ok('a reply read: type matched, numbers as numbers, outlook kept', rd.types['small-cap'] && rd.types['small-cap'].outlook.view === 'cautious' && rd.types['small-cap'].schemes['900001'].aumCr === 12500);
 
+const paste = 'Part 1\n```json\n' + JSON.stringify({ fundResearch: { type: 'Small Cap', schemes: [{ code: 1 }] } }) + '\n```\nand part 2 {"fundResearch": {"type": "Mid Cap", "schemes": []}} done';
+ok('the reply\u2019s parts found wherever they sit in a paste', F.fundBlocks(paste).map((o) => o.fundResearch.type).join() === 'Small Cap,Mid Cap');
 console.log(`\n${ran - fail}/${ran} passed`);
 process.exit(fail ? 1 : 0);

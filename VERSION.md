@@ -27,8 +27,35 @@ behave and it is not a fault.
 
 ## Current build
 
-`13-12-2026.52` — methodology 2.0.0, payload schema 5.0.0, framework v5; IPO
-Research on IPO framework v4.6 (schema ipo-analyst/4).
+`13-12-2026.53` — methodology 2.0.0, payload schema 5.0.0, framework v5; IPO
+Research on IPO framework v4.6 (schema ipo-analyst/4); fund study
+investment-analyst/funds-1.
+
+Build 53: **Mutual Fund Research, stage 3, and small UI changes.** Tejas,
+13-12-2026: "Move Needs Attention at bottom. Equity Research in 2 lines. Move
+Watchlist to My Portfolio." Then: a comparative study of every scheme type of
+every fund house, the Top 5 types (as the Sector Finder's Top 3), and a
+detailed comparison of each Top 5 type's funds across fund houses over 6
+months, 1, 3 and 5 years, with charts and short commentary. His answers: all
+four groups (equity, hybrid, index funds and ETFs, debt); Direct and Regular
+side by side; figures computed from NAVs plus the AI prompt for the rest; a
+balanced score with editable weights.
+- **Home:** Needs Attention at the bottom; Equity Research's sub-headings in
+  two lines; the Watchlist on My Portfolio.
+- **The weekly fund study** (`tools/funds.mjs`, workflow "Mutual fund study",
+  Saturdays 07:23 IST and by hand): AMFI's NAVAll.txt for every open-ended
+  scheme and its SEBI category, about five years of NAVs per scheme from
+  mfapi.in, figures computed by `src/core/funds.js` into `data/funds/`.
+  AMFI's old and new category headings are mapped to one scheme type each.
+- **Scheme Type Screen:** every type ranked on returns (6 M, 1, 3, 5 Y),
+  return for the risk taken, consistency, protection in falls and outlook
+  (40/20/15/15/10, editable); Direct or Regular; "Top 5 from" any group; stars
+  to swap a type in or out; Approve Top 5; the report.
+- **Top 5 Scheme Types:** the research prompt (fund size, expense ratios,
+  manager, portfolio, outlook; one part per type), the reply read and kept.
+- **Fund House Comparison:** every fund house's scheme in a type, Direct and
+  Regular, scored; the report per type and for the Top 5 together.
+- Research Reports lists the fund reports.
 
 Build 52: **IPO Research, stage 2.** Tejas, 13-12-2026 (repository renamed to
 investment-analyst; the IPO Analyst v4.6 package sent again).

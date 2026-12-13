@@ -73,7 +73,7 @@ ok('the explanation and the Score Card report are folded', await p.evaluate(() =
 console.log('\nWatchlist and accounting quality');
 await p.click('nav button[data-tab="company"]'); await p.waitForTimeout(500);
 await p.evaluate(() => { window.watchPrice = (sym) => Promise.resolve(sym === 'HAL' ? 4321.5 : null); });
-await p.evaluate(() => setFold('watch', true)); await p.waitForTimeout(150);
+await p.evaluate(() => { showTab('portfolio'); setFold('watch', true); }); await p.waitForTimeout(150); /* build 53: on My Portfolio */
 await p.fill('#watchSym', 'hal'); await p.click('#btnWatchAdd'); await p.waitForTimeout(500);
 const wl = await p.evaluate(() => ({ list: WATCH_LIST(), box: document.getElementById('watchBox').innerText }));
 ok('a symbol is added, with its name and the price when added', wl.list.length === 1 && wl.list[0].symbol === 'HAL' && wl.list[0].price === 4321.5 && /Hindustan Aeronautics/i.test(wl.list[0].name || ''), JSON.stringify(wl.list[0]));

@@ -354,7 +354,19 @@ export function normWeights(w) {
 }
 /* types: [{key, name, group, stats:{direct, regular}, outlook?}] -> ranked, with pillar scores 0-100.
    The screen uses the Direct plan's medians. A type needs 3-year figures to be ranked. */
+/* Each type is scored against the other types of its own group: a money
+   market fund's tiny swings would otherwise make it "better" than every
+   equity type on risk, falls and consistency, which says nothing useful. */
 export function scoreTypes(types, opts = {}) {
+  if (opts.within !== false) {
+    const groups = [...new Set(types.map((t) => t.group))];
+    const all = groups.flatMap((g) => scoreTypes(types.filter((t) => t.group === g), { ...opts, within: false }));
+    all.sort((a, b) => (b.eligible - a.eligible) || ((b.score ?? -1) - (a.score ?? -1)));
+    all.forEach((r, i) => { r.rank = i + 1; });
+    const by = {}; for (const r of all) (by[r.group] || (by[r.group] = [])).push(r);
+    for (const g in by) by[g].forEach((r, i) => { r.groupRank = i + 1; });
+    return all;
+  }
   const W = normWeights(opts.weights), plan = opts.plan || 'direct';
   const T = types.map((t) => ({ ...t, s: t.stats && t.stats[plan] })).filter((t) => t.s);
   const col = (f) => T.map((t) => { try { const v = f(t.s, t); return v == null || !isFinite(v) ? null : v; } catch (e) { return null; } });
@@ -364,7 +376,7 @@ export function scoreTypes(types, opts = {}) {
   const fall = pct(col((s) => s.fall3y)), vol = pct(col((s) => s.vol), false);
   const OUT = { positive: 85, neutral: 50, cautious: 20 };
   const rows = T.map((t, i) => {
-    const ret = wavg(PERIODS.map(([k]) => [P[k][i], RET_W[k]]));
+    const ret = wavg(PERIODS.map(([k]) => [P[k][i] == null && k === 'r5y' && t.s.r3y && t.s.r3y.median != null ? 50 : P[k][i], RET_W[k]]));
     const p = {
       returns: ret == null ? null : Math.round(ret),
       riskAdj: wavg([[sharpe[i], 0.6], [sortino[i], 0.4]]),
@@ -400,7 +412,8 @@ export function scoreFunds(schemes, opts = {}) {
   const W = Object.fromEntries(FUND_PILLARS.map(([k, , w]) => [k, w]));
   return L.map((x, i) => {
     const p = {
-      returns: wavg(PERIODS.map(([k]) => [P[k][i], RET_W[k]])),
+      /* a fund with three years but not five counts as average for the type over five, so a short record is not flattered */
+      returns: wavg(PERIODS.map(([k]) => [P[k][i] == null && k === 'r5y' && x.m.r3y != null ? 50 : P[k][i], RET_W[k]])),
       riskAdj: wavg([[sharpe[i], 0.4], [sortino[i], 0.3], [alpha[i], 0.3]]),
       consistency: wavg([[beat[i], 0.5], [pos[i], 0.25], [rmin[i], 0.25]]),
       downside: wavg([[fall[i], 0.5], [dcap[i], 0.5]]),
@@ -450,9 +463,32 @@ largeMidSmall, pe and turnover for equity and hybrid schemes; ytm, modDuration a
 ${lines}`;
 }
 export function isFundResearch(o) { return !!(o && typeof o === 'object' && o.fundResearch && typeof o.fundResearch === 'object'); }
+/* Every {"fundResearch": …} object in a paste: fenced, bare, several at once. */
+export function fundBlocks(text) {
+  const t = String(text || ''), out = [];
+  let i = 0;
+  while (i < t.length) {
+    const start = t.indexOf('{', i); if (start < 0) break;
+    let depth = 0, inStr = false, esc = false, end = -1;
+    for (let k = start; k < t.length; k++) {
+      const ch = t[k];
+      if (inStr) { if (esc) esc = false; else if (ch === '\\') esc = true; else if (ch === '"') inStr = false; continue; }
+      if (ch === '"') inStr = true; else if (ch === '{') depth++; else if (ch === '}') { depth--; if (depth === 0) { end = k; break; } }
+    }
+    if (end < 0) break;
+    let o = null; try { o = JSON.parse(t.slice(start, end + 1)); } catch (e) { o = null; }
+    if (isFundResearch(o)) { out.push(o); i = end + 1; } else i = start + 1;
+  }
+  return out;
+}
 /* Merge one or more parts into {types:{key:{outlook, schemes:{code:{...}}}}}. */
 export function readFundResearch(parts, typeKeys) {
-  const out = { asOf: null, types: {} }, keyOf = (name) => { const s = slug(String(name || '').replace(/\s*fund$/i, '')); return (typeKeys || []).find((k) => k === s || s.includes(k) || k.includes(s)) || s; };
+  const out = { asOf: null, types: {} }, keyOf = (name) => {
+    const s = slug(String(name || '').replace(/\s*funds?$/i, '')), K = typeKeys || [];
+    if (K.includes(s)) return s;
+    /* otherwise the closest name that contains it, or that it contains */
+    const near = K.filter((k) => s.includes(k) || k.includes(s)).sort((a, b) => Math.abs(a.length - s.length) - Math.abs(b.length - s.length));
+    return near[0] || s; };
   for (const p of [].concat(parts || [])) {
     const r = p && p.fundResearch; if (!r) continue;
     out.asOf = r.asOf || out.asOf;

@@ -760,6 +760,9 @@ html:not(.legacy-nav) body{padding-bottom:calc(76px + env(safe-area-inset-bottom
 .ht-go{font-size:24px;color:var(--ink3);}
 .ht-subs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
 .ht-subs button{font:inherit;font-size:12.5px;font-weight:600;padding:8px 11px;border-radius:999px;border:1px solid transparent;cursor:pointer;min-height:36px;}
+.ht-subs.two{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;}
+.ht-subs.two button{grid-column:span 2;padding:8px 4px;font-size:12px;line-height:1.2;text-align:center;}
+.ht-subs.two button:nth-child(4),.ht-subs.two button:nth-child(5){grid-column:span 3;}
 .seg-equity .ht-subs button{background:var(--pe-soft);color:var(--pe-ink);border-color:var(--pe-line);}
 .seg-ipo .ht-subs button{background:var(--pi-soft);color:var(--pi-ink);border-color:var(--pi-line);}
 .seg-funds .ht-subs button{background:var(--pf-soft);color:var(--pf-ink);border-color:var(--pf-line);}
@@ -775,6 +778,24 @@ html:not(.legacy-nav) body{padding-bottom:calc(76px + env(safe-area-inset-bottom
 .flowbar .fs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;margin-top:8px;}
 .flowbar .fs div{border-radius:10px;padding:7px 3px;font-size:11px;line-height:1.3;background:var(--surf);border:1px solid var(--line);} .flowbar .fs div.on{background:var(--seg-acc);color:var(--on-acc);font-weight:700;border-color:transparent;}
 .flowbar .fs b{display:block;font-size:15px;}
+/* Build 53: Mutual Fund Research */
+.ftbl{width:100%;border-collapse:collapse;font-size:12.5px;}
+.ftbl th{font-size:11px;font-weight:700;color:var(--ink3);text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap;}
+.ftbl th:first-child,.ftbl th:nth-child(2),.ftbl td:first-child,.ftbl td:nth-child(2){text-align:left;}
+.ftbl td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;}
+.ftbl tr.top td{background:var(--seg-soft);} .ftbl td small{display:block;color:var(--ink3);font-size:11px;}
+.ftbl .pos{color:var(--pos,#1E7A47);} .ftbl .neg{color:var(--neg,#B3261E);}
+.fgroup{margin:14px 0 4px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--seg-ink);text-transform:uppercase;}
+.fstar{border:1px solid var(--seg-line);background:var(--surf);color:var(--seg-ink);border-radius:8px;min-width:30px;min-height:30px;font-size:15px;cursor:pointer;}
+.fstar.on{background:var(--seg-acc);color:var(--on-acc);border-color:var(--seg-acc);}
+.ftype{border:1px solid var(--seg-line);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--surf);}
+.ftype .fr{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0;text-align:center;font-size:11px;color:var(--ink3);}
+.ftype .fr b{display:block;font-size:14px;color:var(--ink);}
+.fw{display:grid;grid-template-columns:1fr 70px;gap:6px 10px;align-items:center;font-size:13px;}
+.fw input{width:70px;}
+.fscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.rchips.oneline{flex-wrap:nowrap;gap:5px;}
+.rchips.oneline .rep-f{flex:1 1 auto;padding:7px 6px;font-size:12px;white-space:nowrap;min-width:0;}
 .card.soon{border-style:dashed;}
 .rchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;} .rchips button{font:inherit;font-size:12.5px;font-weight:600;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surf);color:var(--ink);cursor:pointer;min-height:36px;}
 .rchips button.on{background:var(--seg-acc);border-color:transparent;color:var(--on-acc);} .rchips button:disabled{opacity:.45;}
@@ -789,7 +810,7 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
 .casfile{display:flex;gap:8px;align-items:center;} .casfile .fname{font-size:12.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
 </style>
 <script>try{ if(localStorage.getItem('eq.lock') && (!navigator.webdriver || localStorage.getItem('eq.lockTest') === 'on')){ var u = +sessionStorage.getItem('ia.unlockedAt') || 0, h = +sessionStorage.getItem('ia.hiddenAt') || 0; if(!u || (h && Date.now() - h >= 300000)) document.documentElement.classList.add('locked'); } }catch(e){}</script>
-<script>window.APP_BUILD="13-12-2026.52";</script>
+<script>window.APP_BUILD="13-12-2026.53";</script>
 </head>
 <body>
 
@@ -825,15 +846,13 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
 
 <!-- ============ HOME (build 51) ============ -->
 <section id="tab-home" class="hidden" data-seg="home">
-  <div id="homeAttention"></div>
   <div class="homelab">Research</div>
   <div class="hometile seg-equity">
     <button type="button" class="ht-head" data-go="equity"><span class="ht-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
       <span class="ht-t"><b>Equity Research</b><small>Sectors &amp; listed companies</small></span><span class="ht-go" aria-hidden="true">&rsaquo;</span></button>
-    <div class="ht-subs">
-      <button type="button" data-go="finder">Sector Finder</button><button type="button" data-go="top3sectors">Top 3 Sectors</button>
-      <button type="button" data-go="top3companies">Top 3 Companies</button><button type="button" data-go="solosector">Independent Sector</button>
-      <button type="button" data-go="solocompany">Independent Company</button><button type="button" data-go="watchlist">Watchlist</button>
+    <div class="ht-subs two">
+      <button type="button" data-go="finder">Sector Finder</button><button type="button" data-go="top3sectors">Top 3 Sectors</button><button type="button" data-go="top3companies">Top 3 Companies</button>
+      <button type="button" data-go="solosector">Independent Sector</button><button type="button" data-go="solocompany">Independent Company</button>
     </div>
   </div>
   <div class="hometile seg-ipo">
@@ -843,8 +862,8 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
   </div>
   <div class="hometile seg-funds">
     <button type="button" class="ht-head" data-go="funds"><span class="ht-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></span>
-      <span class="ht-t"><b>Mutual Fund Research</b><small>Indian &amp; global funds, ETFs</small></span><span class="ht-go" aria-hidden="true">&rsaquo;</span></button>
-    <div class="ht-subs"><button type="button" data-go="funds">Find a Fund</button><button type="button" data-go="funds">Compare up to 3</button><button type="button" data-go="funds">Saved Funds</button></div>
+      <span class="ht-t"><b>Mutual Fund Research</b><small>Scheme types &amp; fund houses, from AMFI NAVs</small></span><span class="ht-go" aria-hidden="true">&rsaquo;</span></button>
+    <div class="ht-subs"><button type="button" data-go="fundscreen">Scheme Type Screen</button><button type="button" data-go="fundtop5">Top 5 Scheme Types</button><button type="button" data-go="fundcompare">Fund House Comparison</button></div>
   </div>
   <div class="homelab">Your Work</div>
   <div class="homegrid">
@@ -853,6 +872,7 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
     <button type="button" class="hometile small seg-portfolio" data-go="portfolio"><span class="ht-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/></svg></span>
       <b>My Portfolio</b><small>Stocks &amp; funds, with XIRR</small></button>
   </div>
+  <div id="homeAttention"></div>
 </section>
 
 <!-- ============ EQUITY RESEARCH (build 51) ============ -->
@@ -871,7 +891,6 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
   </div>
   <div class="homelab">Keeping Watch</div>
   <div class="listcard">
-    <button type="button" class="lrow" data-go="watchlist"><b>Watchlist</b><small>Followed before researching: price when added and now</small></button>
     <button type="button" class="lrow" data-go="coverage"><b>Coverage &amp; Alerts</b><small id="eqCovSum">Results calendar, calls, track record, accounting-quality rank</small></button>
     <button type="button" class="lrow" data-go="scenario"><b>Scenario &middot; What-If</b><small>Change a company's drivers; the value and its reports follow</small></button>
   </div>
@@ -888,11 +907,16 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
   <div class="card" id="ipoSaved"></div>
 </section>
 <section id="tab-funds" class="hidden" data-seg="funds">
-  <div class="card soon">
-    <h2>Mutual Fund Research</h2>
-    <p class="hint">Coming after IPO Research: Find a Fund (every AMFI-listed scheme), returns and risk worked out by the app from each fund's daily NAV, the manager and holdings from your AI tool, Compare up to 3, and the Fund Research Report, Fact Sheet and Score Card.</p>
-    <p class="hint">Funds from your holdings statement already show in My Portfolio.</p>
+  <div id="fundFlow"></div>
+  <div class="listcard" id="fundHub">
+    <button type="button" class="lrow" data-go="fundscreen"><b>Scheme Type Screen</b><small id="fundScreenSum">Every scheme type of every fund house, ranked; the Top 5</small></button>
+    <button type="button" class="lrow" data-go="fundtop5"><b>Top 5 Scheme Types</b><small id="fundTopSum">Approve the Top 5, research them, compare their funds</small></button>
+    <button type="button" class="lrow" data-go="fundcompare"><b>Fund House Comparison</b><small id="fundCmpSum">Every fund house's scheme in a type: 6 months to 5 years, Direct and Regular</small></button>
   </div>
+  <div class="card runbox" id="fundScreenBox"></div>
+  <div class="card runbox" id="fundTopBox"></div>
+  <div class="card runbox" id="fundCmpBox"></div>
+  <p class="hint" id="fundFoot">Figures computed by the app from AMFI NAVs, refreshed every Saturday. A study for academic purposes, not advice.</p>
 </section>
 
 <!-- ============ RESEARCH REPORTS (build 51) ============ -->
@@ -904,6 +928,7 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
 <section id="tab-portfolio" class="hidden" data-seg="portfolio">
   <div class="card runbox" id="casBox" data-fold="cas"></div>
   <div class="card runbox" id="portBox" data-fold="port"></div>
+  <div class="card runbox" id="watchBox" data-fold="watch"></div>
 </section>
 
 <!-- ============ SECTOR ============ -->
@@ -972,7 +997,6 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
   <!-- Build 42: the coverage at a glance — alerts, every company's call, and the score. -->
   <div class="card runbox" id="coverageBox"></div>
   <!-- Build 48: companies followed before they are researched. -->
-  <div class="card runbox" id="watchBox" data-fold="watch"></div>
 
   <div id="coBoxes"></div>
 
@@ -1476,12 +1500,15 @@ var ROUTES = {
   top3sectors:   { tab:'sector', parts:['#secBoxes','#toolBox'], title:'Top 3 Sectors', crumb:'Equity Research', up:'equity', seg:'equity' },
   top3companies: { tab:'company', parts:['#coBoxes','#toolBoxCo'], title:'Top 3 Companies', crumb:'Equity Research', up:'equity', seg:'equity' },
   coverage:      { tab:'company', parts:['#coverageBox'], title:'Coverage & Alerts', crumb:'Equity Research', up:'equity', seg:'equity' },
-  watchlist:     { tab:'company', parts:['#watchBox'], title:'Watchlist', crumb:'Equity Research', up:'equity', seg:'equity' },
+  watchlist:     { tab:'portfolio', parts:['#watchBox'], title:'Watchlist', crumb:'My Portfolio', up:'portfolio', seg:'portfolio' },
   solocompany:   { tab:'solo', parts:['#soloCoBox','#toolBoxSolo'], title:'Independent Company', crumb:'Equity Research', up:'equity', seg:'equity' },
   solosector:    { tab:'solo', parts:['#segBox','#soloCoBoxes','#toolBoxSolo'], title:'Independent Sector', crumb:'Equity Research', up:'equity', seg:'equity' },
   scenario:      { tab:'scenario', title:'Scenario · What-If', crumb:'Equity Research', up:'equity', seg:'equity' },
   ipo:           { tab:'ipo', title:'IPO Research', crumb:'Home', up:'home', seg:'ipo' },
-  funds:         { tab:'funds', title:'Mutual Fund Research', crumb:'Home', up:'home', seg:'funds' },
+  funds:         { tab:'funds', parts:['#fundFlow', '#fundHub', '#fundFoot'], title:'Mutual Fund Research', crumb:'Home', up:'home', seg:'funds' },
+  fundscreen:    { tab:'funds', parts:['#fundScreenBox', '#fundFoot'], title:'Scheme Type Screen', crumb:'Mutual Fund Research', up:'funds', seg:'funds' },
+  fundtop5:      { tab:'funds', parts:['#fundTopBox', '#fundFoot'], title:'Top 5 Scheme Types', crumb:'Mutual Fund Research', up:'funds', seg:'funds' },
+  fundcompare:   { tab:'funds', parts:['#fundCmpBox', '#fundFoot'], title:'Fund House Comparison', crumb:'Mutual Fund Research', up:'funds', seg:'funds' },
   reports:       { tab:'reports', title:'Research Reports', crumb:'Home', up:'home', seg:'reports' },
   score:         { tab:'score', title:'Score Card Workbench', crumb:'Research Reports', up:'reports', seg:'reports' },
   portfolio:     { tab:'portfolio', title:'My Portfolio', crumb:'Home', up:'home', seg:'portfolio' },
@@ -1514,8 +1541,9 @@ function routeExtras(name){
     if(name === 'equity') renderEquityHub();
     if(name === 'reports') renderReports();
     if(name === 'ipo') renderIpoHub();
+    if(/^fund/.test(name)) renderFunds(name);
     if(name === 'portfolio'){ renderCas(); renderPortfolio(); }
-    if(name === 'coverage' || name === 'watchlist') renderCoverage();
+    if(name === 'coverage' || name === 'watchlist' || name === 'portfolio') renderCoverage();
   }catch(e){}
 }
 function go(name, opts){
@@ -6448,6 +6476,232 @@ function renderEquityHub(){
   try{ var n = EQ.calls.alerts(latestOnly(companyRecords()).map(recCo).filter(Boolean), LIVE).length; if(n) set('#eqCovSum', n + ' alert' + (n === 1 ? '' : 's') + ' · results calendar, calls, track record'); }catch(e){}
 }
 
+
+/* ===================== Build 53: Mutual Fund Research =====================
+   Tejas, 13-12-2026: first a comparative study of every scheme type of every
+   fund house, then the Top 5 types (as the Sector Finder picks the Top 3
+   sectors), then each Top 5 type's funds compared across fund houses over 6
+   months, 1, 3 and 5 years, Direct and Regular side by side. Figures come from
+   the weekly study (data/funds, AMFI NAVs); fund size, expense ratio, manager,
+   portfolio and outlook from the research tool, by copy-prompt and paste. */
+var FUNDS = (function(){ try{ return JSON.parse(get('eq.funds', '{}')) || {}; }catch(e){ return {}; } })();
+function fundsSave(){ set('eq.funds', JSON.stringify(FUNDS)); }
+var FUND_INDEX = null, FUND_TYPES = {}, FUND_LOADING = null, FUND_SEL = FUNDS.sel || null, FUND_PLAN_VIEW = 'direct';
+var FUND_BASES = ['./data/funds/', 'https://raw.githubusercontent.com/' + GH_REPO + '/main/data/funds/'];
+function fundGet(file){
+  var i = 0;
+  function next(){ if(i >= FUND_BASES.length) return Promise.reject(new Error('The fund study could not be loaded.'));
+    var u = FUND_BASES[i++] + file;
+    return fetch(u, { cache: 'no-cache' }).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(function(){ return next(); }); }
+  return next();
+}
+function fundsLoad(){
+  if(FUND_INDEX) return Promise.resolve(FUND_INDEX);
+  if(FUND_LOADING) return FUND_LOADING;
+  FUND_LOADING = fundGet('index.json').then(function(j){ FUND_INDEX = j; FUND_LOADING = null; return j; }, function(e){ FUND_LOADING = null; throw e; });
+  return FUND_LOADING;
+}
+function fundType(key){
+  if(FUND_TYPES[key]) return Promise.resolve(FUND_TYPES[key]);
+  return fundGet(key + '.json').then(function(j){ FUND_TYPES[key] = j; return j; });
+}
+function fundResearch(key){ var r = FUNDS.research && FUNDS.research.types; return (r && r[key]) || null; }
+function fundRanked(){
+  if(!FUND_INDEX) return [];
+  var types = FUND_INDEX.types.map(function(t){ var r = fundResearch(t.key); return Object.assign({}, t, { outlook: r && r.outlook }); });
+  var R = EQ.funds.scoreTypes(types, { weights: FUNDS.weights, plan: FUNDS.plan || 'direct' });
+  var by = {}; types.forEach(function(t){ by[t.key] = t; });
+  return R.map(function(r){ var t = by[r.key]; return Object.assign(r, { st: t.stats && t.stats[FUNDS.plan || 'direct'], stats: t.stats, gap: t.gap, outlook: t.outlook, houses: t.houses, schemes: t.schemes }); });
+}
+/* The Top 5: the reader's own picks where made, else the highest scores. */
+function fundTop(R){
+  R = R || fundRanked();
+  var tf = FUNDS.topFrom || 'equity', from = tf !== 'all' ? [tf] : null;
+  var auto = EQ.funds.topTypes(R, 5, from).map(function(r){ return r.key; });
+  var own = (FUNDS.picks || []).filter(function(k){ return R.some(function(r){ return r.key === k; }); });
+  return own.length ? own.slice(0, 5) : auto;
+}
+function fundApproved(){ var a = FUNDS.approved; if(!a || !FUND_INDEX) return false; var t = fundTop(); return a.keys.join() === t.join(); }
+var pctTxt = function(v){ return v == null ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(1) + '%'; };
+var pctCls = function(v){ return v == null ? '' : v >= 0 ? 'pos' : 'neg'; };
+
+function renderFundFlow(){
+  var R = FUND_INDEX ? fundRanked() : [], top = FUND_INDEX ? fundTop(R) : [], res = FUNDS.research && FUNDS.research.types ? Object.keys(FUNDS.research.types) : [];
+  var steps = [['Screen Types', !!FUND_INDEX], ['Approve Top 5', fundApproved()], ['Research Top 5', top.length && top.every(function(k){ return res.indexOf(k) >= 0; })], ['Compare Houses', !!FUNDS.compared]];
+  var at = steps.findIndex(function(x){ return !x[1]; }); if(at < 0) at = 3;
+  if($('#fundFlow')) $('#fundFlow').innerHTML = '<div class="flowbar"><div style="font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--seg-ink);">HOW IT FLOWS</div><div class="fs">'
+    + steps.map(function(x, i){ return '<div class="' + (i === at ? 'on' : '') + '"><b>' + (x[1] ? '✓' : i + 1) + '</b>' + x[0] + '</div>'; }).join('') + '</div>'
+    + '<div class="hint" style="margin:8px 0 0;">' + (FUND_INDEX ? 'NAVs to ' + isoDmy(FUND_INDEX.asOf) + ' · ' + FUND_INDEX.types.length + ' scheme types · ' + Number(FUND_INDEX.schemes).toLocaleString('en-IN') + ' schemes' : 'Loading the fund study…') + '</div></div>';
+  if(FUND_INDEX){
+    var byK = {}; R.forEach(function(r){ byK[r.key] = r; });
+    if($('#fundScreenSum')) $('#fundScreenSum').textContent = R.filter(function(r){ return r.eligible; }).length + ' scheme types ranked · NAVs to ' + isoDmy(FUND_INDEX.asOf);
+    if($('#fundTopSum')) $('#fundTopSum').textContent = top.map(function(k){ return byK[k] ? byK[k].name : k; }).join(' · ') + (fundApproved() ? ' · approved' : ' · not yet approved');
+    if($('#fundCmpSum') && FUND_SEL && byK[FUND_SEL]) $('#fundCmpSum').textContent = 'Last opened: ' + byK[FUND_SEL].name;
+  }
+}
+
+function renderFundScreen(){
+  var b = $('#fundScreenBox'); if(!b) return;
+  if(!FUND_INDEX){ b.innerHTML = '<h2>Scheme Type Screen</h2><p class="hint">Loading the fund study…</p>'; return; }
+  var R = fundRanked(), top = fundTop(R), W = EQ.funds.normWeights(FUNDS.weights), PL = EQ.funds.TYPE_PILLARS;
+  var chips = function(cls, cur, opts){ var one = / one$/.test(cls); cls = cls.replace(/ one$/, ''); return '<div class="rchips' + (one ? ' oneline' : '') + '">' + opts.map(function(o){ return '<button type="button" class="rep-f ' + cls + (cur === o[0] ? ' on' : '') + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>'; };
+  var h = '<h2>Scheme Type Screen</h2><p class="hint" style="margin-top:0">NAVs to ' + isoDmy(FUND_INDEX.asOf) + ' · every open-ended scheme of every fund house, growth option · medians of each type · the score is out of 100 against every other type.</p>'
+    + '<div class="hint" style="margin:6px 0 2px;font-weight:700;">Plan</div>' + chips('fplan', FUNDS.plan || 'direct', [['direct', 'Direct'], ['regular', 'Regular']])
+    + '<div class="hint" style="margin:6px 0 2px;"><b>Top 5 From</b> · each type is scored against its own group</div>' + chips('ffrom one', FUNDS.topFrom || 'equity', [['all', 'All'], ['equity', 'Equity'], ['hybrid', 'Hybrid'], ['index', 'Index & ETFs'], ['debt', 'Debt']]);
+  EQ.funds.GROUPS.forEach(function(g){
+    var G = R.filter(function(r){ return r.group === g[0]; }); if(!G.length) return;
+    h += '<div class="fgroup">' + esc(g[1]) + '</div><div class="fscroll"><table class="ftbl"><tr><th>#</th><th>Scheme Type</th><th>6 M</th><th>1 Y</th><th>3 Y</th><th>5 Y</th><th>Score</th><th>Top 5</th></tr>'
+      + G.map(function(r){ var s = r.st || {}, on = top.indexOf(r.key) >= 0, md = function(k){ return s[k] ? s[k].median : null; };
+          return '<tr class="' + (on ? 'top' : '') + '"><td>' + (r.eligible ? r.groupRank : '—') + '</td><td><b>' + esc(r.name) + '</b><small>' + (s.schemes || 0) + ' schemes · ' + (s.houses || 0) + ' houses' + (r.why ? ' · ' + esc(r.why) : '') + '</small></td>'
+            + ['r6m', 'r1y', 'r3y', 'r5y'].map(function(k){ return '<td class="' + pctCls(md(k)) + '">' + pctTxt(md(k)) + '</td>'; }).join('')
+            + '<td><b>' + (r.score == null ? '—' : r.score.toFixed(1)) + '</b></td><td>' + (r.eligible ? '<button type="button" class="fstar' + (on ? ' on' : '') + '" data-fk="' + r.key + '" aria-label="Top 5">' + (on ? '★' : '☆') + '</button>' : '') + '</td></tr>'; }).join('')
+      + '</table></div>';
+  });
+  h += '<details class="fold" style="margin-top:12px;"><summary>Your Weights</summary><div class="fw" style="margin-top:8px;">' + PL.map(function(x){ return '<label for="fw-' + x[0] + '">' + esc(x[1]) + '</label><input type="number" min="0" max="100" step="5" id="fw-' + x[0] + '" data-fw="' + x[0] + '" value="' + Math.round(W[x[0]]) + '">'; }).join('')
+    + '</div><div class="btnrow" style="margin-top:8px;"><button type="button" class="btn sm" id="btnFundFwSave">Apply Weights</button><button type="button" class="btn sm" id="btnFundFwReset">Defaults (40·20·15·15·10)</button></div></details>'
+    + '<div class="btnrow" style="margin-top:12px;"><button type="button" class="btn primary" id="btnFundApprove"' + (top.length ? '' : ' disabled') + '>' + (fundApproved() ? 'Top 5 Approved ✓' : 'Approve Top 5') + '</button>'
+    + ((FUNDS.picks || []).length ? '<button type="button" class="btn sm" id="btnFundAuto">Use the Screen’s Top 5</button>' : '') + '</div>'
+    + '<div id="fundScreenMsg" class="hint"></div>'
+    + '<div class="docrow"><span class="dn">Scheme Type Screen</span><span class="db"><button class="btn" data-doc="fundscreen" data-act="make">PDF</button><button class="btn" data-doc="fundscreen" data-act="share">Share</button><button class="btn" data-doc="fundscreen" data-act="web">Web</button></span></div>';
+  b.innerHTML = h;
+}
+
+function fundTypeCard(r, i){
+  var s = r.st || {}, md = function(k){ return s[k] ? s[k].median : null; }, res = fundResearch(r.key);
+  return '<div class="ftype"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;"><b>' + (i + 1) + '. ' + esc(r.name) + '</b><span class="hint" style="margin:0">' + (r.score == null ? '' : r.score.toFixed(1)) + '</span></div>'
+    + '<div class="fr">' + [['6 M', 'r6m'], ['1 Y', 'r1y'], ['3 Y', 'r3y'], ['5 Y', 'r5y']].map(function(x){ return '<div><b class="' + pctCls(md(x[1])) + '">' + pctTxt(md(x[1])) + '</b>' + x[0] + '</div>'; }).join('') + '</div>'
+    + '<div class="hint" style="margin:0 0 6px;">' + (s.schemes || 0) + ' Direct schemes from ' + (s.houses || 0) + ' fund houses · ' + (res ? 'researched' + (res.outlook ? ' · outlook ' + esc(res.outlook.view) : '') : 'fund facts not yet researched') + '</div>'
+    + '<button type="button" class="btn sm" data-fcmp="' + r.key + '">Compare Fund Houses &rsaquo;</button></div>';
+}
+function renderFundTop(){
+  var b = $('#fundTopBox'); if(!b) return;
+  if(!FUND_INDEX){ b.innerHTML = '<h2>Top 5 Scheme Types</h2><p class="hint">Loading the fund study…</p>'; return; }
+  var R = fundRanked(), top = fundTop(R), by = {}; R.forEach(function(r){ by[r.key] = r; });
+  var ra = FUNDS.research || {};
+  b.innerHTML = '<h2>Top 5 Scheme Types</h2>'
+    + (fundApproved() ? '<p class="hint" style="margin-top:0">Approved ' + isoDmy(FUNDS.approved.at) + '.</p>' : '<p class="hint" style="margin-top:0">Not yet approved: review the screen, then Approve Top 5. <button type="button" class="btn sm" data-go="fundscreen">Open the Screen</button></p>')
+    + top.map(function(k, i){ return by[k] ? fundTypeCard(by[k], i) : ''; }).join('')
+    + '<h3 style="margin:14px 0 4px;">Fund Facts from Your AI Tool</h3>'
+    + '<p class="hint" style="margin-top:0">Returns and risk are already worked out from NAVs. The prompt asks only for what NAVs cannot tell: fund size, expense ratios, manager, portfolio and the outlook for each type, one part per type. Paste every part below; they join into one.</p>'
+    + '<div class="btnrow"><button type="button" class="btn primary" id="btnFundPrompt"' + (top.length ? '' : ' disabled') + '>Copy Research Prompt</button></div>'
+    + '<textarea id="fundReply" rows="5" placeholder="Paste the reply here (one or more json blocks)" style="width:100%;margin-top:8px;"></textarea>'
+    + '<div class="btnrow"><button type="button" class="btn" id="btnFundRead">Read Reply</button>' + (ra.types && Object.keys(ra.types).length ? '<button type="button" class="btn sm" id="btnFundForget">Clear Fund Facts</button>' : '') + '</div>'
+    + '<div id="fundReplyMsg" class="hint">' + (ra.types ? 'Fund facts held for ' + Object.keys(ra.types).length + ' type' + (Object.keys(ra.types).length === 1 ? '' : 's') + (ra.asOf ? ', as of ' + esc(ra.asOf) : '') + '.' : '') + '</div>'
+    + '<div class="docrow"><span class="dn">Fund House Comparison · Top 5</span><span class="db"><button class="btn" data-doc="fundcompare" data-act="make">PDF</button><button class="btn" data-doc="fundcompare" data-act="share">Share</button><button class="btn" data-doc="fundcompare" data-act="web">Web</button></span></div>'
+    + '<div id="fundTopMsg" class="hint"></div>';
+  top.forEach(function(k){ fundType(k).catch(function(){}); });
+}
+
+function fundScored(key, plan){
+  var T = FUND_TYPES[key]; if(!T) return [];
+  var res = fundResearch(key);
+  return EQ.funds.scoreFunds(T.schemes, { plan: plan || 'direct', extra: res ? res.schemes : {} });
+}
+function renderFundCompare(){
+  var b = $('#fundCmpBox'); if(!b) return;
+  if(!FUND_INDEX){ b.innerHTML = '<h2>Fund House Comparison</h2><p class="hint">Loading the fund study…</p>'; return; }
+  var R = fundRanked(), top = fundTop(R);
+  if(!FUND_SEL) FUND_SEL = top[0] || (R[0] && R[0].key);
+  var opts = R.map(function(r){ return '<option value="' + r.key + '"' + (r.key === FUND_SEL ? ' selected' : '') + '>' + (top.indexOf(r.key) >= 0 ? '★ ' : '') + esc(r.name) + '</option>'; }).join('');
+  var h = '<h2>Fund House Comparison</h2><label class="hint" for="fundSel" style="font-weight:700;">Scheme type</label><select id="fundSel" style="width:100%;margin:4px 0 8px;">' + opts + '</select>'
+    + '<div class="rchips">' + [['direct', 'Direct'], ['regular', 'Regular']].map(function(o){ return '<button type="button" class="rep-f fpv' + (FUND_PLAN_VIEW === o[0] ? ' on' : '') + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+  var T = FUND_TYPES[FUND_SEL];
+  if(!T){ b.innerHTML = h + '<p class="hint">Loading this scheme type…</p>'; fundType(FUND_SEL).then(renderFundCompare, function(){ b.innerHTML = h + '<p class="hint">This scheme type could not be loaded. Check the connection and open it again.</p>'; }); return; }
+  var F = fundScored(FUND_SEL, FUND_PLAN_VIEW), ranked = F.filter(function(f){ return f.score != null; }), young = F.filter(function(f){ return f.score == null; });
+  var st = T.stats && T.stats[FUND_PLAN_VIEW] || {}, md = function(k){ return st[k] ? st[k].median : null; };
+  h += '<p class="hint">' + (st.schemes || 0) + ' ' + (FUND_PLAN_VIEW === 'direct' ? 'Direct' : 'Regular') + ' schemes from ' + (st.houses || 0) + ' fund houses · type median ' + pctTxt(md('r1y')) + ' (1 Y), ' + pctTxt(md('r3y')) + ' (3 Y a year)'
+    + (T.gap && T.gap.r3y != null ? ' · Regular gives up ' + T.gap.r3y.toFixed(2) + ' points a year' : '') + '</p>'
+    + '<div class="fscroll"><table class="ftbl"><tr><th>#</th><th>Fund House</th><th>6 M</th><th>1 Y</th><th>3 Y</th><th>5 Y</th><th>Sharpe</th><th>Worst Fall</th><th>Score</th></tr>'
+    + ranked.concat(young).map(function(f){ var m = f.m;
+        return '<tr class="' + (f.rank <= 3 && f.score != null ? 'top' : '') + '"><td>' + (f.score == null ? '—' : f.rank) + '</td><td><b>' + esc(f.house) + '</b><small>' + esc(String(f.name).replace(/\s*-\s*(Direct|Regular)[\s\S]*$/i, '')) + (f.score == null ? ' · under 3 years' : '') + '</small></td>'
+          + ['r6m', 'r1y', 'r3y', 'r5y'].map(function(k){ return '<td class="' + pctCls(m[k]) + '">' + pctTxt(m[k]) + '</td>'; }).join('')
+          + '<td>' + (m.sharpe == null ? '—' : m.sharpe.toFixed(2)) + '</td><td>' + (m.fall3y == null ? '—' : m.fall3y.toFixed(0) + '%') + '</td><td><b>' + (f.score == null ? '—' : f.score.toFixed(1)) + '</b></td></tr>'; }).join('')
+    + '</table></div>'
+    + '<div class="docrow"><span class="dn">' + esc(T.name) + ' · Comparison</span><span class="db"><button class="btn" data-doc="fundcompare-' + FUND_SEL + '" data-act="make">PDF</button><button class="btn" data-doc="fundcompare-' + FUND_SEL + '" data-act="share">Share</button><button class="btn" data-doc="fundcompare-' + FUND_SEL + '" data-act="web">Web</button></span></div>';
+  b.innerHTML = h;
+}
+function renderFunds(route){
+  /* The engine is a module that can finish loading after the page; wait for it. */
+  if(!window.EQ || !EQ.funds){ setTimeout(function(){ renderFunds(route); }, 150); return; }
+  renderFundFlow();
+  if(!FUND_INDEX){ fundsLoad().then(function(){ renderFunds(route); }, function(){ ['#fundScreenBox', '#fundTopBox', '#fundCmpBox'].forEach(function(id){ if($(id)) $(id).innerHTML = '<h2>Mutual Fund Research</h2><p class="hint">The fund study could not be loaded. It needs a connection the first time; after that the last copy opens offline.</p>'; }); }); }
+  if(route === 'fundscreen' || route === 'funds') renderFundScreen();
+  if(route === 'fundtop5' || route === 'funds') renderFundTop();
+  if(route === 'fundcompare') renderFundCompare();
+}
+window.renderFunds = renderFunds;
+
+document.addEventListener('click', function(ev){
+  var t = ev.target; if(!t || !t.closest) return;
+  var x;
+  if((x = t.closest('.fplan'))){ FUNDS.plan = x.getAttribute('data-v'); fundsSave(); renderFundScreen(); return; }
+  if((x = t.closest('.ffrom'))){ FUNDS.topFrom = x.getAttribute('data-v'); FUNDS.picks = []; fundsSave(); renderFundScreen(); return; }
+  if((x = t.closest('.fpv'))){ FUND_PLAN_VIEW = x.getAttribute('data-v'); renderFundCompare(); return; }
+  if((x = t.closest('.fstar'))){
+    var k = x.getAttribute('data-fk'), cur = fundTop();
+    var picks = cur.indexOf(k) >= 0 ? cur.filter(function(y){ return y !== k; }) : cur.concat([k]);
+    if(picks.length > 5){ alert('The Top 5 is full. Take one out first (tap its star).'); return; }
+    FUNDS.picks = picks; fundsSave(); renderFundScreen(); renderFundFlow(); return;
+  }
+  if(t.closest('#btnFundAuto')){ FUNDS.picks = []; fundsSave(); renderFundScreen(); return; }
+  if(t.closest('#btnFundFwSave')){ var w = {}; $$('[data-fw]').forEach(function(i){ w[i.getAttribute('data-fw')] = Math.max(0, +i.value || 0); });
+    if(!Object.values(w).some(function(v){ return v > 0; })){ alert('At least one weight must be above zero.'); return; }
+    FUNDS.weights = w; fundsSave(); renderFundScreen(); return; }
+  if(t.closest('#btnFundFwReset')){ delete FUNDS.weights; fundsSave(); renderFundScreen(); return; }
+  if(t.closest('#btnFundApprove')){ var top = fundTop(); if(!top.length) return; FUNDS.approved = { keys: top, at: new Date().toISOString().slice(0, 10) }; fundsSave();
+    renderFundScreen(); renderFundFlow(); if($('#fundScreenMsg')) $('#fundScreenMsg').textContent = 'Approved. Next: Top 5 Scheme Types, to research them and compare their funds.'; top.forEach(function(k){ fundType(k).catch(function(){}); }); return; }
+  if((x = t.closest('[data-fcmp]'))){ FUND_SEL = x.getAttribute('data-fcmp'); FUNDS.sel = FUND_SEL; FUNDS.compared = true; fundsSave(); go('fundcompare'); return; }
+  if(t.closest('#btnFundPrompt')){
+    var tops = fundTop(), R = fundRanked(), by = {}; R.forEach(function(r){ by[r.key] = r; });
+    Promise.all(tops.map(function(k){ return fundType(k); })).then(function(){
+      var types = tops.map(function(k){ var F = fundScored(k, 'direct').filter(function(f){ return f.score != null; }).slice(0, 15);
+        return { name: by[k].name, group: by[k].group, funds: F.map(function(f){ return { code: f.code, name: f.name }; }) }; });
+      var txt = EQ.funds.fundPrompt(types, isoDmy(FUND_INDEX.asOf));
+      LAST_PROMPT = txt;
+      Promise.resolve(copyText(txt)).then(function(){ alert('Research prompt copied: ' + types.length + ' scheme type' + (types.length === 1 ? '' : 's') + ', the 15 leading funds of each. Paste it into your AI tool (Claude, ChatGPT, Gemini or Perplexity), then paste every part of the reply in the box below.'); var r = $('#fundReply'); if(r) r.scrollIntoView({ block: 'center' }); });
+    }, function(){ alert('The Top 5 types could not be loaded. Check the connection and try again.'); });
+    return;
+  }
+  if(t.closest('#btnFundRead')){
+    var raw = ($('#fundReply') || {}).value || '', blocks = EQ.funds.fundBlocks(raw);
+    var fr = blocks.filter(function(o){ return EQ.funds.isFundResearch(o); });
+    if(!fr.length){ $('#fundReplyMsg').textContent = 'No fundResearch block found in what was pasted. Paste the json block(s) of the reply as they are.'; return; }
+    var got = EQ.funds.readFundResearch(fr, (FUND_INDEX ? FUND_INDEX.types : []).map(function(t){ return t.key; }));
+    var held = FUNDS.research || { types: {} };
+    Object.keys(got.types).forEach(function(k){ var o = held.types[k] || { outlook: null, schemes: {} }; var g = got.types[k];
+      held.types[k] = { outlook: g.outlook || o.outlook, schemes: Object.assign({}, o.schemes, g.schemes) }; });
+    held.asOf = got.asOf || held.asOf; FUNDS.research = held; fundsSave();
+    var names = Object.keys(got.types).map(function(k){ var t = (FUND_INDEX.types || []).find(function(y){ return y.key === k; }); return (t ? t.name : k) + ' (' + Object.keys(got.types[k].schemes).length + ' funds)'; });
+    renderFundTop(); renderFundFlow();
+    $('#fundReplyMsg').textContent = 'Read ' + fr.length + ' part' + (fr.length === 1 ? '' : 's') + ': ' + names.join(', ') + '.' + (names.some(function(nm){ return !(FUND_INDEX.types || []).some(function(t){ return nm.indexOf(t.name) === 0; }); }) ? ' A type name was not recognised; check the "type" of each part.' : '');
+    return;
+  }
+  if(t.closest('#btnFundForget')){ if(!confirm('Clear the fund facts read from your AI tool? The NAV figures stay.')) return; delete FUNDS.research; fundsSave(); renderFundTop(); renderFundFlow(); return; }
+});
+document.addEventListener('change', function(ev){ if(ev.target && ev.target.id === 'fundSel'){ FUND_SEL = ev.target.value; FUNDS.sel = FUND_SEL; FUNDS.compared = true; fundsSave(); renderFundCompare(); } });
+
+/* What the two fund documents are built from. */
+window.fundScreenPayload = function(){
+  if(!FUND_INDEX) return null;
+  var R = fundRanked(), top = fundTop(R), W = EQ.funds.normWeights(FUNDS.weights);
+  return { meta: { company: 'Mutual Fund Research', sector: 'Mutual Fund Research', analysis_datetime: new Date().toISOString() }, report: {}, asOf: Date.parse(FUND_INDEX.asOf),
+    fund: { asOf: FUND_INDEX.asOf, rf: FUND_INDEX.rf, plan: FUNDS.plan || 'direct', schemes: FUND_INDEX.schemes, ranked: R, top: top, topFrom: FUNDS.topFrom || 'equity',
+      weights: W, ownWeights: !!FUNDS.weights, pillars: EQ.funds.TYPE_PILLARS, approved: fundApproved() ? FUNDS.approved.at : null,
+      researchAsOf: FUNDS.research && FUNDS.research.asOf, notes: (FUNDS.picks || []).length ? ['The Top 5 is your own pick: ' + top.join(', ') + '.'] : [] } };
+};
+window.fundComparePayload = function(key){
+  if(!FUND_INDEX) return null;
+  var keys = key ? [key] : fundTop();
+  if(!keys.length || keys.some(function(k){ return !FUND_TYPES[k]; })){ keys.forEach(function(k){ fundType(k).catch(function(){}); }); return null; }
+  var R = fundRanked(), by = {}; R.forEach(function(r){ by[r.key] = r; });
+  var types = keys.map(function(k){ var T = FUND_TYPES[k], res = fundResearch(k) || {};
+    var ters = Object.keys(res.schemes || {}).map(function(c){ return res.schemes[c].terDirect; }).filter(function(v){ return v != null; }).sort(function(a, b){ return a - b; });
+    return { key: k, name: T.name, group: T.group, stats: T.stats, gap: T.gap, schemes: T.schemes, funds: fundScored(k, 'direct'), research: res, terMedian: ters.length ? ters[Math.floor(ters.length / 2)] : null }; });
+  FUNDS.compared = true; fundsSave();
+  return { meta: { company: keys.length === 1 ? types[0].name : 'Top 5 Scheme Types', sector: 'Mutual Fund Research', analysis_datetime: new Date().toISOString() }, report: {}, asOf: Date.parse(FUND_INDEX.asOf),
+    compare: { asOf: FUND_INDEX.asOf, researchAsOf: FUNDS.research && FUNDS.research.asOf, types: types } };
+};
+
 /* ===================== Build 52: IPO Research ===================== */
 /* IPO Research is the IPO Analyst (v4.6) in ipo/, on the same site, so its
    saved analyses (ipo.library) and IPO list (ipo.list) are read here. */
@@ -6527,6 +6781,15 @@ function reportItems(){
     out.push({ group:'companies', name: c.name || c.symbol, sym: symOf(c), sub: (r.standalone ? 'Independent' : 'Top 3 · ' + ((recById(r.parentId) || {}).sector || '')) + ' · ' + dmyTs(recAsOf(r)), docs: docs, sel: sel, rec: r });
   }); }catch(e){}
   try{ out = out.concat(ipoReportItems()); }catch(e){}
+  /* Build 53: Mutual Fund Research's reports, once the study is loaded. */
+  try{
+    if(FUND_INDEX){
+      var ftop = fundTop(), fby = {}; FUND_INDEX.types.forEach(function(t){ fby[t.key] = t; });
+      out.push({ group:'funds', name:'Scheme Type Screen · ' + FUND_INDEX.types.length + ' scheme types', sub: 'NAVs to ' + isoDmy(FUND_INDEX.asOf), docs:[['fundscreen', 'Scheme Type Screen']], sel:'' });
+      if(ftop.length) out.push({ group:'funds', name:'Top 5 · Fund House Comparison', sub: ftop.map(function(k){ return fby[k] ? fby[k].name : k; }).join(', '), docs:[['fundcompare', 'Fund House Comparison · Top 5']], sel:'' });
+      ftop.forEach(function(k){ if(fby[k]) out.push({ group:'funds', name: fby[k].name, sub: fby[k].schemes + ' schemes · ' + fby[k].houses + ' fund houses', docs:[['fundcompare-' + k, 'Fund House Comparison']], sel:'' }); fundType(k).catch(function(){}); });
+    } else if(!FUND_LOADING){ fundsLoad().then(function(){ if(currentRoute() === 'reports') renderReports(); }, function(){}); }
+  }catch(e){}
   return out;
 }
 function renderReports(){
@@ -6535,10 +6798,10 @@ function renderReports(){
   var F = [['all', 'All'], ['sectors', 'Sectors'], ['companies', 'Companies'], ['scores', 'Score Cards'], ['screens', 'Sector Screens'], ['ipo', 'IPOs'], ['funds', 'Mutual Funds']];
   var shown = items.filter(function(x){ return (!q || (x.name + ' ' + (x.sym || '')).toLowerCase().indexOf(q) >= 0)
     && (REP_F === 'all' || REP_F === x.group || (REP_F === 'scores' && x.docs.some(function(d){ return d[2] === 'score'; }))); });
-  var G = [['screens', 'Sector Screens'], ['sectors', 'Sectors'], ['companies', 'Companies'], ['ipo', 'IPOs']];
+  var G = [['screens', 'Sector Screens'], ['sectors', 'Sectors'], ['companies', 'Companies'], ['ipo', 'IPOs'], ['funds', 'Mutual Funds']];
   box.innerHTML = '<h2>Every Report in One Place</h2>'
     + '<input type="search" id="repQ" placeholder="Search a company, sector or IPO" value="' + esc(REP_Q) + '" autocomplete="off" aria-label="Search reports">'
-    + '<div class="rchips">' + F.map(function(f){ var off = f[0] === 'funds';
+    + '<div class="rchips">' + F.map(function(f){ var off = false;
         return '<button type="button" class="rep-f' + (REP_F === f[0] ? ' on' : '') + '" data-rf="' + f[0] + '"' + (off ? ' disabled title="Arrives with its research"' : '') + '>' + f[1] + '</button>'; }).join('') + '</div>'
     + (shown.length ? G.map(function(g){
         var xs = shown.filter(function(x){ return x.group === g[0]; }); if(!xs.length) return '';

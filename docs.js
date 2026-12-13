@@ -52,6 +52,9 @@ function soloPayload(){
 function currentPayload(kind){
   /* Build 28: the Sector Screen is built from the Finder's own record. */
   if(kind === 'finder') return typeof window.finderPayload === 'function' ? window.finderPayload() : null;
+  /* Build 53: Mutual Fund Research. */
+  if(kind === 'fundscreen') return typeof window.fundScreenPayload === 'function' ? window.fundScreenPayload() : null;
+  if(kind === 'fundcompare' || /^fundcompare-/.test(kind)) return typeof window.fundComparePayload === 'function' ? window.fundComparePayload(kind.replace(/^fundcompare-?/, '')) : null;
   if(!window.composedReport) return null;
   /* Accept the row form too — "solo:exec" — so a caller that has not been
      through doAction still resolves to the right record. */
@@ -129,6 +132,11 @@ function companyIndexFor(p, kind){
   return (p && p.companyIndex) || 0;
 }
 function fileBase(p, kind, lang){
+  if(kind === 'fundscreen' || kind === 'fundcompare' || /^fundcompare-/.test(kind)){
+    var fd = new Date((p && p.asOf) || Date.now()), fz = function(v){ return (v < 10 ? '0' : '') + v; };
+    var nm = kind === 'fundscreen' ? 'Scheme_Type_Screen' : 'Fund_House_Comparison' + (p && p.compare && p.compare.types && p.compare.types.length === 1 ? '_' + String(p.compare.types[0].name).replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') : '_Top_5');
+    return nm + '_' + fz(fd.getDate()) + '-' + fz(fd.getMonth() + 1) + '-' + fd.getFullYear();
+  }
   if(kind === 'finder'){
     var dt = new Date((p && p.asOf) || Date.now()), z = function(v){ return (v < 10 ? '0' : '') + v; };
     return 'Sector_Screen_' + z(dt.getDate()) + '-' + z(dt.getMonth() + 1) + '-' + dt.getFullYear();
@@ -227,6 +235,8 @@ function buildHTML(p, kind, lang){
   if(kind === 'sector') return EQDocs.buildSector(p, lang);
   if(kind === 'update') return EQDocs.buildUpdate(p, lang);
   if(kind === 'finder') return EQDocs.buildFinder(p, lang);
+  if(kind === 'fundscreen') return EQDocs.buildFundScreen(p, lang);
+  if(kind === 'fundcompare' || /^fundcompare-/.test(kind)) return EQDocs.buildFundCompare(p, lang);
   /* Build 42: a company's result note and one-page tear sheet. */
   if(kind === 'result') return EQDocs.buildResultNote(p, lang);
   if(kind === 'tear') return EQDocs.buildTearSheetDoc(p, lang);
@@ -646,6 +656,8 @@ function needPayload(kind){
   if(!p){
     msg(kind === 'finder'
       ? 'Import a Sector Finder screen first: press Find Sectors, then Import Data.'
+      : /^fund/.test(kind)
+      ? 'The fund study is still loading, or has not been fetched yet. Open Mutual Fund Research and try again in a moment.'
       : kind === 'update'
       ? 'There is no previous version to compare with yet. Press Update, import the reply, and the Update Comparison Summary appears.'
       : kind === 'solo'

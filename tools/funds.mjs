@@ -109,10 +109,10 @@ for (const t of types) {
   for (const s of L) s.m.vs = F.versusType(s.m.weekly, idx);
   const stats = { direct: F.typeStats(L, 'direct'), regular: F.typeStats(L, 'regular') };
   const gap = F.planGap(L);
-  const file = { schema: 'investment-analyst/funds-1', key: t.key, name: t.name, group: t.group, amfi: t.amfi, asOf: index.asOf, rf: F.RF, stats, gap,
+  const file = { schema: 'investment-analyst/funds-1', key: t.key, name: t.name, group: t.group, amfi: t.amfi, headings: t.headings, asOf: index.asOf, rf: F.RF, stats, gap,
     schemes: L.map((s) => ({ code: s.code, name: s.name, house: s.house, plan: s.plan, pair: s.pair, isin: s.isin, m: F.stripWorking(s.m) })) };
   fs.writeFileSync(path.join(OUT, t.key + '.json'), JSON.stringify(file));
-  index.types.push({ key: t.key, name: t.name, group: t.group, amfi: t.amfi, schemes: L.length, houses: new Set(L.map((s) => s.house)).size, stats: { direct: slim(stats.direct), regular: slim(stats.regular) }, gap });
+  index.types.push({ key: t.key, name: t.name, group: t.group, amfi: t.amfi, headings: t.headings, schemes: L.length, houses: new Set(L.map((s) => s.house)).size, stats: { direct: slim(stats.direct), regular: slim(stats.regular) }, gap });
   index.schemes += L.length;
 }
 function slim(st) { if (!st) return null; const o = { ...st }; return o; }
