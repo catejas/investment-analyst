@@ -21,12 +21,10 @@ await p.route('**/data/funds/**', (r) => { const f = FIX + r.request().url().spl
 await p.goto('http://127.0.0.1:8848/index.html'); await p.waitForTimeout(2500);
 await p.waitForFunction(() => window.EQ && window.EQ.funds && window.go);
 
-console.log('\nHome');
-ok('Mutual Fund Research’s sub-headings: the screen, the Top 5, the comparison', await p.evaluate(() => [...document.querySelectorAll('#tab-home .seg-funds .ht-subs button')].map((x) => x.textContent).join('|')) === 'Scheme Type Screen|Top 5 Scheme Types|Fund House Comparison');
-ok('Needs Attention at the bottom of Home', await p.evaluate(() => document.getElementById('tab-home').lastElementChild.id === 'homeAttention'));
-
-console.log('\nThe Scheme Type Screen');
-await p.click('#tab-home .seg-funds .ht-subs [data-go="fundscreen"]');
+console.log('\nMutual Fund Research');
+await p.click('.bottombar [data-go="funds"]'); await p.waitForTimeout(300);
+ok('MF on the bottom bar opens Mutual Fund Research: the screen, the Top 5, the comparison', await p.evaluate(() => [...document.querySelectorAll('#fundHub .lrow b')].map((x) => x.textContent).join('|')) === 'Scheme Type Screen|Top 5 Scheme Types|Fund House Comparison');
+await p.click('#fundHub [data-go="fundscreen"]');
 await p.waitForFunction(() => /NAVs to 10-12-2026/.test(document.getElementById('fundScreenBox').innerText), null, { timeout: 15000 }).catch(() => {});
 const scr = await p.evaluate(() => document.getElementById('fundScreenBox').innerText);
 ok('every scheme type in its SEBI group: Equity, Hybrid, Index Funds & ETFs, Debt', ['EQUITY', 'HYBRID', 'INDEX FUNDS & ETFS', 'DEBT'].every((g) => scr.toUpperCase().includes(g)) && /Small Cap/.test(scr) && /Liquid/.test(scr), scr.slice(0, 160));
@@ -44,7 +42,7 @@ await p.click('.ffrom[data-v="equity"]'); await p.waitForTimeout(200);
 const out = first[4], add = await p.evaluate((top) => fundRanked().find((r) => r.eligible && !top.includes(r.key)).key, first);
 await p.click(`.fstar[data-fk="${out}"]`); await p.waitForTimeout(150); await p.click(`.fstar[data-fk="${add}"]`); await p.waitForTimeout(150);
 ok('a star swaps a type in or out of the Top 5', await p.evaluate(() => fundTop()).then((t) => t.includes(add) && !t.includes(out) && t.length === 5));
-await p.evaluate(() => { document.querySelector('#fundScreenBox details.fold').open = true; });
+await p.evaluate(() => setFold('fund:weights', true)); await p.waitForTimeout(150);
 await p.fill('#fw-returns', '0'); await p.fill('#fw-riskAdj', '0'); await p.fill('#fw-consistency', '0'); await p.fill('#fw-downside', '100'); await p.fill('#fw-outlook', '0');
 await p.click('#btnFundFwSave'); await p.waitForTimeout(200);
 const byFall = await p.evaluate(() => fundRanked().filter((r) => r.group === 'equity')[0].key);
@@ -52,6 +50,10 @@ ok('your weights change the order (all on protection in falls: the calmest equit
 await p.evaluate(() => { document.getElementById('btnFundFwReset').click(); const a = document.getElementById('btnFundAuto'); if (a) a.click(); }); await p.waitForTimeout(200);
 await p.click('#btnFundApprove'); await p.waitForTimeout(200);
 ok('Approve Top 5', await p.evaluate(() => fundApproved()) && /Approved/.test(await p.evaluate(() => document.getElementById('fundScreenMsg').textContent)));
+ok('build 54: the Top 5 first; every other type in a fold', await p.evaluate(() => { const b = document.getElementById('fundScreenBox'); const f = b.querySelector('details[data-fold="fund:all"]'); return b.querySelector('.ftbl').querySelectorAll('tr.top').length === 5 && !!f && /All Other Scheme Types/.test(f.querySelector('summary').textContent) && f.querySelectorAll('tr.top').length === 0; }));
+await p.click('#btnFundWithdraw'); await p.waitForTimeout(200);
+ok('build 54: an approval can be withdrawn', !(await p.evaluate(() => fundApproved())) && /withdrawn/.test(await p.evaluate(() => document.getElementById('fundScreenMsg').textContent)));
+await p.click('#btnFundApprove'); await p.waitForTimeout(200);
 await p.click('#fundScreenBox [data-doc="fundscreen"][data-act="make"]');
 await p.waitForFunction(() => { const f = document.querySelector('#preview iframe'); return f && /Scheme Type Screen/.test(f.srcdoc || ''); }, null, { timeout: 30000 }).catch(() => {});
 const sdoc = await p.evaluate(() => { const f = document.querySelector('#preview iframe'); return f ? f.srcdoc : ''; });
@@ -68,7 +70,9 @@ const prompt = await p.evaluate(() => LAST_PROMPT);
 const top = await p.evaluate(() => fundTop().map((k) => FUND_TYPES[k] && FUND_TYPES[k].name));
 ok('the prompt: one part per type, the leading funds by code, no returns asked', /PART 1 of 5/.test(prompt) && /PART 5 of 5/.test(prompt) && /do NOT send returns/.test(prompt) && top.every((n) => prompt.includes(n)), top.join());
 const k0 = await p.evaluate(() => fundTop()[0]), T0 = await p.evaluate((k) => ({ name: FUND_TYPES[k].name, codes: fundScored(k, 'direct').filter((f) => f.score != null).map((f) => f.code) }), k0);
-const reply = 'Part 1\n```json\n' + JSON.stringify({ fundResearch: { part: '1 of 5', asOf: '2026-11', type: T0.name, outlook: { view: 'positive', why: 'TEST outlook for the test', risks: ['TEST risk'] },
+const reply = 'Part 1\n```json\n' + JSON.stringify({ fundResearch: { part: '1 of 5', asOf: '2026-11', type: T0.name, outlook: { view: 'positive', why: 'TEST outlook for the test', risks: ['TEST risk'], drivers: { global: 'TEST global force', budget: 'TEST budget force' }, marketNow: { date: '2026-12-11', benchmark: 'TEST Index', level: 1000, change1y: 5 }, forecast: { view: 'TEST forecast', returnRange: [8, 12], basis: 'TEST basis' } },
+  typeAum: { totalCr: 100000, asOf: '2026-11', history: [{ period: '2024-03', aumCr: 60000 }, { period: '2025-03', aumCr: 80000 }, { period: '2026-11', aumCr: 100000 }] },
+  managers: [{ name: 'TEST Manager 0', schemes: [T0.codes[0]], experienceYears: 20, career: 'TEST career', trackRecord: [{ fund: 'TEST Old Fund', from: '2006', to: '2016', cagr: 15, benchmarkCagr: 12 }] }],
   schemes: T0.codes.map((c, i) => ({ code: c, aumCr: 5000 + i * 1000, terDirect: 0.5 + i * 0.1, terRegular: 1.5 + i * 0.1, manager: 'TEST Manager ' + i, managerSince: '2018', top5Weight: 25, largeMidSmall: [60, 25, 15], pe: 30 })) } }) + '\n```';
 await p.fill('#fundReply', reply); await p.click('#btnFundRead'); await p.waitForTimeout(300);
 ok('the reply read and kept: fund facts and outlook for the type', new RegExp('Read 1 part: ' + T0.name.replace(/[()&]/g, '.') + ' \\(' + T0.codes.length + ' funds\\)').test(await p.evaluate(() => document.getElementById('fundReplyMsg').textContent)) && await p.evaluate((k) => JSON.parse(localStorage.getItem('eq.funds')).research.types[k].outlook.view, k0) === 'positive');
@@ -81,8 +85,11 @@ ok('the same table for the Regular plans', /Regular schemes from/.test(await p.e
 await p.click(`#fundCmpBox [data-doc="fundcompare-${k0}"][data-act="make"]`);
 await p.waitForFunction(() => { const f = document.querySelector('#preview iframe'); return f && /Fund House Comparison/.test(f.srcdoc || '') && !document.getElementById('preview').classList.contains('hidden'); }, null, { timeout: 30000 }).catch(() => {});
 const cdoc = await p.evaluate(() => { const f = document.querySelector('#preview iframe'); return f ? f.srcdoc : ''; });
-ok('the type’s Fund House Comparison report: returns, growth, risk, cost, the funds inside, the leaders', cdoc.includes(T0.name) && /Returns by Fund House/.test(cdoc) && /What ₹10,000 became/i.test(cdoc) && /Direct Against Regular, and Cost/.test(cdoc) && /Inside the Leading Funds/.test(cdoc) && /the Leaders and What to Watch/i.test(cdoc), (cdoc.match(/What it shows/g) || []).length);
+ok('the type’s Fund House Comparison report: returns by period (four charts, the ten leaders of each), growth, risk, cost, the funds inside, the leaders', cdoc.includes(T0.name) && /Returns by Period, the Leaders of Each/.test(cdoc) && ['6 Months', '1 Year', '3 Years', '5 Years'].every((pr) => cdoc.includes(' · ' + pr + ': the ten leading fund houses')) && /What ₹10,000 became/i.test(cdoc) && /Direct Against Regular, and Cost/.test(cdoc) && /Inside the Leading Funds/.test(cdoc) && /the Leaders and What to Watch/i.test(cdoc), (cdoc.match(/What it shows/g) || []).length);
 ok('the research tool’s facts in it: outlook, expense ratios, managers', /TEST outlook for the test/.test(cdoc) && /TEST Manager 0/.test(cdoc) && /0\.50% \/ 1\.50%/.test(cdoc));
+ok('build 54: the outlook\u2019s forces, the market now, the 12-month view', /Outlook and the Forces Behind It/.test(cdoc) && /TEST global force/.test(cdoc) && /TEST budget force/.test(cdoc) && /\+8% to \+12%/.test(cdoc));
+ok('build 54: fund size of the type, its trend, and each house', /Fund Size, the Type and Its Houses/.test(cdoc) && /₹1,00,000 Crs/.test(cdoc) && /assets of the scheme type/.test(cdoc));
+ok('build 54: who runs the leading funds, with a track record', /Who Runs the Leading Funds/.test(cdoc) && /TEST Old Fund/.test(cdoc) && /20 years in markets/.test(cdoc));
 await p.evaluate(() => document.getElementById('preview').classList.add('hidden'));
 await p.evaluate(() => go('fundtop5')); await p.waitForTimeout(300);
 await p.click('#fundTopBox [data-doc="fundcompare"][data-act="make"]');

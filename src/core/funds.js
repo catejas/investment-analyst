@@ -337,7 +337,8 @@ export function planGap(schemes) {
 
 /* ---------------- ranking the scheme types (the Top 5) ---------------- */
 
-export const TYPE_PILLARS = [['returns', 'Returns', 40], ['riskAdj', 'Risk-Adjusted Return', 20], ['consistency', 'Consistency', 15], ['downside', 'Downside Protection', 15], ['outlook', 'Outlook', 10]];
+/* Build 54 (Tejas, 13-12-2026): default weights 40, 15, 15, 15, 15. */
+export const TYPE_PILLARS = [['returns', 'Returns', 40], ['riskAdj', 'Risk-Adjusted Return', 15], ['consistency', 'Consistency', 15], ['downside', 'Downside Protection', 15], ['outlook', 'Outlook', 15]];
 export const RET_W = { r6m: 0.1, r1y: 0.2, r3y: 0.3, r5y: 0.4 };   // longer periods count more
 /* Percentile of each value among the others (0 to 100); missing -> null. */
 export function pct(vals, higherBetter = true) {
@@ -436,29 +437,56 @@ export function pairs(schemes) {
 
 export function fundPrompt(types, asOf) {
   const lines = types.map((t, i) => {
-    const names = (t.funds || []).map((f) => `   - ${f.code} | ${f.name}`).join('\n');
-    return `PART ${i + 1} of ${types.length} — ${t.name} (${t.group === 'debt' ? 'debt' : t.group === 'index' ? 'index fund / ETF' : t.group}), ${(t.funds || []).length} schemes:\n${names}`;
+    const lead = (t.funds || []).map((f) => `   - ${f.code} | ${f.name}`).join('\n');
+    const all = (t.all || []).map((f) => f.code).join(', ');
+    return `PART ${i + 1} of ${types.length} — ${t.name} (${t.group === 'debt' ? 'debt' : t.group === 'index' ? 'index fund / ETF' : t.group})\n  Leading schemes (full facts):\n${lead}`
+      + (all ? `\n  Every Direct scheme of the type (fund size only, in "aumAll"): ${all}` : '');
   }).join('\n\n');
-  return `You are a mutual fund research analyst for Indian funds. The app has already computed every return, risk and consistency figure from AMFI NAVs (as of ${asOf}); do NOT send returns. For each scheme listed, find what NAVs cannot tell, from the latest factsheet, AMFI or SEBI disclosures, Value Research or Morningstar India, and give the month of the figure.
+  return `You are a mutual fund research analyst for Indian funds. The app has already computed every return, risk and consistency figure from AMFI NAVs (as of ${asOf}); do NOT send returns of schemes. Find what NAVs cannot tell, from the latest factsheets, AMFI and SEBI disclosures, Value Research, Morningstar India, the RBI, the Union Budget and current market news, and give the month of every figure.
 
-Answer in ${types.length} part(s), one per scheme type, each as ONE fenced json block, so a reply that runs long can continue in the next message. Use null where a figure is not found; never estimate.
+Answer in ${types.length} part(s), one per scheme type, each as ONE fenced json block, so a reply that runs long can continue in the next message. Use null where a figure is not found; never estimate a figure.
 
 {
  "fundResearch": {
   "part": "1 of ${types.length}",
   "asOf": "YYYY-MM",
   "type": "<scheme type exactly as named below>",
-  "outlook": { "view": "positive" | "neutral" | "cautious", "why": "<= 40 words: valuations, earnings, rates or flows behind the view", "risks": ["<= 12 words", "..."] },
+  "typeAum": { "totalCr": number, "asOf": "YYYY-MM", "schemes": number, "folios": number, "netFlows12mCr": number, "sipShare": number,
+    "history": [ { "period": "YYYY-MM", "aumCr": number } ]  /* month-end, the last 12 months and each March of the last 5 years (AMFI monthly data) */ },
+  "aumAll": [ { "code": "<AMFI code>", "aumCr": number } ],
+  "outlook": {
+    "view": "positive" | "neutral" | "cautious",
+    "why": "<= 40 words",
+    "drivers": {
+      "global": "<= 30 words: world growth, US rates and dollar, commodity prices, foreign flows, as they bear on this type",
+      "economy": "<= 30 words: India's GDP growth, inflation, RBI policy rate and liquidity",
+      "policy": "<= 30 words: government and SEBI measures that touch this type (e.g. PLI, capex, sector rules, category rules)",
+      "budget": "<= 30 words: Union Budget allocations and tax changes that bear on it",
+      "flows": "<= 30 words: net inflows into the type, SIP flows, FII/DII buying or selling",
+      "valuation": "<= 30 words: the benchmark index's P/E or yield against its 5- and 10-year average",
+      "earnings": "<= 30 words: expected earnings growth of the type's companies (or for debt: the rate cycle and spreads)"
+    },
+    "marketNow": { "date": "YYYY-MM-DD", "benchmark": "index name", "level": number, "change1m": number, "change3m": number, "change1y": number, "note": "<= 30 words: the latest market news that matters for the type" },
+    "forecast": { "horizon": "12 months", "view": "<= 30 words", "returnRange": [low, high], "basis": "<= 30 words: whose forecasts or which assumptions" },
+    "risks": ["<= 12 words", "..."]
+  },
   "schemes": [
    { "code": "<AMFI code as given>", "aumCr": number, "terDirect": number, "terRegular": number, "exitLoad": "string",
      "manager": "name", "managerSince": "YYYY", "benchmark": "string",
      "top5Weight": number, "holdings": number, "largeMidSmall": [number, number, number], "pe": number, "turnover": number,
      "ytm": number, "modDuration": number, "aaaPct": number,
      "note": "<= 20 words: anything an investor must know (manager change, merger, style drift, credit event)" }
+  ],
+  "managers": [
+   { "name": "string", "schemes": ["<AMFI code of each leading scheme listed above that this person manages>"],
+     "qualification": "string", "experienceYears": number, "withHouseSince": "YYYY", "aumManagedCr": number, "fundsManaged": number,
+     "career": "<= 40 words: roles and employers over the last 15-20 years",
+     "trackRecord": [ { "fund": "string", "from": "YYYY", "to": "YYYY or now", "cagr": number, "benchmarkCagr": number } ],
+     "summary": "<= 30 words: how the record compares with benchmark and peers across cycles" }
   ]
  }
 }
-largeMidSmall, pe and turnover for equity and hybrid schemes; ytm, modDuration and aaaPct (AAA and sovereign, %) for debt and hybrid. Percentages as numbers (1.25 means 1.25%).
+largeMidSmall, pe and turnover for equity and hybrid schemes; ytm, modDuration and aaaPct (AAA and sovereign, %) for debt and hybrid. Percentages as numbers (1.25 means 1.25%). In "managers", one entry per person who manages any leading scheme, with a track record over the last 15-20 years (every fund run, with its yearly return and its benchmark's over the same years, where published).
 
 ${lines}`;
 }
@@ -493,11 +521,24 @@ export function readFundResearch(parts, typeKeys) {
     const r = p && p.fundResearch; if (!r) continue;
     out.asOf = r.asOf || out.asOf;
     const k = keyOf(r.type), t = out.types[k] || (out.types[k] = { outlook: null, schemes: {} });
-    if (r.outlook && /^(positive|neutral|cautious)$/i.test(r.outlook.view || '')) t.outlook = { view: r.outlook.view.toLowerCase(), why: String(r.outlook.why || ''), risks: [].concat(r.outlook.risks || []).map(String).slice(0, 5) };
+    const n0 = (v) => (v == null || v === '' || !isFinite(+v) ? null : +v), s0 = (v) => (v == null ? null : String(v).trim() || null);
+    if (r.outlook && /^(positive|neutral|cautious)$/i.test(r.outlook.view || '')) {
+      const o = r.outlook, d = o.drivers || {}, mn = o.marketNow || {}, fc = o.forecast || {};
+      t.outlook = { view: o.view.toLowerCase(), why: String(o.why || ''), risks: [].concat(o.risks || []).map(String).slice(0, 6),
+        drivers: Object.fromEntries(['global', 'economy', 'policy', 'budget', 'flows', 'valuation', 'earnings'].map((k) => [k, s0(d[k])]).filter((x) => x[1])),
+        marketNow: o.marketNow ? { date: s0(mn.date), benchmark: s0(mn.benchmark), level: n0(mn.level), change1m: n0(mn.change1m), change3m: n0(mn.change3m), change1y: n0(mn.change1y), note: s0(mn.note) } : null,
+        forecast: o.forecast ? { horizon: s0(fc.horizon) || '12 months', view: s0(fc.view), returnRange: Array.isArray(fc.returnRange) ? fc.returnRange.map(n0) : null, basis: s0(fc.basis) } : null };
+    }
+    if (r.typeAum) { const a = r.typeAum; t.typeAum = { totalCr: n0(a.totalCr), asOf: s0(a.asOf), schemes: n0(a.schemes), folios: n0(a.folios), netFlows12mCr: n0(a.netFlows12mCr), sipShare: n0(a.sipShare),
+      history: [].concat(a.history || []).map((h) => ({ period: s0(h && h.period), aumCr: n0(h && h.aumCr) })).filter((h) => h.period && h.aumCr != null).sort((x, y) => (x.period < y.period ? -1 : 1)) }; }
+    for (const a of [].concat(r.aumAll || [])) { if (!a || a.code == null || n0(a.aumCr) == null) continue; const k = String(a.code).trim(); t.schemes[k] = Object.assign(t.schemes[k] || {}, { aumCr: n0(a.aumCr) }); }
+    if (Array.isArray(r.managers)) t.managers = r.managers.filter((m) => m && m.name).map((m) => ({ name: String(m.name), schemes: [].concat(m.schemes || []).map(String), qualification: s0(m.qualification),
+      experienceYears: n0(m.experienceYears), withHouseSince: s0(m.withHouseSince), aumManagedCr: n0(m.aumManagedCr), fundsManaged: n0(m.fundsManaged), career: s0(m.career), summary: s0(m.summary),
+      trackRecord: [].concat(m.trackRecord || []).filter((x) => x && x.fund).map((x) => ({ fund: String(x.fund), from: s0(x.from), to: s0(x.to), cagr: n0(x.cagr), benchmarkCagr: n0(x.benchmarkCagr) })) }));
     for (const s of [].concat(r.schemes || [])) {
       if (!s || s.code == null) continue;
       const n = (v) => (v == null || v === '' || !isFinite(+v) ? null : +v);
-      t.schemes[String(s.code).trim()] = { aumCr: n(s.aumCr), terDirect: n(s.terDirect), terRegular: n(s.terRegular), exitLoad: s.exitLoad || null,
+      t.schemes[String(s.code).trim()] = { ...(t.schemes[String(s.code).trim()] || {}), aumCr: n(s.aumCr) ?? (t.schemes[String(s.code).trim()] || {}).aumCr ?? null, terDirect: n(s.terDirect), terRegular: n(s.terRegular), exitLoad: s.exitLoad || null,
         manager: s.manager || null, managerSince: s.managerSince || null, benchmark: s.benchmark || null, top5Weight: n(s.top5Weight), holdings: n(s.holdings),
         largeMidSmall: Array.isArray(s.largeMidSmall) ? s.largeMidSmall.map(n) : null, pe: n(s.pe), turnover: n(s.turnover), ytm: n(s.ytm), modDuration: n(s.modDuration), aaaPct: n(s.aaaPct), note: s.note || null };
     }

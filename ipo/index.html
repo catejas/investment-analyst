@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>IPO Research — Investment Analyst</title>
 <meta name="description" content="Institutional-grade Indian IPO research assistant.">
-<meta name="theme-color" content="#0B1F3B" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F1F4F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#F6F4EF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -38,6 +37,7 @@
   }catch(e){}
 })();
 </script>
+<script>try{ if(localStorage.getItem('eq.theme') === 'dark') document.documentElement.classList.add('dark'); }catch(e){}</script>
 <style>
 /* ── Navy & gold design system ──────────────────────────────────────────── */
 :root{
@@ -54,8 +54,8 @@
   --grad-navy:linear-gradient(135deg,#2E6BB8,#153A6B);
   --grad-head:linear-gradient(160deg,#122E52 0%,#0B1F3B 60%,#08152B 100%);
 }
-@media (prefers-color-scheme: light){
-  :root{ --bg:#F1F4F9; --bg2:#FFFFFF; --surf:#FFFFFF; --surf2:#F6F8FC; --line:#DCE4EE;
+@media all{
+  html:not(.dark){ --bg:#F6F4EF; --bg2:#FFFFFF; --surf:#FFFFFF; --surf2:#FAF8F4; --line:#E4DED3;
     --ink:#0B1F3B; --ink2:#41566F; --ink3:#7286A0;
     --navy:#1E4E8C; --navy2:#2E6BB8;
     --gold:#E9A21B; --gold2:#C97C10; --goldink:#2B1C02;
@@ -63,7 +63,7 @@
     --green:#0A7A42; --red:#CF3B3A; --violet:#4A3AA7;
     --indigo:#6A5AE0; --indigo-ink:#FFFFFF; --indigo-t:#F3F1FD; --indigo-t2:#E8E4FB;
     --shadow:0 1px 2px rgba(11,31,59,.06), 0 8px 22px rgba(11,31,59,.07);
-    --grad-head:linear-gradient(160deg,#FFFFFF 0%,#F4F7FC 100%);
+    --grad-head:linear-gradient(160deg,#FFFFFF 0%,#FAF8F4 100%);
   }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -407,7 +407,7 @@ body.previewing{overflow:hidden;}
 /* ===== Investment Analyst frame (build 52): the app's header, the IPO
    colour (lavender), sub-page chips and the bottom bar. ===== */
 :root{ --ia-bg:#2E2452; --ia-ink:#E2D6FF; --ia-soft:#261F45; --ia-line:#5A4A93; --ia-acc:#B79CF7; --ia-on:#0B1F3B; }
-@media (prefers-color-scheme: light){ :root{ --ia-bg:#EEE7FD; --ia-ink:#5B21B6; --ia-soft:#F7F3FE; --ia-line:#D6C6F7; --ia-acc:#7C4BDD; --ia-on:#FFFFFF; } }
+@media all{ html:not(.dark){ --ia-bg:#EEE7FD; --ia-ink:#5B21B6; --ia-soft:#F7F3FE; --ia-line:#D6C6F7; --ia-acc:#7C4BDD; --ia-on:#FFFFFF; } }
 header.ia-top{background:var(--ia-bg)!important;color:var(--ia-ink);border-bottom:1px solid var(--ia-line);}
 header.ia-top .in{display:block;}
 .ia-row{display:flex;align-items:center;gap:10px;}
@@ -421,13 +421,21 @@ header.ia-top nav{display:flex;gap:6px;margin-top:10px;overflow-x:auto;}
 header.ia-top nav button{flex:1 0 auto;border-radius:999px;border:1px solid var(--ia-line);background:var(--ia-soft);color:var(--ia-ink);font-size:13px;font-weight:600;padding:7px 12px;}
 header.ia-top nav button.on{background:var(--ia-acc);border-color:var(--ia-acc);color:var(--ia-on);}
 .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom));}
-.ia-bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:space-around;background:var(--bg2);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));}
-.ia-bottom a{flex:1;text-align:center;font-size:11.5px;font-weight:600;color:var(--ink2);text-decoration:none;padding:6px 2px;border-radius:10px;}
-.ia-bottom a b{display:block;font-size:18px;line-height:1.1;}
+.ia-bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--surf);border-top:1px solid var(--line);padding:6px 2px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;width:100%;}
+.ia-bottom a{background:none;border:0;color:var(--ink3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;min-height:50px;padding:0 1px;border-radius:12px;text-decoration:none;font-family:inherit;line-height:1.5;}
+.ia-bottom a.on{color:var(--ink);font-weight:800;background:var(--ia-soft);}
+/* the gold arrow on folds, as on the app's other pages */
+.ia-gold>summary{display:flex;align-items:center;gap:8px;list-style:none;}
+.ia-gold>summary::-webkit-details-marker{display:none;}
+.ia-gold>summary::after{content:'\25BE';margin-left:auto;flex:0 0 auto;width:32px;height:26px;border-radius:8px;background:var(--grad-gold);color:var(--goldink);display:inline-flex;align-items:center;justify-content:center;font-size:.66rem;box-shadow:0 1px 2px rgba(0,0,0,.18);}
+.ia-gold[open]>summary::after{content:'\25B4';}
+select{-webkit-appearance:none;appearance:none;padding-right:56px;text-overflow:ellipsis;}
+.selwrap{position:relative;}
+.selwrap::after{content:'\25BE';position:absolute;right:7px;top:50%;transform:translateY(-50%);width:38px;height:34px;border-radius:9px;background:var(--grad-gold);color:var(--goldink);display:flex;align-items:center;justify-content:center;font-size:.62rem;line-height:1;pointer-events:none;box-shadow:0 1px 2px rgba(0,0,0,.18);}
 #preview{z-index:60;}
 .footer{font-size:11.5px;color:var(--ink3);text-align:center;padding:24px 8px;line-height:1.6;}
 </style>
-<script>window.APP_BUILD="13-12-2026.53";</script>
+<script>window.APP_BUILD="13-12-2026.54";</script>
 </head>
 <body>
 
@@ -5583,6 +5591,9 @@ function iaRoute(){
   }
 }
 window.iaRoute = iaRoute;
+/* every drop-down field gets the gold arrow square, as on the app's other pages */
+$$('select').forEach(function(sel){ if(sel.hidden || (sel.parentNode.classList && sel.parentNode.classList.contains('selwrap'))) return;
+  var w = document.createElement('div'); w.className = 'selwrap'; sel.parentNode.insertBefore(w, sel); w.appendChild(sel); });
 document.getElementById('iaBack').addEventListener('click', function(){
   var fromApp = false; try{ fromApp = document.referrer && new URL(document.referrer).origin === location.origin; }catch(e){}
   if(fromApp && history.length > 1) history.back(); else location.href = '../index.html#ipo';
@@ -5603,11 +5614,14 @@ window.addEventListener('load', function(){ try{ iaRoute(); }catch(e){} });
 <script src="docs.js"></script>
 
 
+<!-- Build 54: the app's own bottom bar, the same as on every other page. -->
 <nav class="ia-bottom" aria-label="Investment Analyst">
-  <a href="../index.html#home" data-ia="home"><b>&#8962;</b>Home</a>
-  <a href="../index.html#reports" data-ia="reports"><b>&#9636;</b>Reports</a>
-  <a href="../index.html#portfolio" data-ia="portfolio"><b>&#9673;</b>Portfolio</a>
-  <a href="../index.html#setup" data-ia="setup"><b>&#9881;</b>Setup</a>
+  <a href="../index.html#equity" data-ia="equity"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/></svg><span>Equity</span></a>
+  <a href="../index.html#ipo" data-ia="ipo" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8l5.5-.8z"/></svg><span>IPO</span></a>
+  <a href="../index.html#funds" data-ia="funds"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9h9"/><path d="M21 12a9 9 0 1 1-9-9"/></svg><span>MF</span></a>
+  <a href="../index.html#reports" data-ia="reports"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg><span>Reports</span></a>
+  <a href="../index.html#portfolio" data-ia="portfolio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/></svg><span>Portfolio</span></a>
+  <a href="../index.html#setup" data-ia="setup"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Setup</span></a>
 </nav>
 <div id="preview" class="hidden" role="dialog" aria-label="Document preview" aria-modal="true">
   <div class="pvbar">

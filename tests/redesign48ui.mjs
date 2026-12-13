@@ -33,7 +33,7 @@ const hc = await p.evaluate(() => [headCase('data and privacy'), headCase('how t
 ok('and → &, to stays lowercase (not first), acronyms kept', hc.join(' | ') === 'Data & Privacy | How to Install Application | To The Point | Company & ISIN Library', hc.join(' | '));
 await p.click('nav button[data-tab="setup"]'); await p.waitForTimeout(300);
 const sh = await p.evaluate(() => [...document.querySelectorAll('#tab-setup > .card > h2')].map((h) => h.textContent.trim()).join(' | '));
-ok('Setup reads Company & ISIN Library, Data & Privacy, How to Install Application', /Company & ISIN Library \| Data & Privacy \| (App Lock \| )?(IPO Research Settings \| )?API Key \| How to Install Application/.test(sh), sh);
+ok('Setup reads Company & ISIN Library, Data & Privacy, How to Install Application', /Company & ISIN Library \| Data & Privacy \| (App Lock \| )?(Appearance \| )?(IPO Research Settings \| )?API Key \| How to Install Application/.test(sh), sh);
 
 console.log('\nData in');
 await p.evaluate((o) => { document.getElementById('btnFinderImport').click(); document.getElementById('importText').value = '```json\n' + JSON.stringify(o) + '\n```'; }, FB);

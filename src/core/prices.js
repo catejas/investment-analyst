@@ -35,8 +35,8 @@ const isNum = (n) => typeof n === 'number' && Number.isFinite(n);
 
 function yearsAgo(n, from = new Date()) {
   const d = new Date(from);
-  d.setFullYear(d.getFullYear() - n);
-  return d;
+  if (Number.isInteger(n)) { d.setFullYear(d.getFullYear() - n); return d; }
+  return new Date(d.getTime() - n * 365.25 * 864e5);   // a part of a year (build 54: 0.08 is about a month)
 }
 
 /* A fetch that cannot hang the report. A provider that never answers is a
@@ -144,6 +144,36 @@ export async function fetchUpstox(instrumentKey, { unit = 'weeks', interval = 1,
     .slice()
     .reverse()
     .map(([ts, o, h, l, c, v]) => ({ date: String(ts).slice(0, 10), o, h, l, c, v }));
+}
+
+
+/* Build 54: the latest price of one holding, for My Portfolio and the
+   watchlist. Daily candles, NSE first, then BSE (by ISIN), then, for a share
+   that has stopped trading (suspended, delisted), the last day it traded in
+   two years. Returns { price, date, exchange, stale } or null. A weekly
+   history needs many candles and failed for a suspended share; one daily
+   candle is enough here. */
+export async function lastPrice(symbol, { isin = null, map = null, fetcher = fetchUpstox, mapUrl = 'data/nse-instruments.json' } = {}) {
+  let m = map; if (!m) { try { m = await loadInstrumentMap(mapUrl); } catch { m = {}; } }
+  const nseKey = instrumentKeyFor(symbol, m, isin);
+  const id = (isin && /^IN[A-Z0-9]{10}$/i.test(isin) ? isin.toUpperCase() : (nseKey || '').split('|')[1]) || null;
+  const keys = [];
+  if (nseKey) keys.push(nseKey);
+  if (id) { if (!keys.includes('NSE_EQ|' + id)) keys.push('NSE_EQ|' + id); keys.push('BSE_EQ|' + id); }
+  if (!keys.length) return null;
+  for (const years of [0.08, 2]) {
+    for (const key of keys) {
+      try {
+        const bars = await fetcher(key, { unit: 'days', interval: 1, years });
+        const last = bars && bars.length ? bars[bars.length - 1] : null;
+        if (last && isNum(last.c) && last.c > 0) {
+          const age = (Date.now() - Date.parse(last.date + 'T00:00:00Z')) / 864e5;
+          return { price: last.c, date: last.date, exchange: key.split('_')[0], stale: age > 7 };
+        }
+      } catch { /* the next key, or the longer look-back */ }
+    }
+  }
+  return null;
 }
 
 /* ----------------------------------------------------------- BharatStock -- */

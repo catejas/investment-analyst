@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Investment Analyst</title>
 <meta name="description" content="Institutional-grade research on the Indian listed universe, by sector and company.">
-<meta name="theme-color" content="#0B1F3B" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F1F4F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#F6F4EF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,6 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
+<script>try{ if(localStorage.getItem('eq.theme') === 'dark') document.documentElement.classList.add('dark'); }catch(e){}</script>
 <style>
 /* ── Navy & gold design system ──────────────────────────────────────────── */
 :root{
@@ -30,8 +30,8 @@
   --grad-navy:linear-gradient(135deg,#2E6BB8,#153A6B);
   --grad-head:linear-gradient(160deg,#122E52 0%,#0B1F3B 60%,#08152B 100%);
 }
-@media (prefers-color-scheme: light){
-  :root{ --bg:#F1F4F9; --bg2:#FFFFFF; --surf:#FFFFFF; --surf2:#F6F8FC; --line:#DCE4EE;
+@media all{
+  html:not(.dark){ --bg:#F6F4EF; --bg2:#FFFFFF; --surf:#FFFFFF; --surf2:#FAF8F4; --line:#E4DED3;
     --ink:#0B1F3B; --ink2:#41566F; --ink3:#7286A0;
     --navy:#1E4E8C; --navy2:#2E6BB8;
     --gold:#E9A21B; --gold2:#C97C10; --goldink:#2B1C02;
@@ -39,7 +39,7 @@
     --green:#0A7A42; --red:#CF3B3A; --violet:#4A3AA7;
     --indigo:#6A5AE0; --indigo-ink:#FFFFFF; --indigo-t:#F3F1FD; --indigo-t2:#E8E4FB;
     --shadow:0 1px 2px rgba(11,31,59,.06), 0 8px 22px rgba(11,31,59,.07);
-    --grad-head:linear-gradient(160deg,#FFFFFF 0%,#F4F7FC 100%);
+    --grad-head:linear-gradient(160deg,#FFFFFF 0%,#FAF8F4 100%);
   }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -702,6 +702,19 @@ body.previewing{overflow:hidden;}
 .lg-row{display:flex;align-items:flex-start;gap:8px;margin:4px 0;font-size:11.5px;
   line-height:1.4;color:var(--ink2);}
 .lg-row i{flex:0 0 auto;}
+
+/* ===== Build 54: the gold arrow button on every fold and every drop-down,
+   as on Equity's drop-down fields (Tejas, 13-12-2026). ===== */
+.card.foldable>h2::after, details.fold>summary::after, details.fnotes>summary::after, .ia-gold>summary::after{
+  content:'\25BE'; margin-left:auto; flex:0 0 auto; width:32px; height:26px; border:0; border-radius:8px;
+  background:var(--grad-gold); color:var(--goldink); display:inline-flex; align-items:center; justify-content:center;
+  font-size:.66rem; line-height:1; transform:none; box-shadow:0 1px 2px rgba(0,0,0,.18); transition:background .15s;
+}
+.card.foldable:not(.folded)>h2::after, details.fold[open]>summary::after, details.fnotes[open]>summary::after, .ia-gold[open]>summary::after{ content:'\25B4'; transform:none; }
+.card.foldable.folded>h2::after, details.fold:not([open])>summary::after{ transform:none; }
+details.fnotes>summary, .ia-gold>summary{ display:flex; align-items:center; gap:8px; list-style:none; }
+details.fnotes>summary::before{ content:none; }
+.ia-gold>summary::-webkit-details-marker{display:none;}
 .footer{font-size:11.5px;color:var(--ink3);text-align:center;padding:24px 8px;line-height:1.6;}
 
 /* ===== Build 51: one page at a time, a soft colour for each area ===== */
@@ -715,8 +728,8 @@ body.previewing{overflow:hidden;}
   --ps-bg:#232F40; --ps-ink:#DCE3EE; --ps-soft:#1E2938; --ps-line:#43536B; --ps-acc:#A9B8CE;
   --on-acc:#0B1F3B;
 }
-@media (prefers-color-scheme: light){
-  :root{
+@media all{
+  html:not(.dark){
     --seg-bg:#F6F1E6; --seg-ink:#14213D; --seg-soft:#FBF8F1; --seg-line:#E7DCC4; --seg-acc:#8A6215;
     --pe-bg:#E3EEFD; --pe-ink:#1E3A8A; --pe-soft:#F1F6FE; --pe-line:#BCD1F5; --pe-acc:#3B6FD8;
     --pi-bg:#EEE7FD; --pi-ink:#5B21B6; --pi-soft:#F7F3FE; --pi-line:#D6C6F7; --pi-acc:#7C4BDD;
@@ -743,8 +756,9 @@ html.legacy-nav nav.legacy{display:flex;}
 .topbar .crumb{font-size:11.5px;color:var(--ink3);letter-spacing:.02em;margin-bottom:1px;}
 .backbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--seg-line);background:var(--seg-soft);color:var(--seg-ink);display:flex;align-items:center;justify-content:center;flex:none;}
 .route-off{display:none !important;}
-.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surf);border-top:1px solid var(--line);padding:6px 4px calc(8px + env(safe-area-inset-bottom));}
-.bottombar button{background:none;border:0;color:var(--ink3);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:600;min-height:48px;cursor:pointer;}
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--surf);border-top:1px solid var(--line);padding:6px 2px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;width:100%;}
+.bottombar button{background:none;border:0;color:var(--ink3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;min-height:50px;padding:0 1px;cursor:pointer;border-radius:12px;}
+.bottombar button.on{background:var(--seg-soft);}
 .bottombar button.on{color:var(--ink);font-weight:800;}
 html.legacy-nav .bottombar{display:none;}
 html:not(.legacy-nav) body{padding-bottom:calc(76px + env(safe-area-inset-bottom));}
@@ -774,6 +788,17 @@ html:not(.legacy-nav) body{padding-bottom:calc(76px + env(safe-area-inset-bottom
 .attn{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;}
 .attn h2{font-size:14px;margin:0 0 6px;} .attn button{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 0;color:var(--ink);font:inherit;font-size:13px;line-height:1.45;cursor:pointer;}
 .attn i{width:8px;height:8px;border-radius:4px;margin-top:6px;flex:none;background:var(--ink3);} .attn i.red{background:var(--red);} .attn i.amber{background:var(--gold);} .attn i.blue{background:var(--pe-acc);}
+/* Build 54: Equity Research fits one phone screen (Tejas, 13-12-2026): each
+   group as a two-column grid of compact tiles, tighter spacing. */
+#tab-equity .homelab{margin:10px 2px 5px;}
+#tab-equity .listcard{display:grid;grid-template-columns:1fr 1fr;}
+#tab-equity .lrow{min-height:0;padding:9px 11px 10px;border-top:1px solid var(--line);}
+#tab-equity .lrow:nth-child(2n){border-left:1px solid var(--line);}
+#tab-equity .lrow:nth-child(-n+2){border-top:0;}
+#tab-equity .lrow:last-child:nth-child(odd){grid-column:span 2;}
+#tab-equity .lrow b{font-size:14px;line-height:1.25;}
+#tab-equity .lrow small{font-size:11.5px;line-height:1.3;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+#tab-equity #equityFlow .flowbar{padding:9px 10px;}
 .flowbar{background:var(--seg-soft);border:1px solid var(--seg-line);border-radius:var(--r);padding:12px;}
 .flowbar .fs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;margin-top:8px;}
 .flowbar .fs div{border-radius:10px;padding:7px 3px;font-size:11px;line-height:1.3;background:var(--surf);border:1px solid var(--line);} .flowbar .fs div.on{background:var(--seg-acc);color:var(--on-acc);font-weight:700;border-color:transparent;}
@@ -810,7 +835,7 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
 .casfile{display:flex;gap:8px;align-items:center;} .casfile .fname{font-size:12.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
 </style>
 <script>try{ if(localStorage.getItem('eq.lock') && (!navigator.webdriver || localStorage.getItem('eq.lockTest') === 'on')){ var u = +sessionStorage.getItem('ia.unlockedAt') || 0, h = +sessionStorage.getItem('ia.hiddenAt') || 0; if(!u || (h && Date.now() - h >= 300000)) document.documentElement.classList.add('locked'); } }catch(e){}</script>
-<script>window.APP_BUILD="13-12-2026.53";</script>
+<script>window.APP_BUILD="13-12-2026.54";</script>
 </head>
 <body>
 
@@ -872,7 +897,6 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
     <button type="button" class="hometile small seg-portfolio" data-go="portfolio"><span class="ht-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/></svg></span>
       <b>My Portfolio</b><small>Stocks &amp; funds, with XIRR</small></button>
   </div>
-  <div id="homeAttention"></div>
 </section>
 
 <!-- ============ EQUITY RESEARCH (build 51) ============ -->
@@ -908,7 +932,7 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
 </section>
 <section id="tab-funds" class="hidden" data-seg="funds">
   <div id="fundFlow"></div>
-  <div class="listcard" id="fundHub">
+  <div class="listcard" id="fundHub" style="margin-top:12px;">
     <button type="button" class="lrow" data-go="fundscreen"><b>Scheme Type Screen</b><small id="fundScreenSum">Every scheme type of every fund house, ranked; the Top 5</small></button>
     <button type="button" class="lrow" data-go="fundtop5"><b>Top 5 Scheme Types</b><small id="fundTopSum">Approve the Top 5, research them, compare their funds</small></button>
     <button type="button" class="lrow" data-go="fundcompare"><b>Fund House Comparison</b><small id="fundCmpSum">Every fund house's scheme in a type: 6 months to 5 years, Direct and Regular</small></button>
@@ -916,7 +940,7 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
   <div class="card runbox" id="fundScreenBox"></div>
   <div class="card runbox" id="fundTopBox"></div>
   <div class="card runbox" id="fundCmpBox"></div>
-  <p class="hint" id="fundFoot">Figures computed by the app from AMFI NAVs, refreshed every Saturday. A study for academic purposes, not advice.</p>
+  <p class="hint" id="fundFoot" style="font-size:12px;margin:12px 4px;">Figures computed by the app from AMFI NAVs, refreshed every Saturday. A study for academic purposes, not advice.</p>
 </section>
 
 <!-- ============ RESEARCH REPORTS (build 51) ============ -->
@@ -926,6 +950,7 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
 
 <!-- ============ MY PORTFOLIO (build 51) ============ -->
 <section id="tab-portfolio" class="hidden" data-seg="portfolio">
+  <div class="card runbox" id="attnBox" data-fold="attn"><h2><span>Needs Attention</span> <span class="tag" id="attnCount">0</span></h2><div class="fold-sum" id="attnSum">Nothing needs you today.</div><div id="homeAttention"></div></div>
   <div class="card runbox" id="casBox" data-fold="cas"></div>
   <div class="card runbox" id="portBox" data-fold="port"></div>
   <div class="card runbox" id="watchBox" data-fold="watch"></div>
@@ -1360,6 +1385,11 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
 
   <!-- Build 51: App Lock — Face ID, fingerprint or the phone's passcode. -->
   <div class="card" id="lockBox"></div>
+  <div class="card" id="themeBox">
+    <h2>Appearance</h2>
+    <p class="hint" style="margin-top:0">Light suits the soft colour of each area; Dark is the navy theme of earlier builds.</p>
+    <div class="rchips"><button type="button" class="rep-f themepick" data-theme="light">Light</button><button type="button" class="rep-f themepick" data-theme="dark">Dark</button></div>
+  </div>
   <div class="card" id="ipoSetBox">
     <h2>IPO Research Settings</h2>
     <p class="hint">In-app AI for IPOs, the hosted protocol link, and erasing IPO data only, are on IPO Research's own settings page.</p>
@@ -1495,7 +1525,7 @@ $$('nav.legacy button').forEach(function(b){
    several things, the part of it shown. The phone's back button walks them. */
 var ROUTES = {
   home:          { tab:'home', title:'Investment Analyst', seg:'home' },
-  equity:        { tab:'equity', title:'Equity Research', crumb:'Home', up:'home', seg:'equity' },
+  equity:        { tab:'equity', title:'Equity Research', seg:'equity', top:true },
   finder:        { tab:'sector', parts:['#finderBox','#toolBox'], title:'Sector Finder', crumb:'Equity Research', up:'equity', seg:'equity' },
   top3sectors:   { tab:'sector', parts:['#secBoxes','#toolBox'], title:'Top 3 Sectors', crumb:'Equity Research', up:'equity', seg:'equity' },
   top3companies: { tab:'company', parts:['#coBoxes','#toolBoxCo'], title:'Top 3 Companies', crumb:'Equity Research', up:'equity', seg:'equity' },
@@ -1504,15 +1534,15 @@ var ROUTES = {
   solocompany:   { tab:'solo', parts:['#soloCoBox','#toolBoxSolo'], title:'Independent Company', crumb:'Equity Research', up:'equity', seg:'equity' },
   solosector:    { tab:'solo', parts:['#segBox','#soloCoBoxes','#toolBoxSolo'], title:'Independent Sector', crumb:'Equity Research', up:'equity', seg:'equity' },
   scenario:      { tab:'scenario', title:'Scenario · What-If', crumb:'Equity Research', up:'equity', seg:'equity' },
-  ipo:           { tab:'ipo', title:'IPO Research', crumb:'Home', up:'home', seg:'ipo' },
-  funds:         { tab:'funds', parts:['#fundFlow', '#fundHub', '#fundFoot'], title:'Mutual Fund Research', crumb:'Home', up:'home', seg:'funds' },
+  ipo:           { tab:'ipo', title:'IPO Research', seg:'ipo', top:true },
+  funds:         { tab:'funds', parts:['#fundFlow', '#fundHub', '#fundFoot'], title:'Mutual Fund Research', seg:'funds', top:true },
   fundscreen:    { tab:'funds', parts:['#fundScreenBox', '#fundFoot'], title:'Scheme Type Screen', crumb:'Mutual Fund Research', up:'funds', seg:'funds' },
   fundtop5:      { tab:'funds', parts:['#fundTopBox', '#fundFoot'], title:'Top 5 Scheme Types', crumb:'Mutual Fund Research', up:'funds', seg:'funds' },
   fundcompare:   { tab:'funds', parts:['#fundCmpBox', '#fundFoot'], title:'Fund House Comparison', crumb:'Mutual Fund Research', up:'funds', seg:'funds' },
-  reports:       { tab:'reports', title:'Research Reports', crumb:'Home', up:'home', seg:'reports' },
+  reports:       { tab:'reports', title:'Research Reports', seg:'reports', top:true },
   score:         { tab:'score', title:'Score Card Workbench', crumb:'Research Reports', up:'reports', seg:'reports' },
-  portfolio:     { tab:'portfolio', title:'My Portfolio', crumb:'Home', up:'home', seg:'portfolio' },
-  setup:         { tab:'setup', title:'Setup', crumb:'Home', up:'home', seg:'setup' }
+  portfolio:     { tab:'portfolio', title:'My Portfolio', seg:'portfolio', top:true },
+  setup:         { tab:'setup', title:'Setup', seg:'setup', top:true }
 };
 var ROUTE = null, LEGACY_NAV = false;
 function clearParts(){ $$('.route-off').forEach(function(el){ el.classList.remove('route-off'); }); }
@@ -1532,7 +1562,7 @@ function paintRoute(){
   if($('#topLogo')) $('#topLogo').classList.toggle('hidden', !!(R && R.up));
   document.documentElement.setAttribute('data-seg', R ? R.seg : 'equity');
   var root = ROUTE ? routeRoot(ROUTE) : null;
-  $$('.bottombar button').forEach(function(b){ var k = b.getAttribute('data-bb'); b.classList.toggle('on', !!ROUTE && (k === ROUTE || k === root || (k === 'home' && ['equity','ipo','funds'].indexOf(root) >= 0) || (k === 'home' && ROUTE === 'home'))); });
+  $$('.bottombar button').forEach(function(b){ var k = b.getAttribute('data-bb'); b.classList.toggle('on', !!ROUTE && (k === ROUTE || k === root)); });
   try{ document.title = (R && R.up ? R.title + ' · ' : '') + 'Investment Analyst'; }catch(e){}
 }
 function routeExtras(name){
@@ -1542,12 +1572,13 @@ function routeExtras(name){
     if(name === 'reports') renderReports();
     if(name === 'ipo') renderIpoHub();
     if(/^fund/.test(name)) renderFunds(name);
-    if(name === 'portfolio'){ renderCas(); renderPortfolio(); }
+    if(name === 'portfolio'){ renderHome(); renderCas(); renderPortfolio(); }
     if(name === 'coverage' || name === 'watchlist' || name === 'portfolio') renderCoverage();
   }catch(e){}
 }
 function go(name, opts){
   opts = opts || {};
+  if(name === 'home') name = 'equity';   /* build 54: no Home page; the bottom bar leads to each section */
   var R = ROUTES[name]; if(!R) return;
   ROUTE = name;
   showTab(R.tab); applyParts(R); paintRoute(); routeExtras(name);
@@ -1583,7 +1614,7 @@ function goTab(name){
   LEGACY_NAV = test;
   if(test){ document.documentElement.classList.add('legacy-nav'); paintRoute(); return; }
   var h = String(location.hash || '').replace(/^#/, '');
-  var start = ROUTES[h] ? h : 'home';
+  var start = ROUTES[h] ? h : 'equity';
   setTimeout(function(){ go(start, { replace:true }); }, 0);
 })();
 
@@ -1902,6 +1933,13 @@ function applyFolds(root){
     if(d.open !== want){ d.__sync = true; d.open = want; }
   });
   try{ appHeadCase(root); }catch(e){}
+  /* Build 54: every drop-down field gets the gold arrow square (.selwrap). */
+  try{ root.querySelectorAll('select').forEach(function(sel){
+    if(sel.hidden || (sel.parentNode && sel.parentNode.classList && sel.parentNode.classList.contains('selwrap'))) return;
+    var w = document.createElement('div'); w.className = 'selwrap';
+    if(sel.style.width) w.style.width = sel.style.width;
+    sel.parentNode.insertBefore(w, sel); w.appendChild(sel);
+  }); }catch(e){}
 }
 function setFold(key, open){ FOLD_OPEN[key] = !!open; applyFolds(); }
 window.applyFolds = applyFolds; window.setFold = setFold; window.FOLD_OPEN = FOLD_OPEN;
@@ -6302,11 +6340,12 @@ function renderWatch(){
     + (WATCH.length ? '<div class="tblwrap" style="margin-top:10px;"><table class="ftbl covtbl"><thead><tr><th>Company</th><th class="n">Added at</th><th class="n">Now</th><th class="n">Move</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '')
     + '<div class="note" id="watchMsg"></div>';
 }
-function watchPrice(sym){
+function watchPrice(sym, isin){
   if(!window.EQ || !EQ.prices) return Promise.resolve(null);
-  return EQ.prices.fetchHistoricalPrices({ symbol: sym }, { years: 1, providers: ['upstox'] }).then(function(r){
-    var ph = r && r.priceHistory, cl = ph && ph.closes;
-    if(cl && cl.length){ var p = cl[cl.length - 1]; LIVE[sym] = { price: p, asOf: ph.asOf || null, day: new Date().toISOString().slice(0, 10) }; try{ set('eq.live', JSON.stringify(LIVE)); }catch(e){} return p; }
+  /* Build 54: the last traded price: NSE, then BSE, then the last day it traded
+     (a suspended share keeps its last price, marked with its date). */
+  return EQ.prices.lastPrice(sym, { isin: isin || null }).then(function(r){
+    if(r && r.price){ LIVE[sym] = { price: r.price, asOf: r.date, exchange: r.exchange, stale: !!r.stale, day: new Date().toISOString().slice(0, 10) }; try{ set('eq.live', JSON.stringify(LIVE)); }catch(e){} return r.price; }
     return null;
   }, function(){ return null; });
 }
@@ -6369,7 +6408,12 @@ function renderPortfolio(){
   var holdCell = function(r){
     if(r.kind === 'fund') return '<b>' + esc(r.name || r.symbol) + '</b><span class="sub2">' + r.qty + ' units' + (r.folio ? ' · folio ' + esc(r.folio) : '') + ' · from the statement</span>';
     var nm = r.source === 'statement' ? (r.name || r.symbol) : r.symbol;
-    return '<b>' + esc(nm) + '</b><span class="sub2">' + r.qty + (r.avgCost != null ? ' at ' + inr(r.avgCost, 2) : '') + (r.call ? ' · ' + esc(r.call.rating) : '') + (r.source === 'statement' ? ' · from the statement' : '') + '</span>';
+    /* Build 54: where the price comes from when it is not today's. */
+    var lv = LIVE[r.symbol], px = '';
+    if(lv && lv.stale && lv.asOf) px = ' · last traded ' + isoDmy(lv.asOf) + (lv.exchange ? ' (' + lv.exchange + ')' : '');
+    else if(lv && lv.exchange === 'BSE') px = ' · BSE price';
+    else if(!lv && r.source === 'statement' && r.price != null) px = ' · statement price';
+    return '<b>' + esc(nm) + '</b><span class="sub2">' + r.qty + (r.avgCost != null ? ' at ' + inr(r.avgCost, 2) : '') + (r.call ? ' · ' + esc(r.call.rating) : '') + (r.source === 'statement' ? ' · from the statement' : '') + px + '</span>';
   };
   var gainCell = function(r){
     if(r.needsCost) return '<input type="number" class="cas-cost" data-isin="' + esc(r.isin) + '" placeholder="Avg cost ₹" inputmode="decimal" min="0" step="any" style="margin:0;width:96px;" aria-label="Average cost of ' + esc(r.name || r.symbol) + '"><button class="btn xs cas-cost-save" data-isin="' + esc(r.isin) + '" style="margin:4px 0 0;">Save</button>';
@@ -6387,7 +6431,10 @@ function renderPortfolio(){
       + '<input type="number" id="ptCharges" placeholder="Charges ₹" inputmode="decimal" min="0" step="any" style="margin:0;">'
     + '</div><button class="btn sm pri" id="btnPortAdd" style="margin:8px 0 0;width:100%;">Add Transaction</button>'
     + chips
-    + (sm.alerts.length ? '<ul class="covalerts" style="margin-top:10px;">' + sm.alerts.map(function(a){ return '<li class="' + (a.level === 'info' ? '' : a.level) + '"><b>' + esc(a.symbol) + ':</b> ' + esc(a.what) + '</li>'; }).join('') + '</ul>' : '')
+    + (function(){ var A = sm.alerts.slice();
+        ((CAS_H && CAS_H.changes) || []).filter(function(c){ return c.costTyped && c.to > 0; }).forEach(function(c){
+          A.unshift({ symbol: c.name || c.isin, level: 'amber', what: 'The quantity moved from ' + c.from + ' to ' + c.to + ' between the statements of ' + isoDmy(CAS_H.previous) + ' and ' + isoDmy(CAS_H.asOf) + ', after your average cost was typed: update the average cost.' }); });
+        return A.length ? '<ul class="covalerts" style="margin-top:10px;">' + A.map(function(a){ return '<li class="' + (a.level === 'info' ? '' : a.level) + '"><b>' + esc(a.symbol) + ':</b> ' + esc(a.what) + '</li>'; }).join('') + '</ul>' : ''; })()
     + (open.length ? '<div class="tblwrap" style="margin-top:10px;"><table class="ftbl covtbl porttbl"><thead><tr><th>Holding</th><th class="n">Value</th><th class="n">Gain</th><th class="n">XIRR</th><th class="n">Weight</th></tr></thead><tbody>'
       + open.map(function(r){ return '<tr><td>' + holdCell(r) + '</td>'
         + '<td class="n">' + inr(r.value) + '<span class="sub2">' + (r.price != null ? inr(r.price, 2) : 'no price yet') + '</span></td>'
@@ -6422,11 +6469,13 @@ function portAdd(){
   return watchPrice(sy).then(function(p){ if(p == null){ alert('Type the price: the price source did not answer for ' + sy + '.'); return null; } return go(p); });
 }
 function refreshPortfolio(){
-  var syms = {}; PORT.forEach(function(t){ syms[t.symbol] = 1; });
+  /* Build 54: the statement's shares too (they were priced only once, at import). */
+  var syms = {}; PORT.forEach(function(t){ syms[t.symbol] = null; });
+  ((CAS_H && CAS_H.stocks) || []).forEach(function(h){ var k = h.symbol || h.isin; if(k) syms[k] = h.isin || null; });
   var today = new Date().toISOString().slice(0, 10);
   var due = Object.keys(syms).filter(function(k){ return !(LIVE[k] && LIVE[k].day === today); });
   if(!due.length) return Promise.resolve(0);
-  return Promise.all(due.map(function(k){ return watchPrice(k); })).then(function(){ renderPortfolio(); return due.length; });
+  return Promise.all(due.map(function(k){ return watchPrice(k, syms[k]); })).then(function(){ renderPortfolio(); return due.length; });
 }
 /* ===================== Build 51: Home, Equity, Reports ===================== */
 function homeItems(){
@@ -6453,7 +6502,10 @@ function homeItems(){
 function renderHome(){
   var host = $('#homeAttention'); if(!host) return;
   var it = homeItems();
-  host.innerHTML = '<div class="attn"><h2>Needs Attention</h2>' + (it.length ? it.map(function(x){
+  /* Build 54: on My Portfolio, in a folded box (Tejas, 13-12-2026). */
+  if($('#attnCount')) $('#attnCount').textContent = it.length;
+  if($('#attnSum')) $('#attnSum').textContent = it.length ? it.length + (it.length === 1 ? ' item' : ' items') + ': ' + it.slice(0, 2).map(function(x){ return String(x.html).replace(/<[^>]+>/g, ''); }).join(' · ') + (it.length > 2 ? ' …' : '') : 'Nothing needs you today.';
+  host.innerHTML = '<div class="attn">' + (it.length ? it.map(function(x){
     return '<button type="button" data-go="' + x.go + '"><i class="' + x.lvl + '"></i><span>' + x.html + '</span></button>'; }).join('')
     : '<div class="hint" style="margin:0;">Nothing needs you today.</div>') + '</div>';
 }
@@ -6477,6 +6529,11 @@ function renderEquityHub(){
 }
 
 
+/* Build 54: Appearance. Light by default, whatever the phone's own setting. */
+function paintTheme(){ var d = get('eq.theme', 'light') === 'dark'; document.documentElement.classList.toggle('dark', d);
+  $$('.themepick').forEach(function(b){ b.classList.toggle('on', (b.getAttribute('data-theme') === 'dark') === d); }); }
+document.addEventListener('click', function(ev){ var b = ev.target && ev.target.closest && ev.target.closest('.themepick'); if(!b) return; set('eq.theme', b.getAttribute('data-theme')); paintTheme(); });
+setTimeout(paintTheme, 0);
 /* ===================== Build 53: Mutual Fund Research =====================
    Tejas, 13-12-2026: first a comparative study of every scheme type of every
    fund house, then the Top 5 types (as the Sector Finder picks the Top 3
@@ -6548,18 +6605,25 @@ function renderFundScreen(){
   var h = '<h2>Scheme Type Screen</h2><p class="hint" style="margin-top:0">NAVs to ' + isoDmy(FUND_INDEX.asOf) + ' · every open-ended scheme of every fund house, growth option · medians of each type · the score is out of 100 against every other type.</p>'
     + '<div class="hint" style="margin:6px 0 2px;font-weight:700;">Plan</div>' + chips('fplan', FUNDS.plan || 'direct', [['direct', 'Direct'], ['regular', 'Regular']])
     + '<div class="hint" style="margin:6px 0 2px;"><b>Top 5 From</b> · each type is scored against its own group</div>' + chips('ffrom one', FUNDS.topFrom || 'equity', [['all', 'All'], ['equity', 'Equity'], ['hybrid', 'Hybrid'], ['index', 'Index & ETFs'], ['debt', 'Debt']]);
+  /* Build 54: the Top 5 shown; every other type in a folded box (as the Sector Finder shows its Top 3). */
+  var row = function(r){ var s = r.st || {}, on = top.indexOf(r.key) >= 0, md = function(k){ return s[k] ? s[k].median : null; };
+    return '<tr class="' + (on ? 'top' : '') + '"><td>' + (r.eligible ? r.groupRank : '—') + '</td><td><b>' + esc(r.name) + '</b><small>' + (s.schemes || 0) + ' schemes · ' + (s.houses || 0) + ' houses' + (r.why ? ' · ' + esc(r.why) : '') + '</small></td>'
+      + ['r6m', 'r1y', 'r3y', 'r5y'].map(function(k){ return '<td class="' + pctCls(md(k)) + '">' + pctTxt(md(k)) + '</td>'; }).join('')
+      + '<td><b>' + (r.score == null ? '—' : r.score.toFixed(1)) + '</b></td><td>' + (r.eligible ? '<button type="button" class="fstar' + (on ? ' on' : '') + '" data-fk="' + r.key + '" aria-label="Top 5">' + (on ? '★' : '☆') + '</button>' : '') + '</td></tr>'; };
+  var head = '<tr><th>#</th><th>Scheme Type</th><th>6 M</th><th>1 Y</th><th>3 Y</th><th>5 Y</th><th>Score</th><th>Top 5</th></tr>';
+  var byK = {}; R.forEach(function(r){ byK[r.key] = r; });
+  h += '<div class="fgroup">Top 5 Scheme Types' + (fundApproved() ? ' · approved' : '') + '</div><div class="fscroll"><table class="ftbl">' + head + top.map(function(k){ return byK[k] ? row(byK[k]) : ''; }).join('') + '</table></div>';
+  var rest = R.filter(function(r){ return top.indexOf(r.key) < 0; });
+  h += '<details class="fold" data-fold="fund:all" style="margin-top:12px;"><summary>All Other Scheme Types <span class="fs-r">' + rest.length + ', by group</span></summary><div class="fold-body">';
   EQ.funds.GROUPS.forEach(function(g){
-    var G = R.filter(function(r){ return r.group === g[0]; }); if(!G.length) return;
-    h += '<div class="fgroup">' + esc(g[1]) + '</div><div class="fscroll"><table class="ftbl"><tr><th>#</th><th>Scheme Type</th><th>6 M</th><th>1 Y</th><th>3 Y</th><th>5 Y</th><th>Score</th><th>Top 5</th></tr>'
-      + G.map(function(r){ var s = r.st || {}, on = top.indexOf(r.key) >= 0, md = function(k){ return s[k] ? s[k].median : null; };
-          return '<tr class="' + (on ? 'top' : '') + '"><td>' + (r.eligible ? r.groupRank : '—') + '</td><td><b>' + esc(r.name) + '</b><small>' + (s.schemes || 0) + ' schemes · ' + (s.houses || 0) + ' houses' + (r.why ? ' · ' + esc(r.why) : '') + '</small></td>'
-            + ['r6m', 'r1y', 'r3y', 'r5y'].map(function(k){ return '<td class="' + pctCls(md(k)) + '">' + pctTxt(md(k)) + '</td>'; }).join('')
-            + '<td><b>' + (r.score == null ? '—' : r.score.toFixed(1)) + '</b></td><td>' + (r.eligible ? '<button type="button" class="fstar' + (on ? ' on' : '') + '" data-fk="' + r.key + '" aria-label="Top 5">' + (on ? '★' : '☆') + '</button>' : '') + '</td></tr>'; }).join('')
-      + '</table></div>';
+    var G = rest.filter(function(r){ return r.group === g[0]; }); if(!G.length) return;
+    h += '<div class="fgroup">' + esc(g[1]) + '</div><div class="fscroll"><table class="ftbl">' + head + G.map(row).join('') + '</table></div>';
   });
-  h += '<details class="fold" style="margin-top:12px;"><summary>Your Weights</summary><div class="fw" style="margin-top:8px;">' + PL.map(function(x){ return '<label for="fw-' + x[0] + '">' + esc(x[1]) + '</label><input type="number" min="0" max="100" step="5" id="fw-' + x[0] + '" data-fw="' + x[0] + '" value="' + Math.round(W[x[0]]) + '">'; }).join('')
-    + '</div><div class="btnrow" style="margin-top:8px;"><button type="button" class="btn sm" id="btnFundFwSave">Apply Weights</button><button type="button" class="btn sm" id="btnFundFwReset">Defaults (40·20·15·15·10)</button></div></details>'
+  h += '</div></details>';
+  h += '<details class="fold" data-fold="fund:weights" style="margin-top:12px;"><summary>Your Weights</summary><div class="fw" style="margin-top:8px;">' + PL.map(function(x){ return '<label for="fw-' + x[0] + '">' + esc(x[1]) + '</label><input type="number" min="0" max="100" step="5" id="fw-' + x[0] + '" data-fw="' + x[0] + '" value="' + Math.round(W[x[0]]) + '">'; }).join('')
+    + '</div><div class="btnrow" style="margin-top:8px;"><button type="button" class="btn sm" id="btnFundFwSave">Apply Weights</button><button type="button" class="btn sm" id="btnFundFwReset">Defaults (40·15·15·15·15)</button></div></details>'
     + '<div class="btnrow" style="margin-top:12px;"><button type="button" class="btn primary" id="btnFundApprove"' + (top.length ? '' : ' disabled') + '>' + (fundApproved() ? 'Top 5 Approved ✓' : 'Approve Top 5') + '</button>'
+    + (fundApproved() ? '<button type="button" class="btn sm" id="btnFundWithdraw">Withdraw Approval</button>' : '')
     + ((FUNDS.picks || []).length ? '<button type="button" class="btn sm" id="btnFundAuto">Use the Screen’s Top 5</button>' : '') + '</div>'
     + '<div id="fundScreenMsg" class="hint"></div>'
     + '<div class="docrow"><span class="dn">Scheme Type Screen</span><span class="db"><button class="btn" data-doc="fundscreen" data-act="make">PDF</button><button class="btn" data-doc="fundscreen" data-act="share">Share</button><button class="btn" data-doc="fundscreen" data-act="web">Web</button></span></div>';
@@ -6644,6 +6708,7 @@ document.addEventListener('click', function(ev){
     FUNDS.picks = picks; fundsSave(); renderFundScreen(); renderFundFlow(); return;
   }
   if(t.closest('#btnFundAuto')){ FUNDS.picks = []; fundsSave(); renderFundScreen(); return; }
+  if(t.closest('#btnFundWithdraw')){ if(!confirm('Withdraw the approval of the Top 5? The screen, your stars and the fund facts stay; only the approval is taken back.')) return; delete FUNDS.approved; fundsSave(); renderFundScreen(); renderFundFlow(); if($('#fundScreenMsg')) $('#fundScreenMsg').textContent = 'Approval withdrawn. Change the Top 5 if needed, then Approve Top 5 again.'; return; }
   if(t.closest('#btnFundFwSave')){ var w = {}; $$('[data-fw]').forEach(function(i){ w[i.getAttribute('data-fw')] = Math.max(0, +i.value || 0); });
     if(!Object.values(w).some(function(v){ return v > 0; })){ alert('At least one weight must be above zero.'); return; }
     FUNDS.weights = w; fundsSave(); renderFundScreen(); return; }
@@ -6654,8 +6719,8 @@ document.addEventListener('click', function(ev){
   if(t.closest('#btnFundPrompt')){
     var tops = fundTop(), R = fundRanked(), by = {}; R.forEach(function(r){ by[r.key] = r; });
     Promise.all(tops.map(function(k){ return fundType(k); })).then(function(){
-      var types = tops.map(function(k){ var F = fundScored(k, 'direct').filter(function(f){ return f.score != null; }).slice(0, 15);
-        return { name: by[k].name, group: by[k].group, funds: F.map(function(f){ return { code: f.code, name: f.name }; }) }; });
+      var types = tops.map(function(k){ var all = fundScored(k, 'direct'), F = all.filter(function(f){ return f.score != null; }).slice(0, 15);
+        return { name: by[k].name, group: by[k].group, funds: F.map(function(f){ return { code: f.code, name: f.name }; }), all: all.map(function(f){ return { code: f.code }; }) }; });
       var txt = EQ.funds.fundPrompt(types, isoDmy(FUND_INDEX.asOf));
       LAST_PROMPT = txt;
       Promise.resolve(copyText(txt)).then(function(){ alert('Research prompt copied: ' + types.length + ' scheme type' + (types.length === 1 ? '' : 's') + ', the 15 leading funds of each. Paste it into your AI tool (Claude, ChatGPT, Gemini or Perplexity), then paste every part of the reply in the box below.'); var r = $('#fundReply'); if(r) r.scrollIntoView({ block: 'center' }); });
@@ -6669,7 +6734,8 @@ document.addEventListener('click', function(ev){
     var got = EQ.funds.readFundResearch(fr, (FUND_INDEX ? FUND_INDEX.types : []).map(function(t){ return t.key; }));
     var held = FUNDS.research || { types: {} };
     Object.keys(got.types).forEach(function(k){ var o = held.types[k] || { outlook: null, schemes: {} }; var g = got.types[k];
-      held.types[k] = { outlook: g.outlook || o.outlook, schemes: Object.assign({}, o.schemes, g.schemes) }; });
+      var sch = Object.assign({}, o.schemes); Object.keys(g.schemes).forEach(function(c){ sch[c] = Object.assign({}, sch[c], g.schemes[c]); });
+      held.types[k] = { outlook: g.outlook || o.outlook, schemes: sch, typeAum: g.typeAum || o.typeAum || null, managers: g.managers || o.managers || null }; });
     held.asOf = got.asOf || held.asOf; FUNDS.research = held; fundsSave();
     var names = Object.keys(got.types).map(function(k){ var t = (FUND_INDEX.types || []).find(function(y){ return y.key === k; }); return (t ? t.name : k) + ' (' + Object.keys(got.types[k].schemes).length + ' funds)'; });
     renderFundTop(); renderFundFlow();
@@ -6892,13 +6958,28 @@ function casSaveImport(){
   var r = CAS_PENDING; if(!r) return;
   var txns = EQ.portfolio.mergeFundTxns(CAS_H && CAS_H.fundTxns, r.fundTxns);
   var older = CAS_H && CAS_H.asOf && r.asOf && r.asOf < CAS_H.asOf;
+  /* Build 54: a newer statement replaces the holdings outright (its quantities
+     are the closing balances on its date: buys and sells in between are already
+     in them); fund purchases from both are kept once. What changed is noted, and
+     a share whose quantity changed after its average cost was typed is flagged. */
+  var changes = [];
+  if(!older && CAS_H && CAS_H.asOf && r.asOf !== CAS_H.asOf){
+    var was = {}; (CAS_H.stocks || []).forEach(function(x){ was[x.isin] = (was[x.isin] || 0) + (+x.qty || 0); });
+    var now = {}; (r.stocks || []).forEach(function(x){ now[x.isin] = (now[x.isin] || 0) + (+x.qty || 0); });
+    var nm = {}; (CAS_H.stocks || []).concat(r.stocks || []).forEach(function(x){ nm[x.isin] = x.name; });
+    Object.keys(Object.assign({}, was, now)).forEach(function(i){ var a = was[i] || 0, b = now[i] || 0; if(a !== b) changes.push({ isin: i, name: nm[i], from: a, to: b, costTyped: CAS_COST[i] != null }); });
+    (CAS_H.funds || []).forEach(function(x){ var y = (r.funds || []).find(function(z){ return z.isin === x.isin && (z.folio || '') === (x.folio || ''); }); if(!y || +y.units !== +x.units) changes.push({ isin: x.isin, name: x.scheme, from: +x.units, to: y ? +y.units : 0, fund: true }); });
+    (r.funds || []).forEach(function(y){ if(!(CAS_H.funds || []).some(function(x){ return x.isin === y.isin && (x.folio || '') === (y.folio || ''); })) changes.push({ isin: y.isin, name: y.scheme, from: 0, to: +y.units, fund: true }); });
+  }
   if(older) CAS_H.fundTxns = txns;
-  else CAS_H = { source: r.source, asOf: r.asOf, period: r.period, importedAt: Date.now(), stocks: r.stocks, funds: r.funds, fundTxns: txns, statementTotal: r.statementTotal };
+  else CAS_H = { source: r.source, asOf: r.asOf, period: r.period, importedAt: Date.now(), stocks: r.stocks, funds: r.funds, fundTxns: txns, statementTotal: r.statementTotal,
+    previous: CAS_H && CAS_H.asOf && CAS_H.asOf !== r.asOf ? CAS_H.asOf : (CAS_H && CAS_H.previous) || null, changes: changes.length ? changes : (CAS_H && CAS_H.asOf === r.asOf ? CAS_H.changes : []) };
   casSave(); CAS_PENDING = null;
   if($('#casFile')) $('#casFile').value = '';
-  (CAS_H.stocks || []).forEach(function(s){ if(s.symbol && !(LIVE[s.symbol])) watchPrice(s.symbol).then(function(){ renderPortfolio(); }); });
+  (CAS_H.stocks || []).forEach(function(s){ var k = s.symbol || s.isin; if(k) watchPrice(k, s.isin).then(function(){ renderPortfolio(); }); });
   renderCas(); renderPortfolio();
-  if($('#casMsg')) $('#casMsg').textContent = older ? 'An older statement: its fund purchases were added; the holdings stay those of ' + dmyTs(Date.parse(CAS_H.asOf + 'T00:00:00Z')) + '.' : 'Saved. My Portfolio now shows these holdings.';
+  var chTxt = (CAS_H.changes || []).length && !older ? ' Since the statement of ' + isoDmy(CAS_H.previous) + ': ' + CAS_H.changes.slice(0, 6).map(function(c){ return (c.name || c.isin) + ' ' + c.from + ' → ' + c.to; }).join('; ') + (CAS_H.changes.length > 6 ? '; and ' + (CAS_H.changes.length - 6) + ' more' : '') + '.' : '';
+  if($('#casMsg')) $('#casMsg').textContent = older ? 'An older statement: its fund purchases were added; the holdings stay those of ' + dmyTs(Date.parse(CAS_H.asOf + 'T00:00:00Z')) + '.' : 'Saved. My Portfolio now shows these holdings.' + chTxt;
 }
 function renderCas(){
   var box = $('#casBox'); if(!box) return;
@@ -8921,10 +9002,12 @@ document.addEventListener('click', function(ev){
 
 <!-- Build 51: the four places you can always reach. -->
 <div class="bottombar" role="navigation" aria-label="Main">
-  <button type="button" data-go="home" data-bb="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg><span>Home</span></button>
-  <button type="button" data-go="reports" data-bb="reports"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg><span>Reports</span></button>
-  <button type="button" data-go="portfolio" data-bb="portfolio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/></svg><span>Portfolio</span></button>
-  <button type="button" data-go="setup" data-bb="setup"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Setup</span></button>
+  <button type="button" data-go="equity" data-bb="equity"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/></svg><span>Equity</span></button>
+  <button type="button" data-go="ipo" data-bb="ipo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8l5.5-.8z"/></svg><span>IPO</span></button>
+  <button type="button" data-go="funds" data-bb="funds"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9h9"/><path d="M21 12a9 9 0 1 1-9-9"/></svg><span>MF</span></button>
+  <button type="button" data-go="reports" data-bb="reports"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg><span>Reports</span></button>
+  <button type="button" data-go="portfolio" data-bb="portfolio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/></svg><span>Portfolio</span></button>
+  <button type="button" data-go="setup" data-bb="setup"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Setup</span></button>
 </div>
 <!-- Build 51: App Lock (Setup). The app's content stays hidden until the phone confirms it is you. -->
 <div id="lockScreen" class="hidden" role="dialog" aria-modal="true" aria-labelledby="lockTitle">

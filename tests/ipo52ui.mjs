@@ -29,18 +29,18 @@ await p.route('**/api.upstox.com/**', (r) => r.abort('failed'));
 const ready = async () => { await p.waitForTimeout(1800); await p.waitForFunction(() => document.readyState === 'complete'); };
 const onIpo = () => p.evaluate(() => /\/ipo\/index\.html/.test(location.pathname));
 
-console.log('\nHome and the IPO Research page');
+console.log('\nThe IPO Research page');
 await p.goto(BASE + 'index.html'); await ready();
-ok('Needs Attention names the IPO open today', /IPO Research · 1 open now: TEST Open Issue Limited/.test(await p.evaluate(() => document.getElementById('homeAttention').innerText)));
-ok('the IPO box’s sub-headings: Find & Analyse IPOs, IPO Reports, IPO Score Card', await p.evaluate(() => [...document.querySelectorAll('#tab-home .seg-ipo .ht-subs button')].map((x) => x.textContent).join('|')) === 'Find & Analyse IPOs|IPO Reports|IPO Score Card');
-await p.click('#tab-home .seg-ipo .ht-head'); await p.waitForTimeout(300);
+await p.evaluate(() => go('portfolio')); await p.waitForTimeout(300);
+ok('Needs Attention (on My Portfolio) names the IPO open today', /IPO Research · 1 open now: TEST Open Issue Limited/.test(await p.evaluate(() => document.getElementById('homeAttention').innerText)));
+await p.click('.bottombar [data-go="ipo"]'); await p.waitForTimeout(300);
 const hub = await p.evaluate(() => document.getElementById('tab-ipo').innerText);
 ok('IPO Research lists its pages and the saved analyses, older IPO Analyst ones included', /Find & Analyse IPOs/.test(hub) && /1 open now · TEST Open Issue Limited/.test(hub) && /TEST Older Analysis Limited/.test(hub) && /SME · closes 20-11-2026 · AVOID · 41\.5\/100/.test(hub), hub.slice(0, 300));
 ok('in lavender', await p.evaluate(() => document.documentElement.getAttribute('data-seg')) === 'ipo');
 await p.click('#tab-ipo [data-ipo="analyse"]'); await ready();
 ok('Find & Analyse IPOs opens IPO Research, framed as the app', await onIpo() && await p.title() === 'IPO Research — Investment Analyst'
   && await p.evaluate(() => document.getElementById('iaTitle').textContent) === 'Find & Analyse IPOs' && await p.evaluate(() => !document.getElementById('tab-analyse').classList.contains('hidden')));
-ok('with the app’s bottom bar', await p.evaluate(() => [...document.querySelectorAll('.ia-bottom a')].map((a) => a.lastChild.textContent.trim() + '>' + a.getAttribute('href')).join(',')) === 'Home>../index.html#home,Reports>../index.html#reports,Portfolio>../index.html#portfolio,Setup>../index.html#setup');
+ok('with the app’s bottom bar', await p.evaluate(() => [...document.querySelectorAll('.ia-bottom a')].map((a) => a.lastChild.textContent.trim() + '>' + a.getAttribute('href')).join(',')) === 'Equity>../index.html#equity,IPO>../index.html#ipo,MF>../index.html#funds,Reports>../index.html#reports,Portfolio>../index.html#portfolio,Setup>../index.html#setup');
 ok('its own sub-pages as chips: Analyse, Reports, Score Card, Settings', await p.evaluate(() => [...document.querySelectorAll('header.ia-top nav button')].map((x) => x.textContent).join(',')) === 'Analyse,Reports,Score Card,Settings');
 ok('its header is lavender', await p.evaluate(() => getComputedStyle(document.querySelector('header.ia-top')).backgroundColor) === 'rgb(238, 231, 253)');
 ok('the PDF libraries are the app’s own, and no second service worker', await p.evaluate(() => [...document.scripts].map((s) => s.getAttribute('src')).filter(Boolean).join(',')) === '../vendor/html2canvas.min.js,../vendor/jspdf.umd.min.js,render.js,docs.js'
@@ -95,7 +95,7 @@ ok('the lock is on, and a backup leaves it out', await p.evaluate(() => !!appLoc
 await p.evaluate(() => sessionStorage.removeItem('ia.unlockedAt'));
 await p.goto(BASE + 'ipo/index.html#score'); await p.waitForTimeout(3000);
 ok('opening IPO Research while locked asks first, then returns there', await onIpo() && /#score$/.test(p.url()) && await p.evaluate(() => !!sessionStorage.getItem('ia.unlockedAt')), p.url());
-await p.click('.ia-bottom [data-ia="home"]'); await ready();
+await p.click('.ia-bottom [data-ia="equity"]'); await ready();
 ok('moving between the pages does not ask again', await p.evaluate(() => !document.documentElement.classList.contains('locked') && document.getElementById('lockScreen').classList.contains('hidden')));
 await p.evaluate(() => { localStorage.removeItem('eq.lock'); localStorage.removeItem('eq.lockTest'); });
 

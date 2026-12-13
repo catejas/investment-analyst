@@ -80,9 +80,17 @@ header.ia-top nav{display:flex;gap:6px;margin-top:10px;overflow-x:auto;}
 header.ia-top nav button{flex:1 0 auto;border-radius:999px;border:1px solid var(--ia-line);background:var(--ia-soft);color:var(--ia-ink);font-size:13px;font-weight:600;padding:7px 12px;}
 header.ia-top nav button.on{background:var(--ia-acc);border-color:var(--ia-acc);color:var(--ia-on);}
 .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom));}
-.ia-bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:space-around;background:var(--bg2);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));}
-.ia-bottom a{flex:1;text-align:center;font-size:11.5px;font-weight:600;color:var(--ink2);text-decoration:none;padding:6px 2px;border-radius:10px;}
-.ia-bottom a b{display:block;font-size:18px;line-height:1.1;}
+.ia-bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--surf);border-top:1px solid var(--line);padding:6px 2px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;width:100%;}
+.ia-bottom a{background:none;border:0;color:var(--ink3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;min-height:50px;padding:0 1px;border-radius:12px;text-decoration:none;font-family:inherit;line-height:1.5;}
+.ia-bottom a.on{color:var(--ink);font-weight:800;background:var(--ia-soft);}
+/* the gold arrow on folds, as on the app's other pages */
+.ia-gold>summary{display:flex;align-items:center;gap:8px;list-style:none;}
+.ia-gold>summary::-webkit-details-marker{display:none;}
+.ia-gold>summary::after{content:'\25BE';margin-left:auto;flex:0 0 auto;width:32px;height:26px;border-radius:8px;background:var(--grad-gold);color:var(--goldink);display:inline-flex;align-items:center;justify-content:center;font-size:.66rem;box-shadow:0 1px 2px rgba(0,0,0,.18);}
+.ia-gold[open]>summary::after{content:'\25B4';}
+select{-webkit-appearance:none;appearance:none;padding-right:56px;text-overflow:ellipsis;}
+.selwrap{position:relative;}
+.selwrap::after{content:'\25BE';position:absolute;right:7px;top:50%;transform:translateY(-50%);width:38px;height:34px;border-radius:9px;background:var(--grad-gold);color:var(--goldink);display:flex;align-items:center;justify-content:center;font-size:.62rem;line-height:1;pointer-events:none;box-shadow:0 1px 2px rgba(0,0,0,.18);}
 #preview{z-index:60;}
 '''
 s = rep(s, '.footer{font-size:11.5px;', FRAME_CSS + '.footer{font-size:11.5px;')
@@ -118,11 +126,14 @@ s = rep(s, "+'<h1>'+esc(formVals().company||'IPO Report')+'</h1><small>Generated
 s = rep(s, '> The IPO Analyst app turns that block', '> The Investment Analyst app turns that block')
 
 BOTTOM = '''
+<!-- Build 54: the app's own bottom bar, the same as on every other page. -->
 <nav class="ia-bottom" aria-label="Investment Analyst">
-  <a href="../index.html#home" data-ia="home"><b>&#8962;</b>Home</a>
-  <a href="../index.html#reports" data-ia="reports"><b>&#9636;</b>Reports</a>
-  <a href="../index.html#portfolio" data-ia="portfolio"><b>&#9673;</b>Portfolio</a>
-  <a href="../index.html#setup" data-ia="setup"><b>&#9881;</b>Setup</a>
+  <a href="../index.html#equity" data-ia="equity"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/></svg><span>Equity</span></a>
+  <a href="../index.html#ipo" data-ia="ipo" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8l5.5-.8z"/></svg><span>IPO</span></a>
+  <a href="../index.html#funds" data-ia="funds"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9h9"/><path d="M21 12a9 9 0 1 1-9-9"/></svg><span>MF</span></a>
+  <a href="../index.html#reports" data-ia="reports"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg><span>Reports</span></a>
+  <a href="../index.html#portfolio" data-ia="portfolio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/></svg><span>Portfolio</span></a>
+  <a href="../index.html#setup" data-ia="setup"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Setup</span></a>
 </nav>
 '''
 s = rep(s, '<div id="preview" class="hidden" role="dialog"', BOTTOM + '<div id="preview" class="hidden" role="dialog"')
@@ -177,6 +188,9 @@ function iaRoute(){
   }
 }
 window.iaRoute = iaRoute;
+/* every drop-down field gets the gold arrow square, as on the app's other pages */
+$$('select').forEach(function(sel){ if(sel.hidden || (sel.parentNode.classList && sel.parentNode.classList.contains('selwrap'))) return;
+  var w = document.createElement('div'); w.className = 'selwrap'; sel.parentNode.insertBefore(w, sel); w.appendChild(sel); });
 document.getElementById('iaBack').addEventListener('click', function(){
   var fromApp = false; try{ fromApp = document.referrer && new URL(document.referrer).origin === location.origin; }catch(e){}
   if(fromApp && history.length > 1) history.back(); else location.href = '../index.html#ipo';
@@ -187,5 +201,8 @@ s = rep(s, "/* ---------- first draw, once every helper above exists ---------- 
         ROUTER + "\n/* ---------- first draw, once every helper above exists ---------- */\ndrawLibrary();")
 s = rep(s, "try{ scSelect(SC_ID); }catch(e){}\n", "try{ scSelect(SC_ID); }catch(e){}\nwindow.addEventListener('load', function(){ try{ iaRoute(); }catch(e){} });\n")
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import theme_light
+s = theme_light.apply(s)   # build 54: light by default
 open(os.path.join(DST, 'index.html'), 'w', encoding='utf-8').write(s)
 print('ipo/ written:', len(s), 'chars')

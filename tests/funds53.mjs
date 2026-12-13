@@ -106,7 +106,7 @@ console.log('\nRanking the scheme types');
 const mk = (key, group, r, sharpe, fall, pos) => ({ key, name: key, group, stats: { direct: { schemes: 10, r6m: { median: r / 2 }, r1y: { median: r }, r3y: { median: r }, r5y: { median: r }, sharpe, sortino: sharpe, fall3y: fall, vol: -fall / 2, roll1yPos: pos, roll1yMin: r - 20, roll3yMin: r - 5 } } });
 const types = [mk('small-cap', 'equity', 24, 1.1, -25, 80), mk('mid-cap', 'equity', 22, 1.2, -20, 85), mk('large-cap', 'equity', 14, 0.9, -15, 90), mk('liquid', 'debt', 7, 0.3, 0, 100), mk('gilt', 'debt', 8, 0.2, -3, 95), mk('value', 'equity', 20, 1.0, -22, 82)];
 const rk = F.scoreTypes(types);
-ok('every type scored on the five pillars; the default weights 40/20/15/15/10', rk.every((r) => r.score != null && Object.keys(r.pillars).join() === 'returns,riskAdj,consistency,downside,outlook') && JSON.stringify(F.normWeights()) === JSON.stringify({ returns: 40, riskAdj: 20, consistency: 15, downside: 15, outlook: 10 }));
+ok('every type scored on the five pillars; the default weights 40/15/15/15/15 (build 54)', rk.every((r) => r.score != null && Object.keys(r.pillars).join() === 'returns,riskAdj,consistency,downside,outlook') && JSON.stringify(F.normWeights()) === JSON.stringify({ returns: 40, riskAdj: 15, consistency: 15, downside: 15, outlook: 15 }));
 ok('the Top 5 come from the ranking', F.topTypes(rk, 5).length === 5 && rk[0].rank === 1);
 ok('a type can be held back to a group: the Top 2 of debt', F.topTypes(rk, 2, ['debt']).map((r) => r.key).sort().join() === 'gilt,liquid');
 const heavy = F.scoreTypes(types, { weights: { returns: 0, riskAdj: 0, consistency: 0, downside: 100, outlook: 0 } });
@@ -125,5 +125,18 @@ ok('a reply read: type matched, numbers as numbers, outlook kept', rd.types['sma
 
 const paste = 'Part 1\n```json\n' + JSON.stringify({ fundResearch: { type: 'Small Cap', schemes: [{ code: 1 }] } }) + '\n```\nand part 2 {"fundResearch": {"type": "Mid Cap", "schemes": []}} done';
 ok('the reply\u2019s parts found wherever they sit in a paste', F.fundBlocks(paste).map((o) => o.fundResearch.type).join() === 'Small Cap,Mid Cap');
+/* Build 54: fund size across the type, managers and their records, the outlook's forces */
+const rich = F.readFundResearch([{ fundResearch: { type: 'Small Cap', asOf: '2026-11',
+  typeAum: { totalCr: 350000, asOf: '2026-11', folios: 2.1e7, netFlows12mCr: 42000, history: [{ period: '2026-11', aumCr: 350000 }, { period: '2025-11', aumCr: 280000 }] },
+  aumAll: [{ code: '900001', aumCr: 61000 }, { code: '900009', aumCr: 900 }],
+  outlook: { view: 'neutral', why: 'TEST', drivers: { global: 'TEST global', budget: 'TEST budget', other: 'dropped' }, marketNow: { date: '2026-12-11', benchmark: 'Nifty Smallcap 250', level: '17890.5', change1y: 4.2 }, forecast: { view: 'TEST', returnRange: [8, 14], basis: 'TEST' }, risks: ['TEST'] },
+  schemes: [{ code: '900001', terDirect: 0.7 }],
+  managers: [{ name: 'TEST Manager', schemes: ['900001'], experienceYears: 22, trackRecord: [{ fund: 'TEST Fund', from: '2008', to: 'now', cagr: 18.2, benchmarkCagr: 14.1 }] }] } }], ['small-cap']).types['small-cap'];
+ok('fund size of the whole type, with its history in time order', rich.typeAum.totalCr === 350000 && rich.typeAum.history.map((h) => h.period).join() === '2025-11,2026-11');
+ok('every scheme\u2019s size kept, and not lost when its full facts follow', rich.schemes['900001'].aumCr === 61000 && rich.schemes['900001'].terDirect === 0.7 && rich.schemes['900009'].aumCr === 900);
+ok('the outlook\u2019s forces, the market now, a 12-month view; unknown keys dropped', rich.outlook.drivers.global === 'TEST global' && rich.outlook.drivers.budget === 'TEST budget' && !('other' in rich.outlook.drivers) && rich.outlook.marketNow.level === 17890.5 && rich.outlook.forecast.returnRange.join() === '8,14');
+ok('managers with their career and track record', rich.managers[0].experienceYears === 22 && rich.managers[0].trackRecord[0].cagr === 18.2);
+const pr2 = F.fundPrompt([{ name: 'Small Cap', group: 'equity', funds: [{ code: '900001', name: 'X' }], all: [{ code: '900001' }, { code: '900009' }] }], '2026-12-11');
+ok('the prompt asks for the type\u2019s size, every scheme\u2019s size, managers\u2019 15-20 year records and the outlook\u2019s forces', /typeAum/.test(pr2) && /aumAll/.test(pr2) && /900001, 900009/.test(pr2) && /15-20 years/.test(pr2) && /"budget"/.test(pr2) && /marketNow/.test(pr2) && /forecast/.test(pr2));
 console.log(`\n${ran - fail}/${ran} passed`);
 process.exit(fail ? 1 : 0);

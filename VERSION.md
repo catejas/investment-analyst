@@ -27,9 +27,36 @@ behave and it is not a fault.
 
 ## Current build
 
-`13-12-2026.53` — methodology 2.0.0, payload schema 5.0.0, framework v5; IPO
+`13-12-2026.54` — methodology 2.0.0, payload schema 5.0.0, framework v5; IPO
 Research on IPO framework v4.6 (schema ipo-analyst/4); fund study
 investment-analyst/funds-1.
+
+Build 54: **Light theme, the bottom bar, portfolio fixes, richer fund
+reports.** Tejas, 13-12-2026.
+- **Light by default**, whatever the phone's dark mode: warm ivory with white
+  cards, so each area's pastel colour sits on it; Dark (the navy theme) in
+  Setup → Appearance. Both pages.
+- **The gold arrow button** on every fold (boxes and sections) and every
+  drop-down field, as on Equity's drop-downs; both pages.
+- **Bottom bar: Equity, IPO, MF, Reports, Portfolio, Setup.** No Home page;
+  each section is a top page; the bar is identical (same height and place) on
+  every page, IPO Research's included. Equity Research fits one screen.
+  Needs Attention is on My Portfolio, folded.
+- **Prices:** statement (CAS) holdings are refreshed daily (they were priced
+  only once, at import); a price is NSE, else BSE by ISIN, else the last day
+  it traded (a suspended share, e.g. SpiceJet), shown with its date.
+- **A second CAS:** a newer statement's closing quantities replace the older
+  ones (nothing added twice), fund purchases kept once, an older statement
+  never moves them back; changes are listed, and a share whose quantity
+  changed after its average cost was typed is flagged.
+- **Mutual Fund Research:** the screen shows the Top 5, every other type in a
+  fold; Withdraw Approval; weights 40/15/15/15/15. The comparison report:
+  returns by period with the ten leading fund houses of each of 6 M, 1, 3, 5
+  Y; fund size of the type (total, trend, each house's share); who runs the
+  leading funds (career, 15-20 year track record against the benchmark); the
+  outlook's forces (global, economy, policy, budget, flows, valuation,
+  earnings), the market now and a 12-month view. The research prompt asks for
+  all of it.
 
 Build 53: **Mutual Fund Research, stage 3, and small UI changes.** Tejas,
 13-12-2026: "Move Needs Attention at bottom. Equity Research in 2 lines. Move

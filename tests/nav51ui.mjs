@@ -27,31 +27,32 @@ await p.evaluate(() => window.EQLib.ready);
 const vis = (sel) => p.evaluate((sel) => { const e = document.querySelector(sel); return !!e && e.checkVisibility() && e.getBoundingClientRect().height > 0; }, sel);
 const state = () => p.evaluate(() => ({ route: currentRoute(), title: document.getElementById('pageTitle').textContent, crumb: document.getElementById('pageCrumb').textContent, seg: document.documentElement.getAttribute('data-seg'), back: !document.getElementById('btnBack').classList.contains('hidden') }));
 
-console.log('\nHome');
+console.log('\nOpening, and the bottom bar (build 54)');
 let s = await state();
-ok('the app opens on Home, named Investment Analyst', s.route === 'home' && s.title === 'Investment Analyst' && !s.back && await p.title() === 'Investment Analyst' && await vis('#tab-home'), JSON.stringify(s));
-ok('the old tab row is gone; a bottom bar of Home, Reports, Portfolio, Setup', !(await vis('nav.legacy')) && await p.evaluate(() => [...document.querySelectorAll('.bottombar button')].map((x) => x.textContent.trim()).join(',')) === 'Home,Reports,Portfolio,Setup');
-ok('three research boxes with their sub-headings, then Reports and Portfolio', await p.evaluate(() => [...document.querySelectorAll('#tab-home .ht-t b, #tab-home .hometile.small b')].map((x) => x.textContent).join('|')) === 'Equity Research|IPO Research|Mutual Fund Research|Research Reports|My Portfolio'
-  && await p.evaluate(() => [...document.querySelectorAll('#tab-home .seg-equity .ht-subs button')].map((x) => x.textContent).join('|')) === 'Sector Finder|Top 3 Sectors|Top 3 Companies|Independent Sector|Independent Company');
-ok('Needs Attention points to the Sector Finder when there is no screen', /Sector Finder · start here/.test(await p.evaluate(() => document.getElementById('homeAttention').innerText)));
+ok('the app opens on Equity Research, with no back button', s.route === 'equity' && s.title === 'Equity Research' && !s.back && await p.title() === 'Investment Analyst' && await vis('#tab-equity'), JSON.stringify(s));
+ok('the old tab row is gone; a bottom bar of Equity, IPO, MF, Reports, Portfolio, Setup', !(await vis('nav.legacy')) && await p.evaluate(() => [...document.querySelectorAll('.bottombar button')].map((x) => x.textContent.trim()).join(',')) === 'Equity,IPO,MF,Reports,Portfolio,Setup');
+ok('Equity Research fits one phone screen, above the bar', await p.evaluate(() => { const last = [...document.querySelectorAll('#tab-equity .lrow')].pop().getBoundingClientRect().bottom; return last <= document.querySelector('.bottombar').getBoundingClientRect().top && document.documentElement.scrollHeight <= innerHeight; }));
+const bars = {};
+for (const r of ['equity', 'ipo', 'funds', 'reports', 'portfolio', 'setup']) { await p.click(`.bottombar [data-go="${r}"]`); await p.waitForTimeout(250); const st = await state(); bars[r] = [st.route, st.back, await p.evaluate(() => { const b = document.querySelector('.bottombar').getBoundingClientRect(); return Math.round(b.top) + ':' + Math.round(b.height) + ':' + document.documentElement.scrollWidth; })]; }
+ok('each button opens its section, as a top page (no back), the bar in the same place on every one', Object.keys(bars).every((r) => bars[r][0] === r && !bars[r][1]) && new Set(Object.values(bars).map((x) => x[2])).size === 1, JSON.stringify(bars));
+await p.evaluate(() => go('portfolio')); await p.waitForTimeout(250);
+ok('Needs Attention is on My Portfolio, first, in a fold', await p.evaluate(() => document.getElementById('tab-portfolio').firstElementChild.id === 'attnBox' && document.getElementById('attnBox').getAttribute('data-fold') === 'attn') && /Sector Finder · start here/.test(await p.evaluate(() => document.getElementById('homeAttention').innerText)));
+await p.evaluate(() => go('home')); await p.waitForTimeout(200);
+ok('an old link to Home opens Equity Research', (await state()).route === 'equity');
 
 console.log('\nOne page at a time');
-await p.click('#tab-home .seg-equity .ht-subs [data-go="finder"]'); await p.waitForTimeout(300);
+await p.click('#tab-equity .lrow[data-go="finder"]'); await p.waitForTimeout(300);
 s = await state();
 ok('Sector Finder opens alone: its own title, a way back, the Equity colour', s.route === 'finder' && s.title === 'Sector Finder' && s.crumb === 'Equity Research' && s.seg === 'equity' && s.back && await vis('#finderBox') && !(await vis('#secBoxes')), JSON.stringify(s));
 await p.click('#btnBack'); await p.waitForTimeout(300);
-ok('back returns to Home', (await state()).route === 'home');
-await p.click('#tab-home .seg-equity .ht-head'); await p.waitForTimeout(300);
+ok('back returns to Equity Research', (await state()).route === 'equity');
 await p.click('#tab-equity .lrow[data-go="coverage"]'); await p.waitForTimeout(300);
 ok('Coverage & Alerts alone on its page', (await state()).route === 'coverage' && await vis('#coverageBox') && !(await vis('#watchBox')) && !(await vis('#coBoxes')));
 await p.goBack(); await p.waitForTimeout(300);
 ok('the phone’s back steps back to Equity Research', (await state()).route === 'equity' && await vis('#tab-equity'));
-/* Build 53: the Watchlist is on My Portfolio; Needs Attention at the bottom of Home. */
+/* Build 53: the Watchlist is on My Portfolio. */
 await p.evaluate(() => go('portfolio')); await p.waitForTimeout(300);
-ok('the Watchlist sits on My Portfolio, not on Equity Research', await vis('#watchBox') && !(await p.evaluate(() => !!document.querySelector('#tab-equity [data-go="watchlist"], #tab-home .seg-equity [data-go="watchlist"]'))));
-await p.evaluate(() => go('home')); await p.waitForTimeout(200);
-ok('Needs Attention is at the bottom of Home', await p.evaluate(() => document.getElementById('tab-home').lastElementChild.id === 'homeAttention'));
-ok('Equity Research’s sub-headings fit in two lines', await p.evaluate(() => new Set([...document.querySelectorAll('#tab-home .seg-equity .ht-subs button')].map((b) => Math.round(b.getBoundingClientRect().top))).size) === 2);
+ok('the Watchlist sits on My Portfolio, not on Equity Research', await vis('#watchBox') && !(await p.evaluate(() => !!document.querySelector('#tab-equity [data-go="watchlist"]'))));
 const segs = {};
 for (const r of ['ipo', 'funds', 'reports', 'portfolio', 'setup']) { await p.evaluate((r) => go(r), r); await p.waitForTimeout(150); const st = await state(); segs[r] = st.seg + ':' + await p.evaluate(() => getComputedStyle(document.querySelector('header')).backgroundColor); }
 ok('each area has its own soft colour', new Set(Object.values(segs).map((x) => x.split(':')[1])).size === 5 && Object.keys(segs).every((k) => segs[k].startsWith(k + ':')), JSON.stringify(segs));

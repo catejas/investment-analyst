@@ -10572,7 +10572,7 @@ function buildFundScreen(p, lang){
   /* 09 method */
   out += S3('Method in Full') + '<div class="lead"><p>Every open-ended scheme in AMFI’s daily NAV file, growth option only, Direct and Regular plans, is grouped into its SEBI scheme type. AMFI is part-way through SEBI’s renaming of categories, so a type found under an old and a new heading (Short Duration and Short Term, for example) is one type here; index funds and ETFs under AMFI’s old combined headings are sorted into equity, debt, and gold and silver by their names. Fund-of-funds that invest at home, close-ended and interval schemes are left out.</p>'
     + '<p>About five years of each scheme’s NAVs come from mfapi.in, which republishes AMFI’s NAVs. The application computes the returns (6 months and 1 year as the gain over the period; 3 and 5 years as a yearly rate), volatility and Sharpe from weekly NAVs over three years, the worst fall, and rolling one- and three-year returns every week. Risk, falls and consistency need three full years, so a young scheme’s short history is not set beside older ones. A type’s figures are the medians of its schemes; a type needs three years of NAVs and at least three schemes to be ranked.</p>'
-    + '<p>Five pillars score each type against the other types of its group (equity against equity, debt against debt; a cash-like fund’s tiny swings would otherwise make it look better on risk than any equity type): returns (40), return for the risk taken (20), consistency (15), protection in falls (15) and the outlook from the research tool (10, average until it is researched). The Top 5 are the highest scores in the group chosen (equity unless the reader picks another, or all groups), or the reader’s own choice. Past returns are no promise of future ones; this is a study for academic purposes, not advice.</p></div>';
+    + '<p>Five pillars score each type against the other types of its group (equity against equity, debt against debt; a cash-like fund’s tiny swings would otherwise make it look better on risk than any equity type): returns (40), return for the risk taken (15), consistency (15), protection in falls (15) and the outlook from the research tool (15, average until it is researched). The Top 5 are the highest scores in the group chosen (equity unless the reader picks another, or all groups), or the reader’s own choice. Past returns are no promise of future ones; this is a study for academic purposes, not advice.</p></div>';
   out += S3('Sources') + tbl(['Source', 'Used For'], [
       { cells: ['AMFI, NAVAll.txt (amfiindia.com)', 'Every scheme, its fund house, plan, option and SEBI category'] },
       { cells: ['mfapi.in (republishes AMFI NAVs)', 'Each scheme’s NAV history, about five years'] },
@@ -10639,13 +10639,23 @@ function buildFundCompare(p, lang){
       + (R.outlook ? '<p><b>Outlook (research tool): ' + e(R.outlook.view) + '.</b> ' + e(R.outlook.why) + (arr(R.outlook.risks).length ? ' Risks: ' + e(R.outlook.risks.join('; ')) + '.' : '') + '</p>' : '') + '</div>';
 
     if(K && top.length){
-      out += S3(t.name + ': Returns by Fund House')
-        + K.columns({ title: fShort(t.name) + ': the ten highest-scored funds, Direct plan return by period', source: 'AMFI NAVs; computed by the application', unit: '%', xTitle: 'Fund House', wide: true, yFmt: fPctFmt,
-            categories: top.map(function(f){ return f.house; }),
-            series: FPER.map(function(pr){ return { name: pr[1], values: top.map(function(f){ return f.m[pr[0]]; }) }; }),
-            note: (function(){ var a = top.slice().sort(function(x, y){ return (y.m.r1y || -99) - (x.m.r1y || -99); })[0], b = top.slice().sort(function(x, y){ return (y.m.r5y || -99) - (x.m.r5y || -99); })[0];
-              return 'Over a year the strongest was ' + a.house + ' (' + fPct(a.m.r1y) + ')' + (b && b.m.r5y != null ? '; over five years, ' + b.house + ' (' + fPct(b.m.r5y) + ' a year)' : '') + '. '
-                + (a !== b ? 'A different leader over different periods is common: rank on the longer record and treat the last year as a check, not the reason.' : 'The same fund leads over one and five years, a sign the lead is not one good year.'); })() });
+      /* Build 54 (Tejas, 13-12-2026): returns by period, the ten leading fund houses of each
+         period, so the leader of each period is plain to see. */
+      out += S3(t.name + ': Returns by Period, the Leaders of Each');
+      var withAll = Fs.filter(function(f){ return f.m; });
+      FPER.forEach(function(pr, pi){
+        var L = withAll.filter(function(f){ return f.m[pr[0]] != null; }).sort(function(a, b){ return b.m[pr[0]] - a.m[pr[0]]; }).slice(0, 10);
+        if(!L.length) return;
+        var med = fMed(st, pr[0]), lead = L[0], second = L[1];
+        var also = pi > 0 ? L.filter(function(f){ var P = withAll.filter(function(g){ return g.m[FPER[pi - 1][0]] != null; }).sort(function(a, b){ return b.m[FPER[pi - 1][0]] - a.m[FPER[pi - 1][0]]; }).slice(0, 10); return P.some(function(g){ return g.code === f.code; }); }).length : null;
+        out += K.columns({ title: fShort(t.name) + ' · ' + pr[1] + ': the ten leading fund houses', source: 'AMFI NAVs; Direct plans; ' + (pr[0] === 'r6m' || pr[0] === 'r1y' ? 'gain over the period' : 'a year, compounded'),
+          unit: '%', xTitle: 'Fund House', yFmt: fPctFmt, wide: true,
+          categories: L.map(function(f){ return f.house; }),
+          series: [{ name: pr[1] + ' return', values: L.map(function(f){ return f.m[pr[0]]; }) }],
+          note: lead.house + ' leads over ' + pr[1].toLowerCase() + ' at ' + fPct(lead.m[pr[0]]) + (second ? ', ' + fNum(lead.m[pr[0]] - second.m[pr[0]], 1) + ' points ahead of ' + second.house : '')
+            + (med != null ? '; the type’s median is ' + fPct(med) + ', so the tenth place (' + fPct(L[L.length - 1].m[pr[0]]) + ') is still ' + (L[L.length - 1].m[pr[0]] >= med ? 'above' : 'below') + ' it' : '') + '. '
+            + (also != null ? also + ' of these ten were also in the top ten over ' + FPER[pi - 1][1].toLowerCase() + (also >= 6 ? ': the leaders persist.' : also <= 3 ? ': the leadership changes with the period, so judge on the longer record.' : '.') : 'Six months is the shortest view; a strong half-year alone says little.') });
+      });
       out += tbl(['#', 'Fund House · Scheme', '6 M', '1 Y', '3 Y', '5 Y', 'Quartile 1·3·5 Y', 'Score'], ranked.slice(0, 30).map(function(f){
           var q = f.quartile || {}, qq = [q.r1y, q.r3y, q.r5y].map(function(v){ return v ? 'Q' + v : '–'; }).join(' ');
           return { cells: [String(f.rank), '<b>' + e(f.house) + '</b><br><span class="mut">' + e(S(f.name).replace(/\s*-\s*(Direct Plan|Direct)[\s\S]*$/i, '')) + '</span>', fPct(f.m.r6m), fPct(f.m.r1y), fPct(f.m.r3y), fPct(f.m.r5y), qq, '<b>' + n(f.score, 1) + '</b>'] }; }),
@@ -10679,6 +10689,78 @@ function buildFundCompare(p, lang){
           return { cells: [e(f.house), fPct(m.vol), fNum(m.sharpe), fNum(m.sortino), fPct(v.alpha), fNum(v.beta), fPct(m.fall3y), v.beatType == null ? '—' : n(v.beatType, 0) + '% of years'] }; }),
         { num: [1, 2, 3, 4, 5, 6, 7], widths: ['22%', '11%', '10%', '10%', '12%', '9%', '12%', '14%'] })
         + '<p class="mut">Alpha is the yearly return above what the fund’s sensitivity to its type (beta) would explain; "ahead of type" is the share of rolling one-year periods in which it beat the type’s average.</p>';
+    }
+
+    /* Build 54: the outlook's forces, the market now and a 12-month view (research tool) */
+    var O = R.outlook;
+    if(O && (O.drivers || O.marketNow || O.forecast)){
+      var DL = [['global', 'Global'], ['economy', 'Indian Economy'], ['policy', 'Government Policy'], ['budget', 'Union Budget'], ['flows', 'Fund Flows'], ['valuation', 'Valuation'], ['earnings', 'Earnings']];
+      var drv = DL.filter(function(d){ return O.drivers && O.drivers[d[0]]; });
+      out += S3(t.name + ': Outlook and the Forces Behind It')
+        + '<div class="lead"><p><b>View: ' + e(O.view) + '.</b> ' + e(O.why) + '</p></div>'
+        + (drv.length ? tbl(['Force', 'What it means for ' + e(fShort(t.name))], drv.map(function(d){ return { cells: ['<b>' + d[1] + '</b>', e(O.drivers[d[0]])] }; }), { widths: ['24%', '76%'] }) : '')
+        + (O.marketNow ? tbl(['Market Now', 'Level', '1 Month', '3 Months', '1 Year'], [{ cells: [e(S(O.marketNow.benchmark) || 'Benchmark') + (O.marketNow.date ? '<br><span class="mut">' + e(fDmy(O.marketNow.date)) + '</span>' : ''), fNum(O.marketNow.level, 1), fPct(O.marketNow.change1m), fPct(O.marketNow.change3m), fPct(O.marketNow.change1y)] }], { num: [1, 2, 3, 4], widths: ['36%', '16%', '16%', '16%', '16%'] })
+          + (O.marketNow.note ? '<p class="mut">' + e(O.marketNow.note) + '</p>' : '') : '')
+        + (O.forecast ? '<div class="vb"><div class="h">The Next ' + e(O.forecast.horizon || '12 months') + '</div><div class="c"><div class="lead">' + e(S(O.forecast.view))
+            + (arr(O.forecast.returnRange).length === 2 && O.forecast.returnRange[0] != null ? ' <b>Return range: ' + fPct(O.forecast.returnRange[0], 0) + ' to ' + fPct(O.forecast.returnRange[1], 0) + '.</b>' : '')
+            + (O.forecast.basis ? ' <span class="mut">Basis: ' + e(O.forecast.basis) + '.</span>' : '') + '</div></div></div>' : '')
+        + (arr(O.risks).length ? '<p class="mut" style="margin-top:2mm"><b>Risks to the view:</b> ' + e(O.risks.join('; ')) + '.</p>' : '')
+        + '<p class="mut">From the research tool\u2019s reply' + (R.asOf ? ' (' + e(R.asOf) + ')' : '') + '. A forecast is a view, not a promise; the figures elsewhere in this report are the funds\u2019 actual record.</p>';
+    }
+
+    /* Build 54: fund size, the whole type and each house (AMFI data via the research tool) */
+    var A = R.typeAum || null;
+    var sized = Fs.filter(function(f){ return X[f.code] && X[f.code].aumCr != null; }).map(function(f){ return { f: f, aum: X[f.code].aumCr }; }).sort(function(a, b){ return b.aum - a.aum; });
+    if(A || sized.length){
+      var tot = A && A.totalCr != null ? A.totalCr : sized.reduce(function(a, x){ return a + x.aum; }, 0);
+      out += S3(t.name + ': Fund Size, the Type and Its Houses')
+        + tbl(['Measure', 'Figure'], [
+            { cells: ['Assets of the scheme type', tot ? '₹' + n(tot, 0) + ' Crs' + (A && A.asOf ? ' (' + e(A.asOf) + ')' : '') : '—'] },
+            { cells: ['Schemes · investor folios', (A && A.schemes != null ? n(A.schemes, 0) : n(Fs.length, 0)) + ' · ' + (A && A.folios != null ? (A.folios >= 1e7 ? n(A.folios / 1e7, 2) + ' crore' : n(A.folios / 1e5, 1) + ' lakh') + ' folios' : '—')] },
+            { cells: ['Net money in, last 12 months', A && A.netFlows12mCr != null ? '₹' + n(A.netFlows12mCr, 0) + ' Crs' : '—'] },
+            { cells: ['Share through SIPs', A && A.sipShare != null ? fPct(A.sipShare, 0).replace('+', '') : '—'] }
+          ], { widths: ['50%', '50%'] });
+      var H = A ? arr(A.history) : [];
+      if(K && H.length >= 3) out += K.lines({ title: fShort(t.name) + ': assets of the scheme type, ₹ Crs', source: 'AMFI monthly data, via the research tool', unit: '₹ Crs', wide: true,
+          categories: H.map(function(h){ return h.period; }), yFmt: function(v){ return n(v, 0); }, series: [{ name: 'Assets, ₹ Crs', values: H.map(function(h){ return h.aumCr; }) }],
+          note: (function(){ var a = H[0], b = H[H.length - 1], g = a.aumCr ? (b.aumCr / a.aumCr - 1) * 100 : null;
+            return 'From ₹' + n(a.aumCr, 0) + ' Crs (' + a.period + ') to ₹' + n(b.aumCr, 0) + ' Crs (' + b.period + ')' + (g != null ? ', ' + fPct(g, 0) + ' in all' : '') + '. Assets grow with both new money and market gains; '
+              + (A.netFlows12mCr != null ? 'net new money in the last year was ₹' + n(A.netFlows12mCr, 0) + ' Crs. ' : '') + 'Heavy inflows into a type can mark investor enthusiasm, and in small and mid caps they can make it harder for funds to deploy money well.'; })() });
+      if(K && sized.length >= 3){
+        var t10 = sized.slice(0, 10), top3 = sized.slice(0, 3).reduce(function(a, x){ return a + x.aum; }, 0);
+        out += K.columns({ title: fShort(t.name) + ': the ten largest funds, ₹ Crs', source: 'Factsheets via the research tool; Direct and Regular plans together', unit: '₹ Crs', xTitle: 'Fund House', wide: true, yFmt: function(v){ return n(v, 0); },
+            categories: t10.map(function(x){ return x.f.house; }), series: [{ name: 'Fund size, ₹ Crs', values: t10.map(function(x){ return x.aum; }) }],
+            note: 'The three largest hold ' + (tot ? n(100 * top3 / tot, 0) + '%' : 'most') + ' of the type\u2019s assets. '
+              + (function(){ var big = sized.slice(0, 5).map(function(x){ return x.f.m.r3y; }).filter(function(v){ return v != null; }), small = sized.slice(5).map(function(x){ return x.f.m.r3y; }).filter(function(v){ return v != null; });
+                  var m = function(a){ a = a.slice().sort(function(x, y){ return x - y; }); return a.length ? a[Math.floor(a.length / 2)] : null; };
+                  return big.length && small.length ? 'The five largest earned a median ' + fPct(m(big)) + ' a year over three years, the rest ' + fPct(m(small)) + ': ' + (m(big) >= m(small) ? 'size has not held the large funds back.' : 'the smaller funds have done better, as size can slow a fund.') : ''; })() })
+          + tbl(['#', 'Fund House', 'Fund Size', 'Share', '3 Y', 'Score'], sized.slice(0, 15).map(function(x, i){ return { cells: [String(i + 1), e(x.f.house), '₹' + n(x.aum, 0) + ' Crs', tot ? n(100 * x.aum / tot, 1) + '%' : '—', fPct(x.f.m.r3y), x.f.score == null ? '—' : n(x.f.score, 1)] }; }),
+              { num: [0, 2, 3, 4, 5], widths: ['6%', '34%', '20%', '12%', '14%', '14%'] });
+      }
+    }
+
+    /* Build 54: who runs the leading funds: career and track record over 15-20 years */
+    var MG = arr(R.managers);
+    if(MG.length){
+      out += S3(t.name + ': Who Runs the Leading Funds');
+      MG.slice(0, 6).forEach(function(m){
+        var runs = Fs.filter(function(f){ return arr(m.schemes).indexOf(String(f.code)) >= 0; }).map(function(f){ return f.house; });
+        out += '<div class="lead" style="margin-top:2mm"><p><b>' + e(m.name) + '</b>' + (runs.length ? ' · ' + e(runs.join(', ')) : '') + '<br><span class="mut">'
+          + [m.qualification, m.experienceYears != null ? n(m.experienceYears, 0) + ' years in markets' : null, m.withHouseSince ? 'with the fund house since ' + m.withHouseSince : null, m.aumManagedCr != null ? 'manages ₹' + n(m.aumManagedCr, 0) + ' Crs' : null, m.fundsManaged != null ? n(m.fundsManaged, 0) + ' funds' : null].filter(Boolean).map(e).join(' · ') + '</span></p>'
+          + (m.career ? '<p>' + e(m.career) + '</p>' : '') + '</div>';
+        var TR = arr(m.trackRecord);
+        if(TR.length) out += tbl(['Fund Run', 'Period', 'Return a Year', 'Benchmark', 'Ahead By'], TR.map(function(x){ var d = x.cagr != null && x.benchmarkCagr != null ? x.cagr - x.benchmarkCagr : null;
+            return { cells: [e(x.fund), e((x.from || '?') + '–' + (x.to || 'now')), fPct(x.cagr), fPct(x.benchmarkCagr), d == null ? '—' : '<span class="' + (d >= 0 ? 'pos' : 'neg') + '">' + fNum(d, 1) + ' pts</span>'] }; }),
+            { num: [2, 3, 4], widths: ['36%', '16%', '16%', '16%', '16%'] });
+        if(m.summary) out += '<p class="mut">' + e(m.summary) + '</p>';
+      });
+      var recs = MG.map(function(m){ var TR = arr(m.trackRecord).filter(function(x){ return x.cagr != null && x.benchmarkCagr != null; }); if(!TR.length) return null;
+          var yrs = function(x){ var a = parseInt(x.from, 10), b = /now/i.test(x.to || '') ? new Date().getFullYear() : parseInt(x.to, 10); return isFinite(a) && isFinite(b) ? Math.max(1, b - a) : 1; };
+          var w = TR.reduce(function(a, x){ return a + yrs(x); }, 0); return { name: m.name, years: w, excess: TR.reduce(function(a, x){ return a + (x.cagr - x.benchmarkCagr) * yrs(x); }, 0) / w }; }).filter(Boolean);
+      if(K && recs.length >= 2) out += K.columns({ title: fShort(t.name) + ': each manager\u2019s record against the benchmark, all funds run', source: 'Research tool; yearly return less the benchmark\u2019s, weighted by years', unit: 'points a year', xTitle: 'Manager', yFmt: function(v){ return n(v, 1); },
+          categories: recs.map(function(r){ return r.name; }), series: [{ name: 'Ahead of benchmark, points a year', values: recs.map(function(r){ return Math.round(r.excess * 10) / 10; }) }],
+          note: 'Above zero, a manager has beaten the benchmark over the funds and years shown; the longer the record (' + recs.map(function(r){ return r.name.split(' ')[0] + ' ' + r.years + ' yrs'; }).join(', ') + '), the more it says. A good record under one fund house does not travel automatically to the next.' });
+      out += '<p class="mut">From the research tool\u2019s reply, from factsheets and fund house disclosures; check a manager\u2019s record against the fund house\u2019s own page.</p>';
     }
 
     /* cost, size and portfolio */
