@@ -1,0 +1,96 @@
+/* Build 53: the mutual fund engine (src/core/funds.js) on invented NAVs whose
+ * answers are known exactly. */
+import * as F from '../src/core/funds.js';
+
+let fail = 0, ran = 0;
+const ok = (l, p, d) => { ran++; if (!p) fail++; console.log(`  ${p ? 'ok  ' : 'FAIL'}  ${l}${d != null && d !== '' ? '  — ' + d : ''}`); };
+const near = (a, b, e = 0.02) => a != null && Math.abs(a - b) <= e;
+
+console.log('\nReading AMFI’s NAVAll.txt');
+const NAVALL = `Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;Net Asset Value;Date
+
+Open Ended Schemes(Equity Scheme - Small Cap Fund)
+
+TEST Alpha Mutual Fund
+
+900001;INF000A01001;-;TEST Alpha Small Cap Fund - Direct Plan - Growth;150.1234;12-Dec-2026
+900002;INF000A01002;-;TEST Alpha Small Cap Fund - Regular Plan - Growth;140.5000;12-Dec-2026
+900003;INF000A01003;INF000A01004;TEST Alpha Small Cap Fund - Direct Plan - IDCW;40.0000;12-Dec-2026
+
+TEST Beta Mutual Fund
+
+900004;INF000B01001;-;TEST Beta Small Cap Fund Direct Growth;88.0000;12-Dec-2026
+
+Open Ended Schemes(Hybrid Scheme - Balanced Advantage Fund)
+
+TEST Alpha Mutual Fund
+
+900010;INF000A02001;-;TEST Alpha Balanced Advantage Fund - Direct Plan - Growth Option;30.0000;12-Dec-2026
+
+Open Ended Schemes(Other Scheme - Other  ETFs)
+
+TEST Beta Mutual Fund
+
+900020;INF000B03001;-;TEST Beta Nifty 50 ETF;250.0000;12-Dec-2026
+
+Close Ended Schemes(Equity Scheme - ELSS)
+
+TEST Alpha Mutual Fund
+
+900030;INF000A04001;-;TEST Alpha Tax Plan Series 1 - Direct Plan - Growth;20.0000;12-Dec-2026
+`;
+const rows = F.parseNavAll(NAVALL), study = F.studySchemes(rows);
+ok('every scheme line read, with its fund house and SEBI category', rows.length === 7 && rows[0].house === 'TEST Alpha' && rows[0].catName === 'Small Cap' && rows[0].group === 'equity');
+ok('the study keeps open-ended growth options only: no IDCW, no close-ended', study.map((s) => s.code).join(',') === '900001,900002,900004,900010,900020');
+ok('Direct and Regular told apart, and paired', study[0].plan === 'direct' && study[1].plan === 'regular' && study[0].pair === study[1].pair);
+ok('scheme types grouped: Small Cap (equity), Balanced Advantage (hybrid), ETFs (index)', F.categoriesOf(study).map((t) => t.name + ':' + t.group).join('|') === 'Small Cap:equity|Balanced Advantage:hybrid|ETFs:index');
+ok('names as an investor knows them', F.categoryOf('Open Ended Schemes(Equity Scheme - Sectoral/ Thematic)').name === 'Sectoral / Thematic' && F.categoryOf('Open Ended Schemes(Equity Scheme - ELSS)').name === 'ELSS (Tax Saver)' && F.categoryOf('Open Ended Schemes(Other Scheme - FoF Overseas)').group === 'equity' && F.categoryOf('Open Ended Schemes(Debt Scheme - Gilt Fund)').group === 'debt');
+
+console.log('\nOne scheme’s figures');
+/* A NAV that grows exactly 1% a month, every day in between on the same curve. */
+const end = Date.UTC(2026, 11, 11), start = F.monthsBack(end, 66), g = Math.pow(1.01, 12 / 365.25);
+const steady = []; for (let t = start; t <= end; t += F.DAY) steady.push([t, 100 * Math.pow(g, (t - start) / F.DAY)]);
+const m = F.schemeMetrics(steady);
+ok('6 months: +6.2%, as 1% a month compounds', near(m.r6m, (Math.pow(1.01, 6) - 1) * 100, 0.1), m.r6m);
+ok('1, 3 and 5 years: +12.7% a year each', near(m.r1y, 12.68, 0.1) && near(m.r3y, 12.68, 0.1) && near(m.r5y, 12.68, 0.1), [m.r1y, m.r3y, m.r5y].join(', '));
+ok('a NAV that never falls has no fall and every rolling year is a gain', m.fall3y === 0 && m.roll1y.pos === 100 && m.roll1y.min > 12);
+ok('monthly NAVs for the charts: 61 points over five years', m.monthly.length === 61 && near(m.monthly[60] / m.monthly[0], Math.pow(1.01, 60), 0.01));
+/* A fall of 30% then a recovery */
+const dip = steady.map(([t, v]) => [t, t > end - 400 * F.DAY && t < end - 200 * F.DAY ? v * 0.7 : v]);
+ok('a 30% fall is seen as -30%', near(F.schemeMetrics(dip).fall3y, -30, 0.5), F.schemeMetrics(dip).fall3y);
+const young = steady.filter(([t]) => t > end - 500 * F.DAY);
+const my = F.schemeMetrics(young);
+ok('a scheme under three years old has no 3- or 5-year return', my.r1y != null && my.r3y == null && my.r5y == null && my.roll3y == null);
+ok('mfapi.in’s newest-first dd-mm-yyyy NAVs read', F.seriesOf([{ date: '11-12-2026', nav: '110.0' }, { date: '10-12-2026', nav: '100.0' }]).map((p) => p[1]).join(',') === '100,110');
+
+console.log('\nA fund against its scheme type');
+const wk = (rate, n, noise) => { const a = [100]; for (let i = 1; i < n; i++) a.push(a[i - 1] * (1 + rate + (noise ? noise(i) : 0))); return a; };
+const wave = (i) => 0.01 * Math.sin(i / 3);
+const A = { plan: 'direct', m: { weekly: wk(0.002, 157, wave) } }, B = { plan: 'direct', m: { weekly: wk(0.002, 157, wave) } };
+const idx = F.typeIndex([A, B]);
+const same = F.versusType(A.m.weekly, idx), lev = F.versusType(wk(0.002, 157, (i) => 1.5 * wave(i)), idx);
+ok('a fund that moves exactly with its type: beta 1, alpha 0, captures 100%', near(same.beta, 1) && near(same.alpha, 0, 0.05) && near(same.upCapture, 100, 0.5) && near(same.downCapture, 100, 0.5), JSON.stringify(same));
+ok('one that moves half as much again: beta 1.5', near(lev.beta, 1.5, 0.02), lev.beta);
+const ahead = F.versusType(wk(0.003, 157, wave), idx);
+ok('one that adds 0.1% a week: positive alpha, ahead of its type in every rolling year', ahead.alpha > 4 && ahead.beatType === 100, JSON.stringify(ahead));
+
+console.log('\nRanking the scheme types');
+const mk = (key, group, r, sharpe, fall, pos) => ({ key, name: key, group, stats: { direct: { schemes: 10, r6m: { median: r / 2 }, r1y: { median: r }, r3y: { median: r }, r5y: { median: r }, sharpe, sortino: sharpe, fall3y: fall, vol: -fall / 2, roll1yPos: pos, roll1yMin: r - 20, roll3yMin: r - 5 } } });
+const types = [mk('small-cap', 'equity', 24, 1.1, -25, 80), mk('mid-cap', 'equity', 22, 1.2, -20, 85), mk('large-cap', 'equity', 14, 0.9, -15, 90), mk('liquid', 'debt', 7, 0.3, 0, 100), mk('gilt', 'debt', 8, 0.2, -3, 95), mk('value', 'equity', 20, 1.0, -22, 82)];
+const rk = F.scoreTypes(types);
+ok('every type scored on the five pillars; the default weights 40/20/15/15/10', rk.every((r) => r.score != null && Object.keys(r.pillars).join() === 'returns,riskAdj,consistency,downside,outlook') && JSON.stringify(F.normWeights()) === JSON.stringify({ returns: 40, riskAdj: 20, consistency: 15, downside: 15, outlook: 10 }));
+ok('the Top 5 come from the ranking', F.topTypes(rk, 5).length === 5 && rk[0].rank === 1);
+ok('a type can be held back to a group: the Top 2 of debt', F.topTypes(rk, 2, ['debt']).map((r) => r.key).sort().join() === 'gilt,liquid');
+const heavy = F.scoreTypes(types, { weights: { returns: 0, riskAdj: 0, consistency: 0, downside: 100, outlook: 0 } });
+ok('weights the reader sets change the order: downside only puts liquid first', heavy[0].key === 'liquid', heavy.map((r) => r.key).join());
+const youngType = F.scoreTypes([...types, { key: 'new', name: 'new', group: 'equity', stats: { direct: { schemes: 5, r6m: { median: 30 }, r1y: { median: 40 }, r3y: { median: null }, r5y: { median: null } } } }]);
+ok('a type without three years of NAVs is shown but not ranked', youngType[youngType.length - 1].key === 'new' && !youngType[youngType.length - 1].eligible && /three years/.test(youngType[youngType.length - 1].why));
+
+console.log('\nThe research tool’s part');
+const pr = F.fundPrompt([{ name: 'Small Cap', group: 'equity', funds: [{ code: '900001', name: 'TEST Alpha Small Cap Fund - Direct Plan - Growth' }] }], '2026-12-11');
+ok('the prompt asks only what NAVs cannot tell, in parts, and never for returns', /do NOT send returns/.test(pr) && /PART 1 of 1/.test(pr) && /900001/.test(pr) && /terDirect/.test(pr));
+const rd = F.readFundResearch([{ fundResearch: { asOf: '2026-11', type: 'Small Cap Fund', outlook: { view: 'Cautious', why: 'TEST valuations', risks: ['TEST'] }, schemes: [{ code: 900001, aumCr: '12500', terDirect: 0.7, terRegular: 1.6 }] } }], ['small-cap']);
+ok('a reply read: type matched, numbers as numbers, outlook kept', rd.types['small-cap'] && rd.types['small-cap'].outlook.view === 'cautious' && rd.types['small-cap'].schemes['900001'].aumCr === 12500);
+
+console.log(`\n${ran - fail}/${ran} passed`);
+process.exit(fail ? 1 : 0);

@@ -1,0 +1,404 @@
+/* Mutual Fund Research (build 53): the scheme-type screen and the fund-house
+ * comparison, from AMFI NAVs.
+ *
+ * The weekly job (tools/funds.mjs) reads AMFI's NAVAll.txt for every open-ended
+ * scheme and its SEBI category, fetches about five years of each scheme's NAVs
+ * from mfapi.in, and keeps only what this module computes: returns over 6
+ * months, 1, 3 and 5 years; risk and risk-adjusted return; rolling-return
+ * consistency; falls; beta, alpha and capture against the scheme type's own
+ * average; and monthly NAVs for the charts. The app ranks the scheme types,
+ * picks the Top 5 and compares each type's funds across fund houses, Direct and
+ * Regular side by side. What NAVs cannot tell (fund size, expense ratio, the
+ * manager, the portfolio, the outlook) comes from the research tool's reply.
+ *
+ * Every figure here is computed from published NAVs; none is a forecast.
+ */
+
+export const RF = 6.5;            // % a year: the risk-free rate used for Sharpe and Sortino (about the 91-day T-bill)
+export const DAY = 864e5;
+export const PERIODS = [['r6m', '6 Months', 6], ['r1y', '1 Year', 12], ['r3y', '3 Years', 36], ['r5y', '5 Years', 60]];
+export const GROUPS = [['equity', 'Equity'], ['hybrid', 'Hybrid'], ['index', 'Index Funds & ETFs'], ['debt', 'Debt']];
+
+/* ---------------- AMFI's NAVAll.txt ---------------- */
+
+/* "Open Ended Schemes(Equity Scheme - Small Cap Fund)" -> category. */
+export function categoryOf(head) {
+  const m = /^\s*(Open Ended|Close Ended|Interval Fund)\s+Schemes?\s*\(\s*(.+?)\s*\)\s*$/i.exec(head || '');
+  if (!m) return null;
+  const open = /^open/i.test(m[1]);
+  const full = m[2].replace(/\s+/g, ' ').trim();
+  const parts = full.split(/\s+-\s+/);
+  const kind = parts[0], sub = parts.slice(1).join(' - ') || parts[0];
+  let group = null;
+  if (/^Equity Scheme/i.test(kind)) group = 'equity';
+  else if (/^Hybrid Scheme/i.test(kind) || /^Solution Oriented/i.test(kind)) group = 'hybrid';
+  else if (/^Debt Scheme/i.test(kind)) group = 'debt';
+  else if (/^Other Scheme/i.test(kind)) {
+    if (/index/i.test(sub) || /ETF/i.test(sub)) group = 'index';
+    else if (/FoF Overseas/i.test(sub)) group = 'equity';
+  }
+  const name = categoryName(kind, sub);
+  return { open, amfi: full, group, name, key: slug(name) };
+}
+export function categoryName(kind, sub) {
+  let n = String(sub || '').replace(/\s*Fund$/i, '').replace(/\s*\/\s*/g, ' / ').trim();
+  if (/^Solution Oriented/i.test(kind)) n = 'Solution Oriented · ' + n.replace(/\s*Fund$/i, '');
+  if (/FoF Overseas/i.test(n)) n = 'International (FoF Overseas)';
+  if (/^Sectoral/i.test(n)) n = 'Sectoral / Thematic';
+  if (/^ELSS$/i.test(n)) n = 'ELSS (Tax Saver)';
+  if (/^Other\s+ETFs$/i.test(n)) n = 'ETFs';
+  return n.replace(/\s{2,}/g, ' ');
+}
+export const slug = (s) => String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/* The plan and option a scheme name states. */
+export function planOf(name) { return /\bdirect\b/i.test(name) ? 'direct' : 'regular'; }
+export function isGrowth(name, group) {
+  const n = String(name || '');
+  if (/segregated|idcw|dividend|bonus|payout|re-?invest|\bweekly\b|\bdaily\b|\bmonthly\b|\bquarterly\b|\bannual\b|half[- ]?yearly|fortnightly/i.test(n)) return false;
+  if (group === 'index' && /\bETF\b|exchange traded/i.test(n)) return true;
+  return /growth/i.test(n) || /\bG\b$/.test(n);
+}
+/* Direct and Regular of the same scheme share this key. */
+export function pairKey(name) {
+  return String(name || '').toLowerCase()
+    .replace(/\(.*?\)/g, ' ')
+    .replace(/\b(direct|regular|plan|option|growth|gr|fund|scheme)\b/g, ' ')
+    .replace(/[^a-z0-9&]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+export function amcShort(amc) {
+  return String(amc || '').replace(/\s*Mutual Fund\s*$/i, '').replace(/\s+Asset Management.*$/i, '').trim();
+}
+
+export function parseNavAll(text) {
+  const out = []; let cat = null, amc = '';
+  for (const raw of String(text || '').split(/\r?\n/)) {
+    const line = raw.trim(); if (!line) continue;
+    if (/^Scheme Code;/i.test(line)) continue;
+    if (!line.includes(';')) {
+      const c = categoryOf(line);
+      if (c) { cat = c; amc = ''; } else amc = line;
+      continue;
+    }
+    const f = line.split(';');
+    if (f.length < 6 || !cat) continue;
+    const nav = parseFloat(f[4]); const name = f[3].trim();
+    out.push({ code: f[0].trim(), isin: (f[1] || '').trim(), name, nav: isFinite(nav) ? nav : null, date: f[5].trim(),
+      amc: amc, house: amcShort(amc), cat: cat.key, catName: cat.name, group: cat.group, open: cat.open, amfi: cat.amfi });
+  }
+  return out;
+}
+/* The schemes the study covers: open-ended, growth option, in a group. */
+export function studySchemes(rows) {
+  return rows.filter((r) => r.open && r.group && isGrowth(r.name, r.group))
+    .map((r) => ({ ...r, plan: planOf(r.name), pair: pairKey(r.name) }));
+}
+export function categoriesOf(rows) {
+  const m = new Map();
+  for (const r of rows) if (r.group && r.open) { if (!m.has(r.cat)) m.set(r.cat, { key: r.cat, name: r.catName, group: r.group, amfi: r.amfi }); }
+  return [...m.values()];
+}
+
+/* ---------------- one scheme's NAVs ---------------- */
+
+/* mfapi.in data [{date:'dd-mm-yyyy', nav:'123.45'}] (newest first) -> [[t, nav]] oldest first. */
+export function seriesOf(data) {
+  const s = [];
+  for (const d of data || []) {
+    const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(d.date || ''); const v = parseFloat(d.nav);
+    if (m && isFinite(v) && v > 0) s.push([Date.UTC(+m[3], +m[2] - 1, +m[1]), v]);
+  }
+  s.sort((a, b) => a[0] - b[0]);
+  const u = []; for (const p of s) { if (u.length && u[u.length - 1][0] === p[0]) u[u.length - 1] = p; else u.push(p); }
+  return u;
+}
+export function monthsBack(t, m) { const d = new Date(t); const y = d.getUTCFullYear(), mo = d.getUTCMonth() - m, day = d.getUTCDate();
+  const last = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(); return Date.UTC(y, mo, Math.min(day, last)); }
+/* The NAV on t, or the last before it, if it is no more than 7 days older. */
+export function navAt(s, t) {
+  let lo = 0, hi = s.length - 1, k = -1;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (s[mid][0] <= t) { k = mid; lo = mid + 1; } else hi = mid - 1; }
+  if (k < 0 || t - s[k][0] > 7 * DAY) return null;
+  return s[k][1];
+}
+const r2 = (x) => (x == null || !isFinite(x) ? null : Math.round(x * 100) / 100);
+/* Return over m months, in %: absolute up to a year, a year's rate (CAGR) beyond. */
+export function periodReturn(s, m, end) {
+  if (!s.length) return null;
+  const t1 = end || s[s.length - 1][0], v1 = navAt(s, t1), v0 = navAt(s, monthsBack(t1, m));
+  if (v0 == null || v1 == null) return null;
+  const g = v1 / v0;
+  return r2(m <= 12 ? (g - 1) * 100 : (Math.pow(g, 12 / m) - 1) * 100);
+}
+/* Weekly points (Fridays or the last NAV before), from `from` to the last NAV. */
+export function weekly(s, from) {
+  const out = []; if (!s.length) return out;
+  const end = s[s.length - 1][0];
+  for (let t = end; t >= from; t -= 7 * DAY) { const v = navAt(s, t); if (v != null) out.push([t, v]); }
+  return out.reverse();
+}
+export function monthly(s, months) {
+  const out = []; if (!s.length) return out;
+  const end = s[s.length - 1][0];
+  for (let m = months; m >= 0; m--) { const t = monthsBack(end, m); const v = navAt(s, t); out.push(v == null ? null : +v.toFixed(4)); }
+  return out;
+}
+const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+const sd = (a) => { if (a.length < 2) return null; const m = mean(a); return Math.sqrt(a.reduce((x, y) => x + (y - m) * (y - m), 0) / (a.length - 1)); };
+export function maxFall(s, from) {
+  let peak = -Infinity, dd = 0;
+  for (const [t, v] of s) { if (t < from) continue; if (v > peak) peak = v; dd = Math.min(dd, v / peak - 1); }
+  return peak === -Infinity ? null : r2(dd * 100);
+}
+/* Rolling returns: every week, the return over `m` months ending then, for the last `span` months. */
+export function rolling(s, m, span) {
+  if (!s.length) return [];
+  const end = s[s.length - 1][0], out = [];
+  for (let t = monthsBack(end, span); t <= end; t += 7 * DAY) { const r = periodReturn(s, m, t); if (r != null) out.push(r); }
+  return out;
+}
+export function rollStats(a, hurdle) {
+  if (!a.length) return null;
+  return { n: a.length, avg: r2(mean(a)), min: r2(Math.min(...a)), max: r2(Math.max(...a)),
+    pos: r2(100 * a.filter((x) => x > 0).length / a.length), beatRf: hurdle == null ? null : r2(100 * a.filter((x) => x > hurdle).length / a.length) };
+}
+
+/* Everything the study keeps for one scheme. */
+export function schemeMetrics(data, opts = {}) {
+  const s = Array.isArray(data) && data.length && Array.isArray(data[0]) ? data : seriesOf(data);
+  if (s.length < 20) return null;
+  const end = s[s.length - 1][0], rf = opts.rf ?? RF;
+  const m = { asOf: new Date(end).toISOString().slice(0, 10), first: new Date(s[0][0]).toISOString().slice(0, 10), nav: s[s.length - 1][1] };
+  for (const [k, , mo] of PERIODS) m[k] = periodReturn(s, mo);
+  m.r1m = periodReturn(s, 1); m.r3m = periodReturn(s, 3);
+  const w3 = weekly(s, monthsBack(end, 36));
+  const wr = []; for (let i = 1; i < w3.length; i++) wr.push(Math.log(w3[i][1] / w3[i - 1][1]));
+  if (wr.length >= 52) {
+    const v = sd(wr) * Math.sqrt(52) * 100, dn = wr.filter((x) => x < 0), dd = Math.sqrt(dn.reduce((x, y) => x + y * y, 0) / wr.length) * Math.sqrt(52) * 100;
+    const ann = m.r3y != null ? m.r3y : (Math.exp(mean(wr) * 52) - 1) * 100;
+    m.vol = r2(v); m.downDev = r2(dd);
+    m.sharpe = v > 0 ? r2((ann - rf) / v) : null; m.sortino = dd > 0 ? r2((ann - rf) / dd) : null;
+  }
+  m.fall3y = maxFall(s, monthsBack(end, 36)); m.fall5y = s[0][0] <= monthsBack(end, 60) + 7 * DAY ? maxFall(s, monthsBack(end, 60)) : null;
+  m.roll1y = rollStats(rolling(s, 12, 36), rf);
+  m.roll3y = s[0][0] <= monthsBack(end, 60) + 7 * DAY ? rollStats(rolling(s, 36, 24), rf) : null;
+  m.monthly = monthly(s, 60);
+  m.weekly = w3.map((p) => +p[1].toFixed(4));   // kept only while the job works; see stripWorking
+  m.weekEnd = end;
+  return m;
+}
+
+/* ---------------- a scheme type: its own average, and each fund against it ---------------- */
+
+/* The scheme type's average: the mean weekly return of its Direct schemes. */
+export function typeIndex(list) {
+  const n = Math.max(0, ...list.map((x) => (x.m && x.m.weekly ? x.m.weekly.length : 0)));
+  if (n < 2) return null;
+  const rets = [];
+  for (let i = 1; i < n; i++) {
+    const r = [];
+    for (const x of list) { const w = x.m && x.m.weekly; if (!w || w.length !== n) continue; r.push(w[i] / w[i - 1] - 1); }
+    rets.push(r.length ? mean(r) : 0);
+  }
+  return rets;
+}
+export function versusType(weeklyNav, idx, rf = RF) {
+  if (!weeklyNav || !idx || weeklyNav.length !== idx.length + 1) return null;
+  const f = []; for (let i = 1; i < weeklyNav.length; i++) f.push(weeklyNav[i] / weeklyNav[i - 1] - 1);
+  const mf = mean(f), mi = mean(idx);
+  let cov = 0, vi = 0; for (let i = 0; i < f.length; i++) { cov += (f[i] - mf) * (idx[i] - mi); vi += (idx[i] - mi) * (idx[i] - mi); }
+  const beta = vi > 0 ? cov / vi : null;
+  const rfw = Math.pow(1 + rf / 100, 1 / 52) - 1;
+  const alpha = beta == null ? null : ((mf - rfw) - beta * (mi - rfw)) * 52 * 100;
+  const up = [], dn = []; for (let i = 0; i < f.length; i++) (idx[i] >= 0 ? up : dn).push(i);
+  const cap = (ix) => { if (!ix.length) return null; const a = mean(ix.map((i) => f[i])), b = mean(ix.map((i) => idx[i])); return b ? 100 * a / b : null; };
+  /* rolling 1-year windows (52 weeks) in which the fund beat the type's average */
+  let win = 0, tot = 0;
+  for (let i = 52; i <= f.length; i++) { let a = 1, b = 1; for (let k = i - 52; k < i; k++) { a *= 1 + f[k]; b *= 1 + idx[k]; } tot++; if (a > b) win++; }
+  return { beta: r2(beta), alpha: r2(alpha), upCapture: r2(cap(up)), downCapture: r2(cap(dn)), beatType: tot ? r2(100 * win / tot) : null };
+}
+export function stripWorking(m) { if (m) { delete m.weekly; delete m.weekEnd; } return m; }
+
+export function quantile(a, q) { const s = a.filter((x) => x != null && isFinite(x)).sort((x, y) => x - y); if (!s.length) return null;
+  const p = (s.length - 1) * q, lo = Math.floor(p), hi = Math.ceil(p); return r2(s[lo] + (s[hi] - s[lo]) * (p - lo)); }
+const med = (a) => quantile(a, 0.5);
+
+/* The type's figures for one plan: medians, quartiles, best and worst, and its average's own returns. */
+export function typeStats(schemes, plan) {
+  const L = schemes.filter((x) => x.plan === plan && x.m);
+  if (!L.length) return null;
+  const pick = (f) => L.map(f).filter((x) => x != null);
+  const st = { schemes: L.length, houses: new Set(L.map((x) => x.house)).size };
+  for (const [k] of PERIODS) {
+    const v = pick((x) => x.m[k]);
+    st[k] = { n: v.length, median: med(v), q1: quantile(v, 0.75), q3: quantile(v, 0.25), best: v.length ? r2(Math.max(...v)) : null, worst: v.length ? r2(Math.min(...v)) : null };
+  }
+  st.vol = med(pick((x) => x.m.vol)); st.sharpe = med(pick((x) => x.m.sharpe)); st.sortino = med(pick((x) => x.m.sortino));
+  st.fall3y = med(pick((x) => x.m.fall3y)); st.fall5y = med(pick((x) => x.m.fall5y));
+  st.roll1yPos = med(pick((x) => x.m.roll1y && x.m.roll1y.pos)); st.roll1yMin = med(pick((x) => x.m.roll1y && x.m.roll1y.min));
+  st.roll3yMin = med(pick((x) => x.m.roll3y && x.m.roll3y.min)); st.roll3yAvg = med(pick((x) => x.m.roll3y && x.m.roll3y.avg));
+  st.spread3y = st.r3y.q1 != null && st.r3y.q3 != null ? r2(st.r3y.q1 - st.r3y.q3) : null;
+  /* the type's own growth: the median monthly path, rebased to 10,000 */
+  const paths = L.map((x) => x.m.monthly).filter((a) => a && a.length);
+  if (paths.length) {
+    const n = Math.max(...paths.map((a) => a.length)), g = [];
+    for (let i = 0; i < n; i++) {
+      const rel = paths.filter((a) => a[0] != null && a[i] != null).map((a) => a[i] / a[0]);
+      g.push(rel.length ? +(10000 * med(rel)).toFixed(0) : null);
+    }
+    st.growth = g;
+  }
+  return st;
+}
+/* Direct and Regular paired: the yearly return the Regular plan gives up. */
+export function planGap(schemes) {
+  const by = new Map(); for (const x of schemes) { if (!x.m) continue; const k = x.house + '|' + x.pair; if (!by.has(k)) by.set(k, {}); by.get(k)[x.plan] = x; }
+  const gaps = { r1y: [], r3y: [], r5y: [] }; let pairs = 0;
+  for (const v of by.values()) if (v.direct && v.regular) { pairs++; for (const k of Object.keys(gaps)) if (v.direct.m[k] != null && v.regular.m[k] != null) gaps[k].push(v.direct.m[k] - v.regular.m[k]); }
+  return { pairs, r1y: med(gaps.r1y), r3y: med(gaps.r3y), r5y: med(gaps.r5y) };
+}
+
+/* ---------------- ranking the scheme types (the Top 5) ---------------- */
+
+export const TYPE_PILLARS = [['returns', 'Returns', 40], ['riskAdj', 'Risk-Adjusted Return', 20], ['consistency', 'Consistency', 15], ['downside', 'Downside Protection', 15], ['outlook', 'Outlook', 10]];
+export const RET_W = { r6m: 0.1, r1y: 0.2, r3y: 0.3, r5y: 0.4 };   // longer periods count more
+/* Percentile of each value among the others (0 to 100); missing -> null. */
+export function pct(vals, higherBetter = true) {
+  const v = vals.map((x) => (x == null || !isFinite(x) ? null : x)), ok = v.filter((x) => x != null);
+  return v.map((x) => { if (x == null || ok.length < 2) return x == null ? null : 50;
+    const below = ok.filter((y) => (higherBetter ? y < x : y > x)).length, eq = ok.filter((y) => y === x).length - 1;
+    return Math.round(100 * (below + eq / 2) / (ok.length - 1)); });
+}
+const wavg = (pairs) => { let s = 0, w = 0; for (const [v, k] of pairs) if (v != null) { s += v * k; w += k; } return w ? s / w : null; };
+export function normWeights(w) {
+  const base = Object.fromEntries(TYPE_PILLARS.map(([k, , d]) => [k, d]));
+  const x = { ...base, ...(w || {}) }; const t = Object.values(x).reduce((a, b) => a + (+b || 0), 0) || 1;
+  return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, (+v || 0) * 100 / t]));
+}
+/* types: [{key, name, group, stats:{direct, regular}, outlook?}] -> ranked, with pillar scores 0-100.
+   The screen uses the Direct plan's medians. A type needs 3-year figures to be ranked. */
+export function scoreTypes(types, opts = {}) {
+  const W = normWeights(opts.weights), plan = opts.plan || 'direct';
+  const T = types.map((t) => ({ ...t, s: t.stats && t.stats[plan] })).filter((t) => t.s);
+  const col = (f) => T.map((t) => { try { const v = f(t.s, t); return v == null || !isFinite(v) ? null : v; } catch (e) { return null; } });
+  const P = {}; for (const [k] of PERIODS) P[k] = pct(col((s) => s[k].median));
+  const sharpe = pct(col((s) => s.sharpe)), sortino = pct(col((s) => s.sortino));
+  const pos = pct(col((s) => s.roll1yPos)), rmin = pct(col((s) => s.roll1yMin)), r3min = pct(col((s) => s.roll3yMin));
+  const fall = pct(col((s) => s.fall3y)), vol = pct(col((s) => s.vol), false);
+  const OUT = { positive: 85, neutral: 50, cautious: 20 };
+  const rows = T.map((t, i) => {
+    const ret = wavg(PERIODS.map(([k]) => [P[k][i], RET_W[k]]));
+    const p = {
+      returns: ret == null ? null : Math.round(ret),
+      riskAdj: wavg([[sharpe[i], 0.6], [sortino[i], 0.4]]),
+      consistency: wavg([[pos[i], 0.4], [rmin[i], 0.3], [r3min[i], 0.3]]),
+      downside: wavg([[fall[i], 0.6], [vol[i], 0.4]]),
+      outlook: t.outlook && OUT[t.outlook.view] != null ? OUT[t.outlook.view] : 50,
+    };
+    for (const k in p) if (p[k] != null) p[k] = Math.round(p[k]);
+    const has3y = t.s.r3y && t.s.r3y.median != null;
+    const score = has3y ? Math.round(wavg(TYPE_PILLARS.map(([k]) => [p[k], W[k]])) * 10) / 10 : null;
+    return { key: t.key, name: t.name, group: t.group, pillars: p, score, eligible: has3y && t.s.schemes >= 3, why: !has3y ? 'Under three years of NAVs' : t.s.schemes < 3 ? 'Fewer than three schemes' : '' };
+  });
+  rows.sort((a, b) => (b.eligible - a.eligible) || ((b.score ?? -1) - (a.score ?? -1)));
+  rows.forEach((r, i) => { r.rank = i + 1; });
+  return rows;
+}
+export function topTypes(ranked, n = 5, groups) {
+  return ranked.filter((r) => r.eligible && (!groups || !groups.length || groups.includes(r.group))).slice(0, n);
+}
+
+/* ---------------- comparing one type's funds across fund houses ---------------- */
+
+export const FUND_PILLARS = [['returns', 'Returns', 35], ['riskAdj', 'Risk-Adjusted Return', 20], ['consistency', 'Consistency vs Type', 20], ['downside', 'Downside Protection', 15], ['cost', 'Cost', 10]];
+export function scoreFunds(schemes, opts = {}) {
+  const plan = opts.plan || 'direct', extra = opts.extra || {};
+  const L = schemes.filter((x) => x.plan === plan && x.m);
+  const col = (f) => L.map((x) => { try { const v = f(x.m, x); return v == null || !isFinite(v) ? null : v; } catch (e) { return null; } });
+  const P = {}; for (const [k] of PERIODS) P[k] = pct(col((m) => m[k]));
+  const sharpe = pct(col((m) => m.sharpe)), sortino = pct(col((m) => m.sortino)), alpha = pct(col((m) => m.vs && m.vs.alpha));
+  const beat = pct(col((m) => m.vs && m.vs.beatType)), pos = pct(col((m) => m.roll1y && m.roll1y.pos)), rmin = pct(col((m) => m.roll1y && m.roll1y.min));
+  const fall = pct(col((m) => m.fall3y)), dcap = pct(col((m) => m.vs && m.vs.downCapture), false);
+  const ter = pct(col((m, x) => { const e = extra[x.code] || extra[x.pair] || {}; return plan === 'direct' ? e.terDirect : e.terRegular; }), false);
+  const W = Object.fromEntries(FUND_PILLARS.map(([k, , w]) => [k, w]));
+  return L.map((x, i) => {
+    const p = {
+      returns: wavg(PERIODS.map(([k]) => [P[k][i], RET_W[k]])),
+      riskAdj: wavg([[sharpe[i], 0.4], [sortino[i], 0.3], [alpha[i], 0.3]]),
+      consistency: wavg([[beat[i], 0.5], [pos[i], 0.25], [rmin[i], 0.25]]),
+      downside: wavg([[fall[i], 0.5], [dcap[i], 0.5]]),
+      cost: ter[i] == null ? null : ter[i],
+    };
+    for (const k in p) if (p[k] != null) p[k] = Math.round(p[k]);
+    const score = x.m.r3y == null ? null : Math.round(wavg(FUND_PILLARS.map(([k]) => [p[k], W[k]])) * 10) / 10;
+    const q = {}; for (const [k] of PERIODS) q[k] = P[k][i] == null ? null : P[k][i] >= 75 ? 1 : P[k][i] >= 50 ? 2 : P[k][i] >= 25 ? 3 : 4;
+    return { code: x.code, name: x.name, house: x.house, pair: x.pair, plan: x.plan, m: x.m, pillars: p, score, quartile: q, young: x.m.r3y == null };
+  }).sort((a, b) => (a.young - b.young) || ((b.score ?? -1) - (a.score ?? -1))).map((r, i) => ({ ...r, rank: i + 1 }));
+}
+/* Direct beside Regular for each fund house's scheme. */
+export function pairs(schemes) {
+  const by = new Map();
+  for (const x of schemes) { if (!x.m) continue; const k = x.house + '|' + x.pair; if (!by.has(k)) by.set(k, { house: x.house, pair: x.pair }); by.get(k)[x.plan] = x; }
+  return [...by.values()];
+}
+
+/* ---------------- the research tool: what NAVs cannot tell ---------------- */
+
+export function fundPrompt(types, asOf) {
+  const lines = types.map((t, i) => {
+    const names = (t.funds || []).map((f) => `   - ${f.code} | ${f.name}`).join('\n');
+    return `PART ${i + 1} of ${types.length} — ${t.name} (${t.group === 'debt' ? 'debt' : t.group === 'index' ? 'index fund / ETF' : t.group}), ${(t.funds || []).length} schemes:\n${names}`;
+  }).join('\n\n');
+  return `You are a mutual fund research analyst for Indian funds. The app has already computed every return, risk and consistency figure from AMFI NAVs (as of ${asOf}); do NOT send returns. For each scheme listed, find what NAVs cannot tell, from the latest factsheet, AMFI or SEBI disclosures, Value Research or Morningstar India, and give the month of the figure.
+
+Answer in ${types.length} part(s), one per scheme type, each as ONE fenced json block, so a reply that runs long can continue in the next message. Use null where a figure is not found; never estimate.
+
+{
+ "fundResearch": {
+  "part": "1 of ${types.length}",
+  "asOf": "YYYY-MM",
+  "type": "<scheme type exactly as named below>",
+  "outlook": { "view": "positive" | "neutral" | "cautious", "why": "<= 40 words: valuations, earnings, rates or flows behind the view", "risks": ["<= 12 words", "..."] },
+  "schemes": [
+   { "code": "<AMFI code as given>", "aumCr": number, "terDirect": number, "terRegular": number, "exitLoad": "string",
+     "manager": "name", "managerSince": "YYYY", "benchmark": "string",
+     "top5Weight": number, "holdings": number, "largeMidSmall": [number, number, number], "pe": number, "turnover": number,
+     "ytm": number, "modDuration": number, "aaaPct": number,
+     "note": "<= 20 words: anything an investor must know (manager change, merger, style drift, credit event)" }
+  ]
+ }
+}
+largeMidSmall, pe and turnover for equity and hybrid schemes; ytm, modDuration and aaaPct (AAA and sovereign, %) for debt and hybrid. Percentages as numbers (1.25 means 1.25%).
+
+${lines}`;
+}
+export function isFundResearch(o) { return !!(o && typeof o === 'object' && o.fundResearch && typeof o.fundResearch === 'object'); }
+/* Merge one or more parts into {types:{key:{outlook, schemes:{code:{...}}}}}. */
+export function readFundResearch(parts, typeKeys) {
+  const out = { asOf: null, types: {} }, keyOf = (name) => { const s = slug(String(name || '').replace(/\s*fund$/i, '')); return (typeKeys || []).find((k) => k === s || s.includes(k) || k.includes(s)) || s; };
+  for (const p of [].concat(parts || [])) {
+    const r = p && p.fundResearch; if (!r) continue;
+    out.asOf = r.asOf || out.asOf;
+    const k = keyOf(r.type), t = out.types[k] || (out.types[k] = { outlook: null, schemes: {} });
+    if (r.outlook && /^(positive|neutral|cautious)$/i.test(r.outlook.view || '')) t.outlook = { view: r.outlook.view.toLowerCase(), why: String(r.outlook.why || ''), risks: [].concat(r.outlook.risks || []).map(String).slice(0, 5) };
+    for (const s of [].concat(r.schemes || [])) {
+      if (!s || s.code == null) continue;
+      const n = (v) => (v == null || v === '' || !isFinite(+v) ? null : +v);
+      t.schemes[String(s.code).trim()] = { aumCr: n(s.aumCr), terDirect: n(s.terDirect), terRegular: n(s.terRegular), exitLoad: s.exitLoad || null,
+        manager: s.manager || null, managerSince: s.managerSince || null, benchmark: s.benchmark || null, top5Weight: n(s.top5Weight), holdings: n(s.holdings),
+        largeMidSmall: Array.isArray(s.largeMidSmall) ? s.largeMidSmall.map(n) : null, pe: n(s.pe), turnover: n(s.turnover), ytm: n(s.ytm), modDuration: n(s.modDuration), aaaPct: n(s.aaaPct), note: s.note || null };
+    }
+  }
+  return out;
+}
+
+/* Plain-language readings used in the reports. */
+export function readType(st) {
+  if (!st) return '';
+  const r = (x) => (x == null ? 'n/a' : (x > 0 ? '+' : '') + x.toFixed(1) + '%');
+  const bits = [`The median ${st.r3y.median != null ? 'three-year return is ' + r(st.r3y.median) + ' a year' : 'scheme is under three years old'}`];
+  if (st.spread3y != null) bits.push(`and the middle half of schemes sit within ${st.spread3y.toFixed(1)} points of each other, so ${st.spread3y > 4 ? 'the choice of fund house matters a great deal' : st.spread3y > 2 ? 'the choice of fund house matters' : 'most schemes deliver much the same'}`);
+  if (st.fall3y != null) bits.push(`The worst fall in three years was ${r(st.fall3y)} for the median scheme`);
+  if (st.roll1yPos != null) bits.push(`and a year's holding ended in profit ${st.roll1yPos.toFixed(0)}% of the time`);
+  return bits.join(' ') + '.';
+}

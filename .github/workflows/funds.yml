@@ -1,0 +1,63 @@
+# Every Saturday at 07:23 IST, and by hand: the mutual fund study's figures in
+# data/funds/, computed from AMFI NAVs (tools/funds.mjs). AMFI's NAVAll.txt
+# gives every scheme and its SEBI category; mfapi.in gives each scheme's NAV
+# history, asked with a start date. Requests say who they are, follow
+# robots.txt, and go three at a time with a pause.
+#
+# By hand: Actions tab -> this workflow -> Run workflow (mode "probe" only
+# reports what the sources answer; groups, e.g. "equity,hybrid").
+name: Mutual fund study
+
+on:
+  schedule:
+    - cron: '53 1 * * 6'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'fetch (default) or probe'
+        required: false
+        default: 'fetch'
+      groups:
+        description: 'equity,hybrid,index,debt (default all)'
+        required: false
+        default: ''
+      limit:
+        description: 'schemes per type, for a trial (blank = all)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: funds
+  cancel-in-progress: false
+
+jobs:
+  funds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compute the study
+        env:
+          FUNDS_MODE: ${{ github.event.inputs.mode || 'fetch' }}
+          FUNDS_GROUPS: ${{ github.event.inputs.groups }}
+          FUNDS_LIMIT: ${{ github.event.inputs.limit }}
+        run: node tools/funds.mjs
+      - name: Save what changed
+        if: ${{ github.event.inputs.mode != 'probe' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/funds
+          if git diff --cached --quiet; then
+            echo "No change."
+          else
+            git commit -m "Mutual fund study, $(date -u +%d-%m-%Y)"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
