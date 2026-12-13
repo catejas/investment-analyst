@@ -53,8 +53,8 @@ ok('Top 3 company boxes use the same folded reports', /<details class="fold docf
 console.log('\nSetup');
 await p.click('nav button[data-tab="setup"]'); await p.waitForTimeout(400);
 const heads = await p.evaluate(() => [...document.querySelectorAll('#tab-setup > .card > h2')].map((h) => h.textContent.trim()));
-/* Build 51 adds App Lock after Data & Privacy. */
-ok('the headings, in his order, with App Lock after Data & Privacy', heads.join(' | ') === 'Filed Financial Statements | Market Price Historical Data | Company & ISIN Library | Data & Privacy | App Lock | API Key | How to Install Application', heads.join(' | '));
+/* Build 51 adds App Lock after Data & Privacy; build 52 IPO Research Settings after it. */
+ok('the headings, in his order, with App Lock after Data & Privacy', heads.join(' | ') === 'Filed Financial Statements | Market Price Historical Data | Company & ISIN Library | Data & Privacy | App Lock | IPO Research Settings | API Key | How to Install Application', heads.join(' | '));
 ok('Back Up & Restore sits inside Data & Privacy, with Erase', await p.evaluate(() => { const c = document.getElementById('backupBox'); return /Data & Privacy/.test(c.querySelector('h2').textContent) && /Back Up & Restore/.test(c.querySelector('h3').textContent) && !!c.querySelector('#btnBackup') && !!c.querySelector('#btnWipe') && !!c.querySelector('#btnRestore'); }));
 ok('no IPO or RHP wording left in the footer', await p.evaluate(() => !/RHP|SEBI-registered adviser/.test(document.querySelector('#tab-setup .footer').textContent)));
 const bk = await p.evaluate(() => { localStorage.setItem('eq.key', 'sk-ant-TEST'); localStorage.setItem('eq.bharatKey', 'bsk_TEST'); localStorage.setItem('eq.ghToken', 'github_pat_TEST'); return JSON.stringify(backupObject().settings); });

@@ -788,8 +788,8 @@ html:not(.legacy-nav) body{padding-bottom:calc(76px + env(safe-area-inset-bottom
 html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;}
 .casfile{display:flex;gap:8px;align-items:center;} .casfile .fname{font-size:12.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
 </style>
-<script>try{ if(localStorage.getItem('eq.lock') && !navigator.webdriver) document.documentElement.classList.add('locked'); }catch(e){}</script>
-<script>window.APP_BUILD="13-12-2026.51";</script>
+<script>try{ if(localStorage.getItem('eq.lock') && (!navigator.webdriver || localStorage.getItem('eq.lockTest') === 'on')){ var u = +sessionStorage.getItem('ia.unlockedAt') || 0, h = +sessionStorage.getItem('ia.hiddenAt') || 0; if(!u || (h && Date.now() - h >= 300000)) document.documentElement.classList.add('locked'); } }catch(e){}</script>
+<script>window.APP_BUILD="13-12-2026.52";</script>
 </head>
 <body>
 
@@ -839,7 +839,7 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
   <div class="hometile seg-ipo">
     <button type="button" class="ht-head" data-go="ipo"><span class="ht-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></span>
       <span class="ht-t"><b>IPO Research</b><small>Open &amp; upcoming issues</small></span><span class="ht-go" aria-hidden="true">&rsaquo;</span></button>
-    <div class="ht-subs"><button type="button" data-go="ipo">Find Current IPOs</button><button type="button" data-go="ipo">Analyse an IPO</button><button type="button" data-go="ipo">Saved IPOs</button></div>
+    <div class="ht-subs"><button type="button" data-ipo="analyse">Find &amp; Analyse IPOs</button><button type="button" data-ipo="report">IPO Reports</button><button type="button" data-ipo="score">IPO Score Card</button></div>
   </div>
   <div class="hometile seg-funds">
     <button type="button" class="ht-head" data-go="funds"><span class="ht-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></span>
@@ -879,11 +879,13 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
 
 <!-- ============ IPO / FUNDS: the next stages (build 51) ============ -->
 <section id="tab-ipo" class="hidden" data-seg="ipo">
-  <div class="card soon">
-    <h2>IPO Research</h2>
-    <p class="hint">Coming in the next stage: the IPO Analyst's institutional framework (v4.6) moves here — Find Current IPOs, Analyse an IPO and Saved IPOs — with its five reports, in English and Gujarati, in Research Reports.</p>
-    <p class="hint">Until then the IPO Analyst app works as before, and what it has saved on this phone is brought across when IPO Research arrives.</p>
+  <div class="card listcard">
+    <button type="button" class="lrow" data-ipo="analyse"><b>Find &amp; Analyse IPOs</b><small id="ipoFindSum">Open and upcoming issues, the research prompt, in-app analysis</small></button>
+    <button type="button" class="lrow" data-ipo="report"><b>IPO Research Reports</b><small id="ipoRepSum">Five documents, in English or Gujarati</small></button>
+    <button type="button" class="lrow" data-ipo="score"><b>IPO Score Card</b><small>The 100-point worksheet</small></button>
+    <button type="button" class="lrow" data-ipo="setup"><b>IPO Settings</b><small>In-app AI, the protocol link, erase IPO data</small></button>
   </div>
+  <div class="card" id="ipoSaved"></div>
 </section>
 <section id="tab-funds" class="hidden" data-seg="funds">
   <div class="card soon">
@@ -1334,6 +1336,11 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
 
   <!-- Build 51: App Lock — Face ID, fingerprint or the phone's passcode. -->
   <div class="card" id="lockBox"></div>
+  <div class="card" id="ipoSetBox">
+    <h2>IPO Research Settings</h2>
+    <p class="hint">In-app AI for IPOs, the hosted protocol link, and erasing IPO data only, are on IPO Research's own settings page.</p>
+    <button type="button" class="btn sm" data-ipo="setup">Open IPO Settings</button>
+  </div>
 
   <div class="card">
     <h2>API Key</h2>
@@ -1423,8 +1430,8 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
 <script>
 /* ============================== state ============================== */
 var LS = {
-  key:'eq.key', model:'ipo.model', searches:'eq.searches',
-  form:'eq.form', recent:'eq.recent', score:'eq.score', report:'ipo.report'
+  key:'eq.key', model:'eq.model', searches:'eq.searches',
+  form:'eq.form', recent:'eq.recent', score:'eq.score', report:'eq.report'
 };
 function get(k,d){ try{ var v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } }
 function set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
@@ -1506,6 +1513,7 @@ function routeExtras(name){
     if(name === 'home') renderHome();
     if(name === 'equity') renderEquityHub();
     if(name === 'reports') renderReports();
+    if(name === 'ipo') renderIpoHub();
     if(name === 'portfolio'){ renderCas(); renderPortfolio(); }
     if(name === 'coverage' || name === 'watchlist') renderCoverage();
   }catch(e){}
@@ -1952,6 +1960,9 @@ function esc(s){ return str(s).replace(/[&<>"]/g,function(c){
 
 /* ============================== settings ======================== */
 $('#key').value = get(LS.key,'');
+/* Build 52: the model choice was kept under ipo.model, which IPO Research
+   also uses; it is eq.model now, carried across once. */
+try{ if(localStorage.getItem('eq.model') === null && localStorage.getItem('ipo.model') !== null) set('eq.model', localStorage.getItem('ipo.model')); }catch(e){}
 $('#model').value = get(LS.model, $('#model').value);
 $('#searches').value = get(LS.searches,'25');
 $('#promptMode').value = get('eq.mode','full');
@@ -1966,7 +1977,7 @@ $('#searches').addEventListener('change', function(){ set(LS.searches, this.valu
 
 $('#btnWipe').addEventListener('click', function(){
   if(!confirm('Erase everything this app has stored on this device — your API key, every saved '
-            + 'analysis and its generated reports, the imported runs, the worksheet scores and '
+            + 'analysis and its generated reports, IPO Research\'s saved analyses and IPO list, the imported runs, the worksheet scores and '
             + 'all settings?\n\nThis cannot be undone.')) return;
   /* Remove every key this app owns by PREFIX, not from a hand-kept list. The
      list had drifted: eq.library (the saved analyses and everything the
@@ -6406,6 +6417,9 @@ function homeItems(){
     if(!fr) items.push({ lvl: 'blue', html: '<b>Sector Finder</b> · start here: Find Sectors screens all 41 sectors.', go: 'finder' });
     else { var age = Math.floor((Date.now() - recAsOf(fr)) / 864e5); if(age > 14) items.push({ lvl: 'blue', html: '<b>Sector Finder</b> · the screen is ' + age + ' days old. Update due.', go: 'finder' }); }
   }catch(e){}
+  try{
+    var op = ipoOpenNow(); if(op.length) items.push({ lvl: 'blue', html: '<b>IPO Research</b> · ' + op.length + ' open now: ' + esc(op.slice(0, 3).map(function(x){ return x.company; }).join(', ')), go: 'ipo' });
+  }catch(e){}
   return items;
 }
 function renderHome(){
@@ -6433,6 +6447,59 @@ function renderEquityHub(){
   try{ var so = latestOnly(soloRecords()).map(recCo).filter(Boolean); if(so.length) set('#eqSoloSum', so.slice(0, 3).map(function(c){ return c.symbol || c.name; }).join(', ') + ' saved'); }catch(e){}
   try{ var n = EQ.calls.alerts(latestOnly(companyRecords()).map(recCo).filter(Boolean), LIVE).length; if(n) set('#eqCovSum', n + ' alert' + (n === 1 ? '' : 's') + ' · results calendar, calls, track record'); }catch(e){}
 }
+
+/* ===================== Build 52: IPO Research ===================== */
+/* IPO Research is the IPO Analyst (v4.6) in ipo/, on the same site, so its
+   saved analyses (ipo.library) and IPO list (ipo.list) are read here. */
+function ipoLib(){ try{ var a = JSON.parse(get('ipo.library', '[]')); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function ipoList(){ try{ var o = JSON.parse(get('ipo.list', 'null')); return o && Array.isArray(o.list) ? o.list : []; }catch(e){ return []; } }
+function ipoName(r){ var d = (r && r.data) || {}; return String(r.company || (d.meta || {}).company || 'Untitled'); }
+function ipoVerdict(r){ var v = ((r && r.data) || {}).verdict || {}; var sc = (v.scores || {}).ipo_quality;
+  if(sc == null) sc = ((r.data || {}).scores || {}).ipo_quality;
+  return { rec: v.recommendation || '', score: sc == null || isNaN(+sc) ? null : +sc }; }
+function isoDmy(t){ var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(t || '')); return m ? m[3] + '-' + m[2] + '-' + m[1] : String(t || ''); }
+function isoDay(t){ var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(t || '')); return m ? m[1] + m[2] + m[3] : ''; }
+function todayKey(){ var d = new Date(); return '' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); }
+function ipoOpenNow(){
+  var t = todayKey();
+  return ipoList().filter(function(x){ var o = isoDay(x.open_date), c = isoDay(x.close_date); return o && c && o <= t && t <= c; });
+}
+function ipoHref(hash){ return 'ipo/index.html#' + hash; }
+function openIpo(hash){ location.href = ipoHref(hash); }
+window.openIpo = openIpo;
+function renderIpoHub(){
+  var lib = ipoLib(), open = ipoOpenNow(), b = $('#ipoSaved');
+  if($('#ipoFindSum') && open.length) $('#ipoFindSum').textContent = open.length + ' open now · ' + open.slice(0, 3).map(function(x){ return x.company; }).join(', ');
+  if($('#ipoRepSum') && lib.length) $('#ipoRepSum').textContent = lib.length + ' saved ' + (lib.length === 1 ? 'analysis' : 'analyses') + ' · five documents each, English or Gujarati';
+  if(!b) return;
+  b.innerHTML = '<h2>Saved IPO Analyses</h2>' + (lib.length
+    ? '<div>' + lib.slice(0, 12).map(function(r){
+        var v = ipoVerdict(r), m = (r.data || {}).meta || {};
+        return '<button type="button" class="lrow" data-ipo="rec=' + encodeURIComponent(r.id) + '"><b>' + esc(ipoName(r)) + '</b><small>'
+          + esc([m.ipo_type, m.close_date ? 'closes ' + isoDmy(m.close_date) : '', v.rec, v.score != null ? v.score.toFixed(1) + '/100' : ''].filter(Boolean).join(' · ')) + '</small></button>'; }).join('') + '</div>'
+    : '<p class="hint" style="margin:0;">None yet. Your analyses from the IPO Analyst app on this phone appear here too.</p>');
+}
+window.renderIpoHub = renderIpoHub;
+/* IPO documents in Research Reports open IPO Research with that analysis and
+   document; the language applies to every IPO document. */
+var REP_LANG = 'en';
+var IPO_DOCS = [['inst', 'Institutional Research Report'], ['report', 'Company Research Report'], ['exec', 'Executive Summary'], ['score', 'Score Card', 'score'], ['visual', 'Investment Summary (PNG)']];
+function ipoReportItems(){
+  return ipoLib().map(function(r){ var v = ipoVerdict(r), m = (r.data || {}).meta || {};
+    return { group:'ipo', name: ipoName(r), sub: [m.ipo_type || 'IPO', v.rec, r.ts ? dmyTs(r.ts) : ''].filter(Boolean).join(' · '), docs: IPO_DOCS, ipoId: r.id }; });
+}
+function ipoRepRow(doc, name, id){
+  return '<div class="docrow"><span class="dn">' + esc(name) + '</span><span class="db">'
+    + ['make', 'share'].map(function(a){ return '<button class="btn" data-ipodoc="' + doc + '" data-ipoid="' + esc(id) + '" data-ipoact="' + a + '">' + (a === 'make' ? (doc === 'visual' ? 'PNG' : 'PDF') : 'Share') + '</button>'; }).join('')
+    + '</span></div>';
+}
+document.addEventListener('click', function(ev){
+  var t = ev.target; if(!t || !t.closest) return;
+  var a = t.closest('[data-ipo]'); if(a){ ev.preventDefault(); openIpo(a.getAttribute('data-ipo')); return; }
+  var d = t.closest('[data-ipodoc]');
+  if(d){ openIpo('doc=' + d.getAttribute('data-ipodoc') + '&id=' + encodeURIComponent(d.getAttribute('data-ipoid')) + '&act=' + d.getAttribute('data-ipoact') + '&lang=' + REP_LANG); return; }
+  var l = t.closest('.rep-lang'); if(l){ REP_LANG = l.getAttribute('data-lang'); renderReports(); return; }
+});
 /* Research Reports: every document of every saved study and company, in one
    place. A button first selects its record, then the same document code as
    on the record's own page builds it. */
@@ -6459,6 +6526,7 @@ function reportItems(){
     var sel = r.standalone ? ' data-selsolo="' + esc(r.id) + '"' : ' data-selsec="' + esc(r.parentId) + '" data-selco="' + esc(r.id) + '"';
     out.push({ group:'companies', name: c.name || c.symbol, sym: symOf(c), sub: (r.standalone ? 'Independent' : 'Top 3 · ' + ((recById(r.parentId) || {}).sector || '')) + ' · ' + dmyTs(recAsOf(r)), docs: docs, sel: sel, rec: r });
   }); }catch(e){}
+  try{ out = out.concat(ipoReportItems()); }catch(e){}
   return out;
 }
 function renderReports(){
@@ -6467,10 +6535,10 @@ function renderReports(){
   var F = [['all', 'All'], ['sectors', 'Sectors'], ['companies', 'Companies'], ['scores', 'Score Cards'], ['screens', 'Sector Screens'], ['ipo', 'IPOs'], ['funds', 'Mutual Funds']];
   var shown = items.filter(function(x){ return (!q || (x.name + ' ' + (x.sym || '')).toLowerCase().indexOf(q) >= 0)
     && (REP_F === 'all' || REP_F === x.group || (REP_F === 'scores' && x.docs.some(function(d){ return d[2] === 'score'; }))); });
-  var G = [['screens', 'Sector Screens'], ['sectors', 'Sectors'], ['companies', 'Companies']];
+  var G = [['screens', 'Sector Screens'], ['sectors', 'Sectors'], ['companies', 'Companies'], ['ipo', 'IPOs']];
   box.innerHTML = '<h2>Every Report in One Place</h2>'
-    + '<input type="search" id="repQ" placeholder="Search a company or sector" value="' + esc(REP_Q) + '" autocomplete="off" aria-label="Search reports">'
-    + '<div class="rchips">' + F.map(function(f){ var off = f[0] === 'ipo' || f[0] === 'funds';
+    + '<input type="search" id="repQ" placeholder="Search a company, sector or IPO" value="' + esc(REP_Q) + '" autocomplete="off" aria-label="Search reports">'
+    + '<div class="rchips">' + F.map(function(f){ var off = f[0] === 'funds';
         return '<button type="button" class="rep-f' + (REP_F === f[0] ? ' on' : '') + '" data-rf="' + f[0] + '"' + (off ? ' disabled title="Arrives with its research"' : '') + '>' + f[1] + '</button>'; }).join('') + '</div>'
     + (shown.length ? G.map(function(g){
         var xs = shown.filter(function(x){ return x.group === g[0]; }); if(!xs.length) return '';
@@ -6478,10 +6546,11 @@ function renderReports(){
           var docs = REP_F === 'scores' ? x.docs.filter(function(d){ return d[2] === 'score'; }) : x.docs;
           return '<div class="ritem"><div class="rh"><b>' + esc(x.name) + '</b><small>' + esc(x.sub) + '</small></div>'
             + '<details class="fold docfold" data-fold="rep:' + esc(x.group + ':' + x.name) + '"><summary>Reports<span class="fs-r">' + docs.length + ' ready</span></summary><div class="fold-body"><div class="docrows">'
-            + docs.map(function(d){ return repRow(d[0], d[1], x.sel); }).join('') + '</div></div></details>'
+            + (x.group === 'ipo' ? '<div class="rchips" style="margin:0 0 6px;">' + [['en', 'ENG'], ['gu', 'GUJ']].map(function(L){ return '<button type="button" class="rep-f rep-lang' + (REP_LANG === L[0] ? ' on' : '') + '" data-lang="' + L[0] + '">' + L[1] + '</button>'; }).join('') + '</div>' : '')
+            + docs.map(function(d){ return x.group === 'ipo' ? ipoRepRow(d[0], d[1], x.ipoId) : repRow(d[0], d[1], x.sel); }).join('') + '</div></div></details>'
             + (x.group === 'companies' ? '<div class="rx"><button class="btn xs rep-scn" data-sym="' + esc(x.sym || '') + '">What-If (Scenario)</button></div>' : '')
             + '</div>'; }).join('') + '</div>';
-      }).join('') : '<div class="note">' + (items.length ? 'Nothing matches.' : 'Reports appear here as soon as a sector or company is researched.') + '</div>')
+      }).join('') : '<div class="note">' + (items.length ? 'Nothing matches.' : 'Reports appear here as soon as a sector, company or IPO is researched.') + '</div>')
     + '<div class="hint" style="margin-top:12px;">The Score Card Workbench, with every rating and its anchor: <button type="button" class="btn xs" data-go="score">Open</button></div>'
     + '<div class="note" id="docMsgRep"></div>';
 }
@@ -6495,7 +6564,7 @@ document.addEventListener('click', function(ev){
 }, true);
 document.addEventListener('click', function(ev){
   var t = ev.target; if(!t || !t.closest) return;
-  var f = t.closest('.rep-f'); if(f && !f.disabled){ REP_F = f.getAttribute('data-rf'); renderReports(); return; }
+  var f = t.closest('.rep-f'); if(f && !f.disabled && f.hasAttribute('data-rf')){ REP_F = f.getAttribute('data-rf'); renderReports(); return; }
   var s = t.closest('.rep-scn'); if(s){ openScenario(s.getAttribute('data-sym')); return; }
   var k = t.closest('.port-kind'); if(k){ PORT_KIND = k.getAttribute('data-pk'); renderPortfolio(); return; }
   var cs = t.closest('.cas-cost-save');
@@ -6631,8 +6700,12 @@ function lockOn(){
     });
   }).catch(function(e){ lockMsg('App Lock was not turned on' + (e && e.name === 'NotAllowedError' ? ': the phone did not confirm it was you.' : (e && e.message ? ': ' + e.message : '.'))); return false; });
 }
-function showLock(){ if(!LOCK) return; document.documentElement.classList.add('locked'); var ls = $('#lockScreen'); if(ls) ls.classList.remove('hidden'); if($('#lockMsg')) $('#lockMsg').textContent = ''; }
-function unlocked(){ document.documentElement.classList.remove('locked'); var ls = $('#lockScreen'); if(ls) ls.classList.add('hidden'); LOCK_HIDDEN_AT = 0; }
+function showLock(){ if(!LOCK) return; try{ sessionStorage.removeItem('ia.unlockedAt'); }catch(e){} document.documentElement.classList.add('locked'); var ls = $('#lockScreen'); if(ls) ls.classList.remove('hidden'); if($('#lockMsg')) $('#lockMsg').textContent = ''; }
+function lockNext(){ try{ var m = /[?&]next=([^&#]+)/.exec(location.search); var n = m ? decodeURIComponent(m[1]) : ''; return /^ipo\/index\.html(#[^\s]*)?$/.test(n) ? n : ''; }catch(e){ return ''; } }
+function unlocked(){ document.documentElement.classList.remove('locked'); var ls = $('#lockScreen'); if(ls) ls.classList.add('hidden'); LOCK_HIDDEN_AT = 0;
+  try{ sessionStorage.setItem('ia.unlockedAt', String(Date.now())); sessionStorage.removeItem('ia.hiddenAt'); }catch(e){}
+  var nx = lockNext(); if(nx) location.replace(nx); }
+function lockFresh(){ try{ var u = +sessionStorage.getItem('ia.unlockedAt') || 0, h = +sessionStorage.getItem('ia.hiddenAt') || 0; return !!u && !(h && Date.now() - h >= LOCK_AFTER); }catch(e){ return false; } }
 function unlock(){
   if(!LOCK){ unlocked(); return Promise.resolve(true); }
   return navigator.credentials.get({ publicKey: { challenge: rnd(32), rpId: location.hostname, allowCredentials: [{ type: 'public-key', id: unb64u(LOCK.id) }], userVerification: 'required', timeout: 60000 } })
@@ -6665,11 +6738,12 @@ document.addEventListener('click', function(ev){
 });
 document.addEventListener('visibilitychange', function(){
   if(!LOCK) return;
-  if(document.visibilityState === 'hidden') LOCK_HIDDEN_AT = Date.now();
+  if(document.visibilityState === 'hidden'){ LOCK_HIDDEN_AT = Date.now(); try{ sessionStorage.setItem('ia.hiddenAt', String(LOCK_HIDDEN_AT)); }catch(e){} }
   else if(LOCK_HIDDEN_AT && Date.now() - LOCK_HIDDEN_AT >= LOCK_AFTER) showLock();
+  else { try{ sessionStorage.removeItem('ia.hiddenAt'); }catch(e){} }
 });
 window.appLock = { on: lockOn, unlock: unlock, show: showLock, state: function(){ return LOCK; }, setAfter: function(ms){ LOCK_AFTER = ms; } };
-(function(){ function start(){ try{ renderLockBox(); if(LOCK){ showLock(); unlock(); } }catch(e){} } if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start, 0); })();
+(function(){ function start(){ try{ renderLockBox(); if(LOCK){ if(lockFresh()){ unlocked(); } else { showLock(); unlock(); } } else { var nx = lockNext(); if(nx) location.replace(nx); } }catch(e){} } if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start, 0); })();
 
 window.portAdd = portAdd; window.renderPortfolio = renderPortfolio; window.PORT_LIST = function(){ return PORT; };
 document.addEventListener('click', function(ev){
@@ -7747,29 +7821,42 @@ window.exportModel = exportModel;
    have and keeps the ones it does; settings are taken from the file. */
 function backupObject(){
   var keep = {};
-  try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(/^eq\./.test(k) && k !== 'eq.library' && !/^eq\.(ghToken|key|bharatKey)$/.test(k)) keep[k] = localStorage.getItem(k); } }catch(e){}
-  return { kind:'equity-analyst-backup', version: window.APP_BUILD || '', at: new Date().toISOString(), records: window.EQLib.all(), settings: keep };
+  try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(/^eq\./.test(k) && k !== 'eq.library' && !/^eq\.(ghToken|key|bharatKey|lock)$/.test(k)) keep[k] = localStorage.getItem(k); } }catch(e){}
+  /* Build 52: IPO Research's analyses, list and settings, never its API key. */
+  var ipo = {};
+  try{ for(var j = 0; j < localStorage.length; j++){ var q = localStorage.key(j); if(/^ipo\./.test(q) && q !== 'ipo.key') ipo[q] = localStorage.getItem(q); } }catch(e){}
+  return { kind:'equity-analyst-backup', version: window.APP_BUILD || '', at: new Date().toISOString(), records: window.EQLib.all(), settings: keep, ipo: ipo };
 }
 function restoreObject(obj){
   if(!obj || obj.kind !== 'equity-analyst-backup' || !Array.isArray(obj.records)) return { ok:false, why:'This is not an Investment Analyst backup file.' };
   var lib = libRead(), have = {}; lib.forEach(function(r){ have[r.id] = true; });
   var added = 0; obj.records.forEach(function(r){ if(r && r.id && !have[r.id]){ lib.push(r); added++; } });
   if(!libWrite(lib)) return { ok:false, why:'The library could not be written.' };
-  var n = 0; Object.keys(obj.settings || {}).forEach(function(k){ if(/^eq\./.test(k)){ set(k, obj.settings[k]); n++; } });
+  var n = 0; Object.keys(obj.settings || {}).forEach(function(k){ if(/^eq\./.test(k) && k !== 'eq.lock'){ set(k, obj.settings[k]); n++; } });
+  /* IPO analyses: add the ones this phone does not have, keep the rest. */
+  var ipoAdded = 0, I = obj.ipo || {};
+  Object.keys(I).forEach(function(k){
+    if(!/^ipo\./.test(k) || k === 'ipo.key') return;
+    if(k === 'ipo.library'){
+      try{ var mine = ipoLib(), seen = {}; mine.forEach(function(r){ seen[r.id] = true; });
+        (JSON.parse(I[k]) || []).forEach(function(r){ if(r && r.id && !seen[r.id]){ mine.push(r); ipoAdded++; } });
+        mine.sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); }); set('ipo.library', JSON.stringify(mine.slice(0, 40))); }catch(e){}
+    } else if(localStorage.getItem(k) === null){ set(k, I[k]); n++; }
+  });
   try{ CALLS = JSON.parse(get('eq.calls', '[]')) || []; }catch(e){}
   try{ LIVE = JSON.parse(get('eq.live', '{}')) || {}; }catch(e){}
-  return { ok:true, added: added, kept: obj.records.length - added, settings: n };
+  return { ok:true, added: added, kept: obj.records.length - added, settings: n, ipoAdded: ipoAdded };
 }
 window.backupObject = backupObject; window.restoreObject = restoreObject;
 document.addEventListener('click', function(ev){
   if(!ev.target.closest) return;
   if(ev.target.closest('#btnBackup')){
-    var o = backupObject(), nm = 'equity-analyst-backup-' + dmyTs(Date.now()).replace(/[^0-9-]/g, '').slice(0, 10) + '.json';
+    var o = backupObject(), nm = 'investment-analyst-backup-' + dmyTs(Date.now()).replace(/[^0-9-]/g, '').slice(0, 10) + '.json';
     var blob = new Blob([JSON.stringify(o)], { type:'application/json' }), file = null;
     try{ file = new File([blob], nm, { type:'application/json' }); }catch(e){}
     if(file && navigator.canShare && navigator.canShare({ files:[file] })) navigator.share({ files:[file], title:nm }).catch(function(){});
     else { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nm; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
-    if($('#backupMsg')) $('#backupMsg').textContent = o.records.length + ' records and ' + Object.keys(o.settings).length + ' settings saved to ' + nm + '.';
+    if($('#backupMsg')) $('#backupMsg').textContent = o.records.length + ' records, ' + ipoLib().length + ' IPO analyses and ' + Object.keys(o.settings).length + ' settings saved to ' + nm + '.';
   }
   if(ev.target.closest('#btnRestore')){ var f = $('#restoreFile'); if(f){ f.value = ''; f.click(); } }
 });

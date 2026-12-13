@@ -1,11 +1,12 @@
 # Releasing a new build
 
-Two lines change per release, and they must match.
+Three lines change per release, and they must match (the third since build 52).
 
 1. `index.html` — near the top:
    `<script>window.APP_BUILD="2026.09.10.1";</script>`
 2. `sw.js` — line 4:
    `var BUILD = '2026.09.10.1';`
+3. `ipo/index.html` — IPO Research's own `window.APP_BUILD` (tests/ipo52.mjs checks it).
 
 The cache name is `equity-analyst-` plus that build, so a new build can never be
 served out of an old cache. The Setup page prints the build it is running and
@@ -26,7 +27,33 @@ behave and it is not a fault.
 
 ## Current build
 
-`13-12-2026.51` — methodology 2.0.0, payload schema 5.0.0, framework v5.
+`13-12-2026.52` — methodology 2.0.0, payload schema 5.0.0, framework v5; IPO
+Research on IPO framework v4.6 (schema ipo-analyst/4).
+
+Build 52: **IPO Research, stage 2.** Tejas, 13-12-2026 (repository renamed to
+investment-analyst; the IPO Analyst v4.6 package sent again).
+- **IPO Research is the IPO Analyst v4.6, inside the app** (`ipo/`): Find &
+  Analyse IPOs, the research prompt for Claude, ChatGPT, Gemini or Perplexity,
+  in-app analysis, Import Data, the five documents (Institutional Research
+  Report, Company Research Report, Executive Summary, Score Card, Investment
+  Summary PNG) in English or Gujarati, the Score Card worksheet and its
+  settings. Nothing of its research or reports was changed.
+- In the app's frame: the header with a back button, lavender, sub-page chips
+  (Analyse, Reports, Score Card, Settings), the bottom bar; one service worker,
+  one set of PDF libraries and icons.
+- **Analyses saved by the IPO Analyst on this phone show up by themselves**
+  (the same site, the same ipo.* storage).
+- IPO Research page in the app (its pages and the saved analyses), Home's IPO
+  box, Needs Attention names IPOs open today, Research Reports lists every IPO
+  analysis with its five documents and ENG/GUJ, and Score Cards includes them.
+- Backups carry IPO analyses (never the IPO API key); restore adds the ones
+  missing. App Lock covers IPO Research, and one unlock does for both pages.
+- **Fixed:** the equity side kept its AI model and last in-app run under
+  ipo.model and ipo.report, inherited from the IPO Analyst it was forked from;
+  sharing a site, the IPO page would have shown the equity run as its last
+  report. They are eq.model and eq.report now. Backups no longer carry the App
+  Lock (it belongs to one phone).
+- Mutual Fund Research is stage 3.
 
 Build 51: **Investment Analyst, stage 1.** Tejas, 13-12-2026 (one app for
 equity, IPO and mutual fund research; the canvas design he approved).

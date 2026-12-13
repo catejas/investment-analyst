@@ -1,8 +1,8 @@
-/* Equity Analyst service worker — offline shell */
+/* Investment Analyst service worker — offline shell (equity, IPO Research in ipo/) */
 /* One line to change per release, and the same line as APP_BUILD in
    index.html. The cache name carries the build, so a new build cannot be
    served out of an old cache. */
-var BUILD = '13-12-2026.51';
+var BUILD = '13-12-2026.52';
 var CACHE = 'equity-analyst-' + BUILD;
 var ASSETS = [
   './', './index.html', './manifest.webmanifest',
@@ -34,6 +34,8 @@ var ASSETS = [
   './src/core/fetched.js',
   './src/core/portfolio.js',
   './src/core/cas.js',
+  /* Build 52: IPO Research */
+  './ipo/index.html', './ipo/render.js', './ipo/docs.js', './icons/favicon.png',
   './src/core/readcheck.js',
   './src/core/known-keys.js',
   './src/core/dimensions.js',

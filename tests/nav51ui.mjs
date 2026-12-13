@@ -50,7 +50,7 @@ const segs = {};
 for (const r of ['ipo', 'funds', 'reports', 'portfolio', 'setup']) { await p.evaluate((r) => go(r), r); await p.waitForTimeout(150); const st = await state(); segs[r] = st.seg + ':' + await p.evaluate(() => getComputedStyle(document.querySelector('header')).backgroundColor); }
 ok('each area has its own soft colour', new Set(Object.values(segs).map((x) => x.split(':')[1])).size === 5 && Object.keys(segs).every((k) => segs[k].startsWith(k + ':')), JSON.stringify(segs));
 ok('the bottom bar marks where you are', await p.evaluate(() => document.querySelector('.bottombar .on').getAttribute('data-bb')) === 'setup');
-ok('IPO and Mutual Funds say they arrive in the next stages', await p.evaluate(() => { go('ipo'); return /Coming in the next stage/.test(document.getElementById('tab-ipo').innerText); }));
+ok('IPO Research is there (build 52); Mutual Funds says it arrives next', await p.evaluate(() => { go('ipo'); return /Find & Analyse IPOs/.test(document.getElementById('tab-ipo').innerText); }) && await p.evaluate(() => { go('funds'); return /Coming after IPO Research/.test(document.getElementById('tab-funds').innerText); }));
 
 console.log('\nResearch Reports');
 await p.evaluate(() => go('solocompany')); await p.waitForTimeout(200);
@@ -59,7 +59,7 @@ await p.click('#btnSoloImport'); await p.fill('#importText', JSON.stringify(BEL)
 await p.click('.bottombar [data-go="reports"]'); await p.waitForTimeout(400);
 const rep = await p.evaluate(() => document.getElementById('reportsBox').innerText);
 ok('BEL listed under Companies with its documents', /Companies/i.test(rep) && /Bharat Electronics/.test(rep) && /Independent/.test(rep), rep.slice(0, 200));
-ok('filters: All, Sectors, Companies, Score Cards, Sector Screens; IPOs and Funds wait', await p.evaluate(() => [...document.querySelectorAll('.rep-f')].map((x) => x.textContent + (x.disabled ? '-' : '')).join(',')) === 'All,Sectors,Companies,Score Cards,Sector Screens,IPOs-,Mutual Funds-');
+ok('filters: All, Sectors, Companies, Score Cards, Sector Screens, IPOs; Funds waits', await p.evaluate(() => [...document.querySelectorAll('.rep-f')].map((x) => x.textContent + (x.disabled ? '-' : '')).join(',')) === 'All,Sectors,Companies,Score Cards,Sector Screens,IPOs,Mutual Funds-');
 await p.click('.rep-f[data-rf="scores"]'); await p.waitForTimeout(200);
 ok('Score Cards shows only score cards', await p.evaluate(() => [...document.querySelectorAll('#reportsBox .dn')].map((x) => x.textContent).join(',')) === 'Score Card');
 await p.evaluate(() => { document.querySelector('#reportsBox details.docfold').open = true; });
