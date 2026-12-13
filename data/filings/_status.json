@@ -1,14 +1,14 @@
 {
- "at": "2026-12-13T12:26:17.762Z",
- "tried": 200,
- "written": 194,
+ "at": "2026-12-13T14:28:49.788Z",
+ "tried": 6,
+ "written": 0,
  "failed": [
-  "ABB: NSE: no answer from NSE in 25 s",
-  "CAREERP: NSE: not asked this run (it was not answering); Screener consolidated: HTTP 404",
-  "EZJ: NSE: not asked this run (it was not answering); Screener consolidated: HTTP 404",
+  "LUV: NSE: no answer from NSE in 25 s; Screener consolidated: HTTP 404",
+  "EZJ: NSE: no answer from NSE in 25 s; Screener consolidated: HTTP 404",
+  "RYA: NSE: no answer from NSE in 25 s; Screener consolidated: ETIMEDOUT",
   "ICICIPRULI: NSE: not asked this run (it was not answering); Screener consolidated: HTTP 404",
-  "LUV: NSE: not asked this run (it was not answering); Screener consolidated: HTTP 404",
-  "RYA: NSE: not asked this run (it was not answering); Screener consolidated: HTTP 404"
+  "ABB: NSE: not asked this run (it was not answering)",
+  "CAREERP: NSE: not asked this run (it was not answering); Screener consolidated: HTTP 404"
  ],
  "sources": {
   "nse": {
@@ -16,12 +16,12 @@
    "failed": 3
   },
   "screener": {
-   "ok": 194,
+   "ok": 0,
    "failed": 6
   },
   "groww": {
-   "ok": 165,
-   "failed": 35
+   "ok": 0,
+   "failed": 6
   }
  },
  "known": 211
