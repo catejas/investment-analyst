@@ -42,10 +42,10 @@ ok('the comparison picker lists the Top 5 first, as 1 to 5, then each group', /^
 
 console.log('\nResearch Reports');
 await p.evaluate(() => go('reports')); await p.waitForTimeout(1500);
-ok('each scheme type’s report sits in a folded box', await p.evaluate(() => !!document.querySelector('#reportsBox details.repgroup[data-fold="repg:fundtypes"]')));
+ok('each scheme type’s report is picked from a drop-down (build 56)', await p.evaluate(() => { const s = document.querySelector('#reportsBox select.repsel[data-rk="fundtypes"]'); return !!s && s.options.length >= 2 && /^\d+\. |^/.test(s.options[0].textContent); }));
 ok('the Score Card Workbench has a box of its own', await p.evaluate(() => { const c = document.getElementById('scoreWbBox'); return !!c && c.classList.contains('card') && /Score Card Workbench/i.test(c.innerText) && !!c.querySelector('[data-go="score"]'); }));
 await p.click('#reportsBox [data-rf="funds"]'); await p.waitForTimeout(300);
-ok('filtering opens the groups out', await p.evaluate(() => !document.querySelector('#reportsBox details.repgroup') && /Each Scheme Type/i.test(document.getElementById('reportsBox').innerText)));
+ok('filtering keeps the drop-down', await p.evaluate(() => !!document.querySelector('#reportsBox select.repsel[data-rk="fundtypes"]') && /Each Scheme Type/i.test(document.getElementById('reportsBox').innerText)));
 
 ok('no page errors', !errs.length, errs.join(' | '));
 await b.close();

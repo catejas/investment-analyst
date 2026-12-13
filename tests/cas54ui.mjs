@@ -42,7 +42,7 @@ ok('nothing counted twice: quantities are not the two statements added together'
 ok('the fund purchase in both statements kept once; the new ones added', await p.evaluate(() => CAS_H.fundTxns.map((t) => t.isin.slice(-3) + '@' + t.date).join(' ')) === 'AA1@2026-11-10 AA1@2026-12-05 BB2@2026-12-08');
 const msg = await p.evaluate(() => document.getElementById('casMsg').textContent);
 ok('the message says what changed since the earlier statement', /Since the statement of 30-11-2026/.test(msg) && /PUNJAB NATIONAL BANK 500 → 750/.test(msg) && /JAIPRAKASH POWER 1000 → 0/.test(msg), msg);
-const port = await p.evaluate(() => document.getElementById('portBox').innerText);
+const port = await p.evaluate(() => { setFold('port', true); ['port:stock','port:fund','port:alerts'].forEach((k) => setFold(k, true)); renderPortfolio(); return document.getElementById('portBox').textContent; });
 ok('a quantity that changed after its average cost was typed is flagged', /moved from 500 to 750 between the statements of 30-11-2026 and 15-12-2026, after your average cost was typed/.test(port), port.slice(0, 300));
 
 console.log('\nThe older statement again, afterwards');

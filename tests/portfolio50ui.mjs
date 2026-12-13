@@ -39,6 +39,7 @@ await add('BEL', 'buy', 100, 300, '2025-06-01');
 await add('BEL', 'buy', 100, 350, '2025-12-01');
 await add('BEL', 'sell', 50, 400, '2026-06-01');
 await add('sbin', 'buy', 10, null, '2026-11-02');
+await p.evaluate(() => { ['port:stock','port:fund','port:alerts'].forEach((k) => setFold(k, true)); renderPortfolio(); }); await p.waitForTimeout(200);
 const st = await p.evaluate(() => ({ list: PORT_LIST(), stored: JSON.parse(localStorage.getItem('eq.portfolio') || '[]').length, txt: document.getElementById('portBox').innerText }));
 ok('four transactions kept on the device; a blank price takes today’s', st.list.length === 4 && st.stored === 4 && st.list[3].symbol === 'SBIN' && st.list[3].price === 900, JSON.stringify(st.list[3]));
 const row = await p.evaluate(() => [...document.querySelectorAll('#portBox .porttbl tbody tr')].map((r) => r.innerText.replace(/\s+/g, ' ')));

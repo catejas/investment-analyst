@@ -92,13 +92,23 @@ export function summary(txns, prices = {}, { now = new Date(), calls = {}, model
     for (const h of arr(holdings.stocks)) {
       const key = h.symbol || h.isin;
       const mine = rows.find((r) => r.symbol === key);
-      if (mine) { if (Math.abs(mine.qty - h.qty) > 1e-6) mine.casQty = { qty: h.qty, asOf }; mine.isin = h.isin; mine.name = h.name; continue; }
+      if (mine) {
+        if (Math.abs(mine.qty - h.qty) > 1e-6) mine.casQty = { qty: h.qty, asOf }; mine.isin = h.isin; mine.name = h.name;
+        /* Build 56: no price from the exchanges (SpiceJet): the statement's price, marked. */
+        if (mine.price == null && isNum(h.price) && h.price > 0 && mine.qty > 0) {
+          mine.price = h.price; mine.priceAsOf = asOf; mine.priceFrom = 'statement';
+          mine.value = r2(mine.qty * h.price); mine.unrealised = r2(mine.value - mine.invested);
+          mine.unrealisedPct = mine.invested > 0 ? r2(mine.unrealised / mine.invested * 100) : null;
+          mine.xirrPct = xirr(mine.baseFlows.concat([{ date: today, amount: mine.value }]));
+        }
+        continue;
+      }
       const lp = prices[key] && isNum(prices[key].price) ? prices[key].price : null;
-      const price = lp != null ? lp : h.price, priceAsOf = lp != null ? (prices[key].asOf || null) : asOf;
+      const price = lp != null ? lp : h.price, priceAsOf = lp != null ? (prices[key].asOf || null) : asOf, priceFrom = lp != null ? 'market' : 'statement';
       const c = costs && isNum(costs[h.isin]) && costs[h.isin] > 0 ? costs[h.isin] : null;
       const value = r2(h.qty * price), invested = c != null ? r2(c * h.qty) : null;
       const unrealised = invested != null ? r2(value - invested) : null;
-      rows.push({ symbol: key, isin: h.isin, name: h.name, kind: 'stock', source: 'statement', account: h.account || null, qty: h.qty, avgCost: c, invested, price, priceAsOf, value, unrealised,
+      rows.push({ symbol: key, isin: h.isin, name: h.name, kind: 'stock', source: 'statement', account: h.account || null, qty: h.qty, avgCost: c, invested, price, priceAsOf, priceFrom, value, unrealised,
         unrealisedPct: unrealised != null && invested > 0 ? r2(unrealised / invested * 100) : null, realised: 0, xirrPct: null, baseFlows: null, needsCost: c == null, open: h.qty > 0, call: calls[key] || null });
     }
     const tx = arr(holdings.fundTxns);
@@ -166,4 +176,21 @@ export function csvOf(txns) {
   const rows = [['Date', 'Symbol', 'Side', 'Quantity', 'Price', 'Charges']].concat(arr(txns).slice().sort((a, b) => (a.date < b.date ? -1 : 1))
     .map((t) => [t.date, t.symbol, t.side, t.qty, t.price, t.charges || 0]));
   return rows.map((r) => r.map((x) => (/[",\n]/.test(String(x)) ? '"' + String(x).replace(/"/g, '""') + '"' : String(x))).join(',')).join('\r\n') + '\r\n';
+}
+
+/* Build 56: a sub-total of some holdings (Equity, Mutual Funds or all): value of
+ * those priced, gain on those with a cost, and XIRR when every one has its dated
+ * money in and out. Holdings without a price or cost are counted, not guessed. */
+export function subtotal(rows, { now = new Date() } = {}) {
+  const today = new Date(now).toISOString().slice(0, 10);
+  const open = arr(rows).filter((r) => r && r.open);
+  const priced = open.filter((r) => isNum(r.value));
+  const costed = priced.filter((r) => isNum(r.invested));
+  const value = r2(priced.reduce((s, r) => s + r.value, 0));
+  const invested = r2(costed.reduce((s, r) => s + r.invested, 0));
+  const unrealised = costed.length ? r2(costed.reduce((s, r) => s + r.value, 0) - invested) : null;
+  const all = open.length && priced.length === open.length && open.every((r) => Array.isArray(r.baseFlows));
+  return { count: open.length, value, invested, unrealised, unrealisedPct: unrealised != null && invested > 0 ? r2(unrealised / invested * 100) : null,
+    unpriced: open.length - priced.length, uncosted: priced.length - costed.length,
+    xirrPct: all ? xirr(open.flatMap((r) => r.baseFlows).concat([{ date: today, amount: value }])) : null };
 }

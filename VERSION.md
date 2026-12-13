@@ -27,9 +27,21 @@ behave and it is not a fault.
 
 ## Current build
 
-`14-12-2026.55` — methodology 2.0.0, payload schema 5.0.0, framework v5; IPO
+`14-12-2026.56` — methodology 2.0.0, payload schema 5.0.0, framework v5; IPO
 Research on IPO framework v4.6 (schema ipo-analyst/4); fund study
 investment-analyst/funds-1.
+
+Build 56: **My Portfolio by Equity and Mutual Funds; drop-downs on Reports.** Tejas, 14-12-2026.
+
+- My Portfolio: All · Equity · Mutual Funds at the top; Equity and Mutual
+  Funds as folded sections, each with its sub-total; the total and weights
+  follow the choice. Points to Look At folded below; the form after it.
+- A share the exchanges give no price for (SpiceJet) is valued at the
+  statement's price, marked with its date; holdings without a price are left
+  out of a total, and said so, instead of blanking it. No folio numbers.
+- Reports: each list (Sectors, Companies, IPOs, each scheme type) is one
+  drop-down; the chosen one's reports show below it.
+- No gold bar beside a rank number on Top 3 boxes.
 
 Build 55: **Fixes from Tejas's screenshots.** Tejas, 14-12-2026.
 

@@ -87,6 +87,7 @@ nav button.on{background:var(--grad-gold);border-color:transparent;color:var(--g
 .card h2{font-size:16px;margin:0 0 4px;letter-spacing:-.02em;font-weight:800;
   display:flex;align-items:center;gap:9px;}
 .card h2::before{content:'';width:4px;height:16px;border-radius:3px;background:var(--grad-gold);flex:0 0 auto;}
+.card h2:has(.rank-badge)::before{display:none;}   /* build 56: the rank is the marker */
 /* Build 47: folding boxes. A card with data-fold folds to its heading and a
    one-line summary; a details.fold folds a section inside a box. Headings
    are in Title Case everywhere, enforced here so a new one cannot slip. */
@@ -625,6 +626,7 @@ body.previewing{overflow:hidden;}
 .covtbl td,.covtbl th{font-size:12px;}
 .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;}
 details.repgroup{margin:6px 0 4px;} details.repgroup>summary{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);} .rsub{font-size:12px;color:var(--ink3);margin:10px 2px 6px;}
+.porttbl tr.subtot td{background:var(--surf2);} .porttbl tr.tot td{border-top:2px solid var(--line);} details.portsec{margin-top:8px;}
 .covtbl .sub3{display:block;font-size:11px;color:var(--ink3);margin-top:2px;}
 .rescal tr.preview td{background:rgba(242,178,51,.12);} .rescal tr.review td{background:rgba(217,83,79,.08);}
 /* Build 39: the Finder's status bar. */
@@ -845,7 +847,7 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
 .casfile{display:flex;gap:8px;align-items:center;} .casfile .fname{font-size:12.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
 </style>
 <script>try{ if(localStorage.getItem('eq.lock') && (!navigator.webdriver || localStorage.getItem('eq.lockTest') === 'on')){ var u = +sessionStorage.getItem('ia.unlockedAt') || 0, h = +sessionStorage.getItem('ia.hiddenAt') || 0; if(!u || (h && Date.now() - h >= 300000)) document.documentElement.classList.add('locked'); } }catch(e){}</script>
-<script>window.APP_BUILD="14-12-2026.55";</script>
+<script>window.APP_BUILD="14-12-2026.56";</script>
 </head>
 <body>
 
@@ -6414,27 +6416,58 @@ function renderPortfolio(){
   var sm = portSummary();
   var t = sm.total, pc = function(v){ return v == null ? '—' : '<span class="' + (v < 0 ? 'neg' : 'pos') + '">' + (v >= 0 ? '+' : '') + v.toFixed(1) + '%</span>'; };
   var openAll = sm.rows.filter(function(r){ return r.open; }), closed = sm.rows.filter(function(r){ return !r.open; });
-  var open = openAll.filter(function(r){ return PORT_KIND === 'all' || r.kind === PORT_KIND; });
+  if(PORT_KIND !== 'all' && !openAll.some(function(r){ return r.kind === PORT_KIND; })) PORT_KIND = 'all';
   var today = new Date().toISOString().slice(0, 10);
-  var chips = (t.stocks && t.funds) ? '<div class="rchips">' + [['all','All',openAll.length],['stock','Stocks',t.stocks],['fund','Funds',t.funds]].map(function(c){
+  /* Build 56 (Tejas, 14-12-2026): All · Equity · Mutual Funds at the top; each a
+     folded section with its sub-total; the total follows the choice. */
+  var KINDS = [['stock', 'Equity'], ['fund', 'Mutual Funds']];
+  var shownKinds = KINDS.filter(function(k){ return (PORT_KIND === 'all' || PORT_KIND === k[0]) && openAll.some(function(r){ return r.kind === k[0]; }); });
+  var shownRows = openAll.filter(function(r){ return shownKinds.some(function(k){ return k[0] === r.kind; }); });
+  var subs = {}; shownKinds.forEach(function(k){ subs[k[0]] = EQ.portfolio.subtotal(openAll.filter(function(r){ return r.kind === k[0]; })); });
+  var whole = EQ.portfolio.subtotal(shownRows);
+  if(PORT_KIND === 'all' && t.xirrPct != null) whole.xirrPct = t.xirrPct;
+  var chips = (t.stocks && t.funds) ? '<div class="rchips" style="margin-top:8px;">' + [['all','All',openAll.length],['stock','Equity',t.stocks],['fund','Mutual Funds',t.funds]].map(function(c){
       return '<button type="button" class="port-kind' + (PORT_KIND === c[0] ? ' on' : '') + '" data-pk="' + c[0] + '">' + c[1] + ' ' + c[2] + '</button>'; }).join('') + '</div>' : '';
   var holdCell = function(r){
-    if(r.kind === 'fund') return '<b>' + esc(r.name || r.symbol) + '</b><span class="sub2">' + r.qty + ' units' + (r.folio ? ' · folio ' + esc(r.folio) : '') + ' · from the statement</span>';
+    if(r.kind === 'fund') return '<b>' + esc(r.name || r.symbol) + '</b><span class="sub2">' + r.qty + ' units</span>';
     var nm = r.source === 'statement' ? (r.name || r.symbol) : r.symbol;
-    /* Build 54: where the price comes from when it is not today's. */
     var lv = LIVE[r.symbol], px = '';
-    if(lv && lv.stale && lv.asOf) px = ' · last traded ' + isoDmy(lv.asOf) + (lv.exchange ? ' (' + lv.exchange + ')' : '');
+    if(r.priceFrom === 'statement') px = ' · statement price' + (r.priceAsOf ? ' ' + isoDmy(r.priceAsOf) : '');
+    else if(lv && lv.stale && lv.asOf) px = ' · last traded ' + isoDmy(lv.asOf) + (lv.exchange ? ' (' + lv.exchange + ')' : '');
     else if(lv && lv.exchange === 'BSE') px = ' · BSE price';
-    else if(!lv && r.source === 'statement' && r.price != null) px = ' · statement price';
-    return '<b>' + esc(nm) + '</b><span class="sub2">' + r.qty + (r.avgCost != null ? ' at ' + inr(r.avgCost, 2) : '') + (r.call ? ' · ' + esc(r.call.rating) : '') + (r.source === 'statement' ? ' · from the statement' : '') + px + '</span>';
+    return '<b>' + esc(nm) + '</b><span class="sub2">' + r.qty + (r.avgCost != null ? ' at ' + inr(r.avgCost, 2) : '') + (r.call ? ' · ' + esc(r.call.rating) : '') + px + '</span>';
   };
   var gainCell = function(r){
     if(r.needsCost) return '<input type="number" class="cas-cost" data-isin="' + esc(r.isin) + '" placeholder="Avg cost ₹" inputmode="decimal" min="0" step="any" style="margin:0;width:96px;" aria-label="Average cost of ' + esc(r.name || r.symbol) + '"><button class="btn xs cas-cost-save" data-isin="' + esc(r.isin) + '" style="margin:4px 0 0;">Save</button>';
     return (r.unrealised != null ? inr(r.unrealised) : '—') + '<span class="sub2">' + pc(r.unrealisedPct) + '</span>';
   };
+  var wOf = function(v){ return v != null && whole.value > 0 ? (v / whole.value * 100).toFixed(1) + '%' : '—'; };
+  var head = '<thead><tr><th>Holding</th><th class="n">Value</th><th class="n">Gain</th><th class="n">XIRR</th><th class="n">Weight</th></tr></thead>';
+  var row = function(r){ return '<tr><td>' + holdCell(r) + '</td>'
+    + '<td class="n">' + inr(r.value) + '<span class="sub2">' + (r.price != null ? inr(r.price, 2) : 'no price yet') + '</span></td>'
+    + '<td class="n">' + gainCell(r) + '</td><td class="n">' + pc(r.xirrPct) + '</td>'
+    + '<td class="n">' + wOf(r.value) + (r.modelPct != null ? '<span class="sub2">model ' + r.modelPct.toFixed(1) + '%</span>' : '') + '</td></tr>'; };
+  var totRow = function(label, S, cls){ return '<tr class="' + cls + '"><td><b>' + label + '</b><span class="sub2">' + (S.uncosted ? 'cost known ' : 'invested ') + inr(S.invested) + (S.unpriced ? ' · ' + S.unpriced + ' without a price, left out' : '') + '</span></td>'
+    + '<td class="n"><b>' + inr(S.value) + '</b></td><td class="n">' + (S.unrealised != null ? inr(S.unrealised) : '—') + '<span class="sub2">' + pc(S.unrealisedPct) + '</span></td><td class="n">' + pc(S.xirrPct) + '</td><td class="n">' + wOf(S.value) + '</td></tr>'; };
+  var sections = shownKinds.map(function(k){ var R = openAll.filter(function(r){ return r.kind === k[0]; }), S = subs[k[0]];
+    return '<details class="fold portsec" data-fold="port:' + k[0] + '"' + (shownKinds.length === 1 ? ' open' : '') + '><summary>' + k[1] + '<span class="fs-r">' + R.length + ' · ' + inr(S.value) + '</span></summary><div class="fold-body">'
+      + '<div class="tblwrap"><table class="ftbl covtbl porttbl">' + head + '<tbody>' + R.map(row).join('') + totRow('Sub Total, ' + k[1], S, 'tot subtot') + '</tbody></table></div></div></details>'; }).join('');
+  var totals = shownRows.length ? '<div class="tblwrap porttot" style="margin-top:10px;"><table class="ftbl covtbl porttbl">' + head + '<tbody>'
+      + (shownKinds.length > 1 ? shownKinds.map(function(k){ return totRow(k[1], subs[k[0]], 'subtot'); }).join('') : '')
+      + totRow(shownKinds.length > 1 ? 'Total' : 'Total, ' + shownKinds[0][1], whole, 'tot') + '</tbody></table></div>' : '';
+  var A = sm.alerts.slice();
+  ((CAS_H && CAS_H.changes) || []).filter(function(c){ return c.costTyped && c.to > 0; }).forEach(function(c){
+    A.unshift({ symbol: c.name || c.isin, level: 'amber', what: 'The quantity moved from ' + c.from + ' to ' + c.to + ' between the statements of ' + isoDmy(CAS_H.previous) + ' and ' + isoDmy(CAS_H.asOf) + ', after your average cost was typed: update the average cost.' }); });
+  A = A.filter(function(a){ return PORT_KIND === 'all' || shownRows.some(function(r){ return r.symbol === a.symbol || r.name === a.symbol; }); });
   box.innerHTML = '<h2><span>My Portfolio</span> <span class="tag">' + t.holdings + '</span></h2>'
     + '<div class="fold-sum">' + (t.holdings ? 'Worth ' + inr(t.value) + (t.unrealisedPct != null ? ' · ' + (t.unrealisedPct >= 0 ? '+' : '') + t.unrealisedPct.toFixed(1) + '% on cost' : '') + (t.xirrPct != null ? ' · XIRR ' + t.xirrPct.toFixed(1) + '%' : '') + (sm.alerts.filter(function(a){ return a.level !== 'info'; }).length ? ' · ' + sm.alerts.filter(function(a){ return a.level !== 'info'; }).length + ' to look at' : '') : 'Record what you hold: its value, gains and XIRR, against the research. Open to add.') + '</div>'
-    + '<p class="hint" style="margin-top:4px;">Your own holdings, kept on this device: each buy and sell with its date, valued at the latest price. Not advice; a record of your own decisions set against the research.</p>'
+    + chips + sections + totals
+    + (shownRows.length ? '<div class="hint" style="margin-top:4px;">Realised gains to date: ' + inr(t.realised) + '. Weight is each holding’s share of the total shown. XIRR is the annual return on the money as it went in and out; it is shown once there is a month of history.'
+        + (CAS_H ? ' Holdings from the statement of ' + esc(dmyTs(Date.parse(CAS_H.asOf + 'T00:00:00Z'))) + ': a fund’s XIRR appears once its imported purchases account for every unit held.' : '') + '</div>' : '')
+    + (A.length ? '<details class="fold" data-fold="port:alerts" style="margin-top:10px;"><summary>Points to Look At<span class="fs-r">' + A.length + '</span></summary><div class="fold-body"><ul class="covalerts" style="margin:0;">'
+        + A.map(function(a){ return '<li class="' + (a.level === 'info' ? '' : a.level) + '"><b>' + esc(a.symbol) + ':</b> ' + esc(a.what) + '</li>'; }).join('') + '</ul></div></details>' : '')
+    + '<h3 style="margin:16px 0 4px;">Add a Transaction</h3>'
+    + '<p class="hint" style="margin-top:0;">Your own holdings, kept on this device: each buy and sell with its date, valued at the latest price. Not advice; a record of your own decisions set against the research.</p>'
     + '<div class="grid2 portform" style="grid-template-columns:1.3fr 1fr;">'
       + '<input type="text" id="ptSym" placeholder="NSE symbol" autocapitalize="characters" autocorrect="off" spellcheck="false" style="margin:0;">'
       + '<select id="ptSide" style="margin:0;"><option value="buy">Buy</option><option value="sell">Sell</option></select>'
@@ -6443,23 +6476,7 @@ function renderPortfolio(){
       + '<input type="date" id="ptDate" value="' + today + '" max="' + today + '" style="margin:0;">'
       + '<input type="number" id="ptCharges" placeholder="Charges ₹" inputmode="decimal" min="0" step="any" style="margin:0;">'
     + '</div><button class="btn sm pri" id="btnPortAdd" style="margin:8px 0 0;width:100%;">Add Transaction</button>'
-    + chips
-    + (function(){ var A = sm.alerts.slice();
-        ((CAS_H && CAS_H.changes) || []).filter(function(c){ return c.costTyped && c.to > 0; }).forEach(function(c){
-          A.unshift({ symbol: c.name || c.isin, level: 'amber', what: 'The quantity moved from ' + c.from + ' to ' + c.to + ' between the statements of ' + isoDmy(CAS_H.previous) + ' and ' + isoDmy(CAS_H.asOf) + ', after your average cost was typed: update the average cost.' }); });
-        return A.length ? '<ul class="covalerts" style="margin-top:10px;">' + A.map(function(a){ return '<li class="' + (a.level === 'info' ? '' : a.level) + '"><b>' + esc(a.symbol) + ':</b> ' + esc(a.what) + '</li>'; }).join('') + '</ul>' : ''; })()
-    + (open.length ? '<div class="tblwrap" style="margin-top:10px;"><table class="ftbl covtbl porttbl"><thead><tr><th>Holding</th><th class="n">Value</th><th class="n">Gain</th><th class="n">XIRR</th><th class="n">Weight</th></tr></thead><tbody>'
-      + open.map(function(r){ return '<tr><td>' + holdCell(r) + '</td>'
-        + '<td class="n">' + inr(r.value) + '<span class="sub2">' + (r.price != null ? inr(r.price, 2) : 'no price yet') + '</span></td>'
-        + '<td class="n">' + gainCell(r) + '</td>'
-        + '<td class="n">' + pc(r.xirrPct) + '</td>'
-        + '<td class="n">' + (r.weightPct != null ? r.weightPct.toFixed(1) + '%' : '—') + (r.modelPct != null ? '<span class="sub2">model ' + r.modelPct.toFixed(1) + '%</span>' : '') + '</td></tr>'; }).join('')
-      + '<tr class="tot"><td><b>Total</b><span class="sub2">' + (t.uncosted ? 'cost known ' : 'invested ') + inr(t.invested) + '</span></td><td class="n"><b>' + (t.unpriced ? '\u2014' : inr(t.value)) + '</b></td><td class="n">' + (t.unrealised != null ? inr(t.unrealised) : '—') + '<span class="sub2">' + pc(t.unrealisedPct) + '</span></td><td class="n">' + pc(t.xirrPct) + '</td><td class="n">100%</td></tr>'
-      + '</tbody></table></div>'
-      + '<div class="hint" style="margin-top:4px;">Realised gains to date: ' + inr(t.realised) + '. XIRR is the annual return on the money as it went in and out; it is shown once there is a month of history.'
-        + (CAS_H ? ' Holdings from the statement of ' + esc(dmyTs(Date.parse(CAS_H.asOf + 'T00:00:00Z'))) + ': a fund\u2019s XIRR appears once its imported purchases account for every unit held.' : '')
-        + (t.uncosted ? ' ' + t.uncosted + ' holding' + (t.uncosted === 1 ? ' has' : 's have') + ' no cost yet, so the gain leaves ' + (t.uncosted === 1 ? 'it' : 'them') + ' out.' : '') + (t.unpriced ? ' ' + t.unpriced + ' holding' + (t.unpriced === 1 ? ' has' : 's have') + ' no price yet, so the totals wait for it.' : '') + '</div>' : '')
-    + (PORT.length ? '<details class="fold" data-fold="port:txns"><summary>Transactions<span class="fs-r">' + PORT.length + '</span></summary><div class="fold-body">'
+    + (PORT.length ? '<details class="fold" data-fold="port:txns" style="margin-top:10px;"><summary>Transactions<span class="fs-r">' + PORT.length + '</span></summary><div class="fold-body">'
       + '<div class="tblwrap"><table class="ftbl covtbl"><thead><tr><th>Date</th><th>Holding</th><th class="n">Quantity</th><th class="n">Price</th><th></th></tr></thead><tbody>'
       + PORT.slice().sort(function(a, b){ return a.date < b.date ? 1 : -1; }).map(function(x){ return '<tr><td>' + esc(dmyTs(Date.parse(x.date + 'T00:00:00Z'))) + '</td><td>' + (x.side === 'sell' ? 'Sold ' : 'Bought ') + esc(x.symbol) + '</td><td class="n">' + x.qty + '</td><td class="n">' + inr(x.price, 2) + '</td>'
         + '<td class="n"><button class="btn xs dang port-del" data-id="' + esc(x.id) + '" style="margin:0;">Delete</button></td></tr>'; }).join('')
@@ -6855,7 +6872,7 @@ document.addEventListener('click', function(ev){
 /* Research Reports: every document of every saved study and company, in one
    place. A button first selects its record, then the same document code as
    on the record's own page builds it. */
-var REP_F = 'all', REP_Q = '';
+var REP_F = 'all', REP_Q = '', REP_SEL = {};
 function repRow(doc, name, sel){
   return '<div class="docrow"><span class="dn">' + esc(name) + '</span><span class="db">'
     + ['make', 'share', 'web'].map(function(a){ return '<button class="btn" data-doc="' + doc + '" data-act="' + a + '"' + sel + '>' + (a === 'make' ? 'PDF' : a === 'share' ? 'Share' : 'Web') + '</button>'; }).join('')
@@ -6911,17 +6928,19 @@ function renderReports(){
             + docs.map(function(d){ return x.group === 'ipo' ? ipoRepRow(d[0], d[1], x.ipoId) : repRow(d[0], d[1], x.sel); }).join('') + '</div></div></details>'
             + (x.group === 'companies' ? '<div class="rx"><button class="btn xs rep-scn" data-sym="' + esc(x.sym || '') + '">What-If (Scenario)</button></div>' : '')
             + '</div>'; };
-        /* Build 55 (Tejas, 14-12-2026): Sectors, Companies, IPOs and each scheme
-           type's report sit in a folded box; opened while searching or filtering. */
-        var filtering = !!q || REP_F !== 'all';
-        var fold = function(key, title, list){ if(!list.length) return '';
-          var body = list.map(item).join('');
-          return filtering ? (title ? '<h4 class="rsub">' + title + '</h4>' : '') + body
-            : '<details class="fold repgroup" data-fold="repg:' + key + '"><summary>' + (title || g[1]) + '<span class="fs-r">' + list.length + '</span></summary><div class="fold-body">' + body + '</div></details>'; };
-        if(g[0] === 'screens') return '<div class="rgroup"><h3>' + g[1] + '</h3>' + xs.map(item).join('') + '</div>';
+        /* Build 56 (Tejas, 14-12-2026): a list of several reports is one drop-down,
+           as on Independent Company; the chosen one's reports show below it. */
+        var pick = function(key, title, list){ if(!list.length) return '';
+          if(list.length === 1) return (title ? '<h4 class="rsub">' + title + '</h4>' : '') + item(list[0]);
+          var cur = REP_SEL[key], at = list.findIndex(function(x){ return x.name === cur; }); if(at < 0) at = 0;
+          return (title ? '<h4 class="rsub">' + title + '</h4>' : '')
+            + '<select class="repsel" data-rk="' + esc(key) + '" aria-label="' + esc(title || g[1]) + '" style="width:100%;margin:0 0 8px;">'
+            + list.map(function(x, i){ return '<option value="' + i + '" data-n="' + esc(x.name) + '"' + (i === at ? ' selected' : '') + '>' + esc(x.name + (x.sub ? ' · ' + x.sub : '')) + '</option>'; }).join('') + '</select>'
+            + item(list[at]); };
+        if(g[0] === 'screens') return '<div class="rgroup"><h3>' + g[1] + '</h3>' + pick('screens', '', xs) + '</div>';
         if(g[0] === 'funds'){ var main = xs.filter(function(x){ return !x.ftype; }), types = xs.filter(function(x){ return x.ftype; });
-          return '<div class="rgroup"><h3>' + g[1] + '</h3>' + main.map(item).join('') + fold('fundtypes', 'Each Scheme Type', types) + '</div>'; }
-        return '<div class="rgroup">' + (filtering ? '<h3>' + g[1] + '</h3>' : '') + fold(g[0], '', xs) + '</div>';
+          return '<div class="rgroup"><h3>' + g[1] + '</h3>' + main.map(item).join('') + pick('fundtypes', 'Each Scheme Type', types) + '</div>'; }
+        return '<div class="rgroup"><h3>' + g[1] + '</h3>' + pick(g[0], '', xs) + '</div>';
       }).join('') : '<div class="note">' + (items.length ? 'Nothing matches.' : 'Reports appear here as soon as a sector, company or IPO is researched.') + '</div>')
     + '<div class="note" id="docMsgRep"></div>';
 }
@@ -6937,12 +6956,15 @@ document.addEventListener('click', function(ev){
   var t = ev.target; if(!t || !t.closest) return;
   var f = t.closest('.rep-f'); if(f && !f.disabled && f.hasAttribute('data-rf')){ REP_F = f.getAttribute('data-rf'); renderReports(); return; }
   var s = t.closest('.rep-scn'); if(s){ openScenario(s.getAttribute('data-sym')); return; }
-  var k = t.closest('.port-kind'); if(k){ PORT_KIND = k.getAttribute('data-pk'); renderPortfolio(); return; }
+  var k = t.closest('.port-kind'); if(k){ PORT_KIND = k.getAttribute('data-pk'); if(PORT_KIND !== 'all') setFold('port:' + PORT_KIND, true); renderPortfolio(); return; }
   var cs = t.closest('.cas-cost-save');
   if(cs){ var isin = cs.getAttribute('data-isin'), inp = document.querySelector('.cas-cost[data-isin="' + isin + '"]'), v = inp ? Number(inp.value) : NaN;
     if(!(v > 0)){ alert('Type the average price you paid for one share.'); return; }
     CAS_COST[isin] = v; casSave(); renderPortfolio(); return; }
 });
+document.addEventListener('change', function(ev){ var t = ev.target; if(!t || !t.classList || !t.classList.contains('repsel')) return;
+  var o = t.options[t.selectedIndex]; REP_SEL[t.getAttribute('data-rk')] = o ? o.getAttribute('data-n') : null;
+  renderReports(); });
 document.addEventListener('input', function(ev){ if(ev.target && ev.target.id === 'repQ'){ REP_Q = ev.target.value; var pos = ev.target.selectionStart; renderReports(); var q = $('#repQ'); if(q){ q.focus(); try{ q.setSelectionRange(pos, pos); }catch(e){} } } });
 /* Scenario lives with its company: open it on that company. */
 function openScenario(sym){
