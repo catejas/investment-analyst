@@ -43,7 +43,7 @@ const rows = F.parseNavAll(NAVALL), study = F.studySchemes(rows);
 ok('every scheme line read, with its fund house and SEBI category', rows.length === 7 && rows[0].house === 'TEST Alpha' && rows[0].catName === 'Small Cap' && rows[0].group === 'equity');
 ok('the study keeps open-ended growth options only: no IDCW, no close-ended', study.map((s) => s.code).join(',') === '900001,900002,900004,900010,900020' && study[4].plan === 'direct');
 ok('Direct and Regular told apart, and paired', study[0].plan === 'direct' && study[1].plan === 'regular' && study[0].pair === study[1].pair);
-ok('scheme types grouped: Small Cap (equity), Balanced Advantage (hybrid), ETFs (index)', F.categoriesOf(study).map((t) => t.name + ':' + t.group).join('|') === 'Small Cap:equity|Balanced Advantage:hybrid|ETFs:index');
+ok('scheme types grouped: Small Cap (equity), Balanced Advantage (hybrid), ETFs (index)', F.categoriesOf(study).map((t) => t.name + ':' + t.group).join('|') === 'Small Cap:equity|Balanced Advantage / Dynamic Asset Allocation:hybrid|ETFs · Equity:index', F.categoriesOf(study).map((t) => t.name + ':' + t.group).join('|'));
 const NEW = `Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;Plan;Option;Net Asset Value;Date
 Open Ended Schemes(Equity Scheme - Small Cap Fund)
 TEST Gamma Mutual Fund
@@ -57,7 +57,20 @@ const ns = F.studySchemes(F.parseNavAll(NEW));
 ok('AMFI\u2019s 8-column layout (Plan and Option in columns) read too; an ETF counts as Direct', ns.map((s) => s.code + ':' + s.plan).join(',') === '910001:direct,910002:regular,910010:direct' && ns[0].pair === ns[1].pair && ns[0].pair === 'test gamma small cap' && ns[0].nav === 12.331, JSON.stringify(ns.map((s) => [s.code, s.plan, s.pair])));
 const dup = F.dedupe([{ house: 'H', pair: 'p', plan: 'direct', code: '1', m: { first: '2020-01-01' } }, { house: 'H', pair: 'p', plan: 'direct', code: '2', m: { first: '2015-01-01' } }]);
 ok('a scheme under two codes in one plan is kept once, the longer history', dup.length === 1 && dup[0].code === '2');
-ok('names as an investor knows them', F.categoryOf('Open Ended Schemes(Equity Scheme - Sectoral/ Thematic)').name === 'Sectoral / Thematic' && F.categoryOf('Open Ended Schemes(Equity Scheme - ELSS)').name === 'ELSS (Tax Saver)' && F.categoryOf('Open Ended Schemes(Other Scheme - FoF Overseas)').group === 'equity' && F.categoryOf('Open Ended Schemes(Debt Scheme - Gilt Fund)').group === 'debt');
+const T = (h) => { const c = F.categoryOf('Open Ended Schemes(' + h + ')'); return c && c.name + ':' + c.group; };
+ok('AMFI\u2019s old and new headings meet in one scheme type', T('Debt Scheme - Short Duration Fund') === T('Income/Debt Oriented Schemes - Short Term Fund') && T('Hybrid Scheme - Dynamic Asset Allocation or Balanced Advantage') === T('Hybrid Schemes - Balanced Advantage Fund/ Dynamic Asset Allocation')
+  && T('Equity Scheme - Sectoral/ Thematic') === T('Equity Schemes - Thematic Fund') && T('Equity Schemes - Sectoral Fund') === 'Sectoral / Thematic:equity' && T('Equity Schemes - ELSS- Tax Saver Fund') === 'ELSS (Tax Saver):equity' && T('Debt Scheme - Banking and PSU Fund') === T('Income/Debt Oriented Schemes - Banking and PSU Debt Fund')
+  && T('Other Scheme - FoF Overseas') === T('Overseas Fund of Funds - Fund of Funds investing overseas') && T('Equity Scheme - Large & Mid Cap Fund') === 'Large & Mid Cap:equity');
+ok('fund-of-funds at home, and old catch-alls, stay out', F.categoryOf('Open Ended Schemes(Other Scheme - FoF Domestic)').group === null && F.categoryOf('Open Ended Schemes(Income)').group === null && F.categoryOf('Open Ended Schemes(Growth)').group === null);
+const mix = F.studySchemes(F.parseNavAll(`Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;Plan;Option;Net Asset Value;Date
+Open Ended Schemes(Other Scheme - Index Funds)
+TEST Delta Mutual Fund
+920001;X;-;TEST Delta Nifty 50 Index Fund;Direct Plan;Growth;10;11-Dec-2026
+920002;X;-;TEST Delta CRISIL IBX Gilt Index - April 2029 Fund;Direct Plan;Growth;10;11-Dec-2026
+Open Ended Schemes(Other Scheme - Other  ETFs)
+TEST Delta Mutual Fund
+920003;X;-;TEST Delta Silver ETF;;;90;11-Dec-2026`));
+ok('the old combined index and ETF headings sorted by name: equity, debt, gold & silver', mix.map((x) => x.catName).join('|') === 'Index Funds · Equity|Index Funds · Debt & Target Maturity|ETFs · Gold & Silver', mix.map((x) => x.catName).join('|'));
 
 console.log('\nOne scheme’s figures');
 /* A NAV that grows exactly 1% a month, every day in between on the same curve. */

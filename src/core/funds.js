@@ -21,33 +21,81 @@ export const GROUPS = [['equity', 'Equity'], ['hybrid', 'Hybrid'], ['index', 'In
 
 /* ---------------- AMFI's NAVAll.txt ---------------- */
 
+/* AMFI's headings, old and new (SEBI's re-naming of categories is under way,
+   so most types appear under both), mapped to one scheme type each. Order
+   matters: the first match wins. [pattern on "kind - sub", name, group] */
+export const TYPE_MAP = [
+  // Equity
+  [/equity.*\blarge\s*&\s*mid\s*cap/i, 'Large & Mid Cap', 'equity'],
+  [/equity.*\blarge\s*cap/i, 'Large Cap', 'equity'],
+  [/equity.*\bmid\s*cap/i, 'Mid Cap', 'equity'],
+  [/equity.*\bsmall\s*cap/i, 'Small Cap', 'equity'],
+  [/equity.*\bmulti\s*cap/i, 'Multi Cap', 'equity'],
+  [/equity.*\bflexi\s*cap/i, 'Flexi Cap', 'equity'],
+  [/equity.*\bfocused/i, 'Focused', 'equity'],
+  [/equity.*\bvalue\b/i, 'Value', 'equity'],
+  [/equity.*\bcontra\b/i, 'Contra', 'equity'],
+  [/equity.*\bdividend yield/i, 'Dividend Yield', 'equity'],
+  [/equity.*\belss\b|^elss$/i, 'ELSS (Tax Saver)', 'equity'],
+  [/equity.*\b(sectoral|thematic)/i, 'Sectoral / Thematic', 'equity'],
+  [/fof overseas|fund of funds investing overseas|etfs investing overseas/i, 'International (Overseas FoF & ETFs)', 'equity'],
+  // Hybrid
+  [/hybrid.*\baggressive hybrid/i, 'Aggressive Hybrid', 'hybrid'],
+  [/hybrid.*\bconservative hybrid/i, 'Conservative Hybrid', 'hybrid'],
+  [/hybrid.*\bbalanced hybrid/i, 'Balanced Hybrid', 'hybrid'],
+  [/hybrid.*(balanced advantage|dynamic asset allocation)/i, 'Balanced Advantage / Dynamic Asset Allocation', 'hybrid'],
+  [/hybrid.*\bequity savings/i, 'Equity Savings', 'hybrid'],
+  [/hybrid.*\bmulti asset/i, 'Multi Asset Allocation', 'hybrid'],
+  [/hybrid.*\barbitrage/i, 'Arbitrage', 'hybrid'],
+  [/retirement/i, 'Retirement (Solution Oriented)', 'hybrid'],
+  [/children/i, 'Children’s (Solution Oriented)', 'hybrid'],
+  [/life cycle/i, 'Life Cycle', 'hybrid'],
+  // Debt
+  [/debt.*\bovernight/i, 'Overnight', 'debt'],
+  [/debt.*\bliquid/i, 'Liquid', 'debt'],
+  [/debt.*\bmoney market/i, 'Money Market', 'debt'],
+  [/debt.*\bultra short to short term/i, 'Low Duration', 'debt'],
+  [/debt.*\bultra short/i, 'Ultra Short Duration', 'debt'],
+  [/debt.*\blow duration/i, 'Low Duration', 'debt'],
+  [/debt.*\bmedium to long/i, 'Medium to Long Duration', 'debt'],
+  [/debt.*\bshort (duration|term)/i, 'Short Duration', 'debt'],
+  [/debt.*\bmedium (duration|term)/i, 'Medium Duration', 'debt'],
+  [/debt.*\blong (duration|term)/i, 'Long Duration', 'debt'],
+  [/debt.*\bdynamic (bond|term)/i, 'Dynamic Bond', 'debt'],
+  [/debt.*\bcorporate bond/i, 'Corporate Bond', 'debt'],
+  [/debt.*\bcredit risk/i, 'Credit Risk', 'debt'],
+  [/debt.*\bbanking and psu/i, 'Banking & PSU', 'debt'],
+  [/debt.*constant maturity/i, 'Gilt with 10-Year Constant Maturity', 'debt'],
+  [/debt.*\bgilt|^gilt$/i, 'Gilt', 'debt'],
+  [/debt.*\b(floater|floating)/i, 'Floater', 'debt'],
+  // Index funds and ETFs (the old combined headings are sorted by the fund's name)
+  [/^index funds?\s*-\s*equity/i, 'Index Funds · Equity', 'index'],
+  [/^index funds?\s*-\s*debt/i, 'Index Funds · Debt & Target Maturity', 'index'],
+  [/^index funds?\s*-\s*hybrid/i, null, null],
+  [/^other scheme\s*-\s*index funds/i, '*index', 'index'],
+  [/\(?etfs?\)?\s*-\s*equity etf/i, 'ETFs · Equity', 'index'],
+  [/\(?etfs?\)?\s*-\s*debt etf/i, 'ETFs · Debt', 'index'],
+  [/(gold|silver) etf/i, 'ETFs · Gold & Silver', 'index'],
+  [/other\s+etfs?|exchange traded funds.*other etf/i, '*etf', 'index'],
+];
+const DEBT_NAME = /\b(sdl|gilt|g-?sec|bond|crisil|ibx|psu|debt|liquid|t-?bill|treasury|money market|target maturity|aaa|bharat bond|corporate|overnight|1d rate|tri-?party)\b/i;
+/* The scheme type of a scheme: its heading, and for the old combined index and ETF headings, its name. */
+export function typeOf(cat, schemeName) {
+  if (!cat || cat.name == null || cat.name[0] !== '*') return cat;
+  const n = String(schemeName || '');
+  const name = cat.name === '*index' ? (DEBT_NAME.test(n) ? 'Index Funds · Debt & Target Maturity' : 'Index Funds · Equity')
+    : (/gold|silver/i.test(n) ? 'ETFs · Gold & Silver' : DEBT_NAME.test(n) ? 'ETFs · Debt' : 'ETFs · Equity');
+  return { ...cat, name, key: slug(name) };
+}
 /* "Open Ended Schemes(Equity Scheme - Small Cap Fund)" -> category. */
 export function categoryOf(head) {
   const m = /^\s*(Open Ended|Close Ended|Interval Fund)\s+Schemes?\s*\(\s*(.+?)\s*\)\s*$/i.exec(head || '');
   if (!m) return null;
   const open = /^open/i.test(m[1]);
   const full = m[2].replace(/\s+/g, ' ').trim();
-  const parts = full.split(/\s+-\s+/);
-  const kind = parts[0], sub = parts.slice(1).join(' - ') || parts[0];
-  let group = null;
-  if (/^Equity Scheme/i.test(kind)) group = 'equity';
-  else if (/^Hybrid Scheme/i.test(kind) || /^Solution Oriented/i.test(kind)) group = 'hybrid';
-  else if (/^Debt Scheme/i.test(kind)) group = 'debt';
-  else if (/^Other Scheme/i.test(kind)) {
-    if (/index/i.test(sub) || /ETF/i.test(sub)) group = 'index';
-    else if (/FoF Overseas/i.test(sub)) group = 'equity';
-  }
-  const name = categoryName(kind, sub);
-  return { open, amfi: full, group, name, key: slug(name) };
-}
-export function categoryName(kind, sub) {
-  let n = String(sub || '').replace(/\s*Fund$/i, '').replace(/\s*\/\s*/g, ' / ').trim();
-  if (/^Solution Oriented/i.test(kind)) n = 'Solution Oriented · ' + n.replace(/\s*Fund$/i, '');
-  if (/FoF Overseas/i.test(n)) n = 'International (FoF Overseas)';
-  if (/^Sectoral/i.test(n)) n = 'Sectoral / Thematic';
-  if (/^ELSS$/i.test(n)) n = 'ELSS (Tax Saver)';
-  if (/^Other\s+ETFs$/i.test(n)) n = 'ETFs';
-  return n.replace(/\s{2,}/g, ' ');
+  const hit = TYPE_MAP.find(([rx]) => rx.test(full));
+  if (!hit || !hit[1]) return { open, amfi: full, group: null, name: full, key: slug(full) };
+  return { open, amfi: full, group: hit[2], name: hit[1], key: hit[1][0] === '*' ? hit[1] : slug(hit[1]) };
 }
 export const slug = (s) => String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -92,9 +140,10 @@ export function parseNavAll(text) {
     if (f.length < 6 || !cat) continue;
     const nav = parseFloat(f[cols.nav]), name = (f[cols.name] || '').trim();
     const plan = cols.plan >= 0 ? (f[cols.plan] || '').trim() : '', option = cols.option >= 0 ? (f[cols.option] || '').trim() : '';
+    const ty = typeOf(cat, name);
     out.push({ code: f[0].trim(), isin: (f[1] || '').trim(), name: [name, plan, option].filter(Boolean).join(' - '), base: name, planText: plan, option,
       nav: isFinite(nav) ? nav : null, date: (f[cols.date] || '').trim(),
-      amc: amc, house: amcShort(amc), cat: cat.key, catName: cat.name, group: cat.group, open: cat.open, amfi: cat.amfi });
+      amc: amc, house: amcShort(amc), cat: ty.key, catName: ty.name, group: ty.group, open: ty.open, amfi: ty.amfi });
   }
   return out;
 }
@@ -113,7 +162,10 @@ export function dedupe(list) {
 }
 export function categoriesOf(rows) {
   const m = new Map();
-  for (const r of rows) if (r.group && r.open) { if (!m.has(r.cat)) m.set(r.cat, { key: r.cat, name: r.catName, group: r.group, amfi: r.amfi }); }
+  for (const r of rows) if (r.group && r.open) {
+    if (!m.has(r.cat)) m.set(r.cat, { key: r.cat, name: r.catName, group: r.group, amfi: r.amfi, headings: [] });
+    const h = m.get(r.cat).headings; if (!h.includes(r.amfi)) h.push(r.amfi);
+  }
   return [...m.values()];
 }
 
