@@ -33,10 +33,13 @@ ok('the app opens on Equity Research, with no back button', s.route === 'equity'
 ok('the old tab row is gone; a bottom bar of Equity, IPO, MF, Reports, Portfolio, Setup', !(await vis('nav.legacy')) && await p.evaluate(() => [...document.querySelectorAll('.bottombar button')].map((x) => x.textContent.trim()).join(',')) === 'Equity,IPO,MF,Reports,Portfolio,Setup');
 ok('Equity Research fits one phone screen, above the bar', await p.evaluate(() => { const last = [...document.querySelectorAll('#tab-equity .lrow')].pop().getBoundingClientRect().bottom; return last <= document.querySelector('.bottombar').getBoundingClientRect().top && document.documentElement.scrollHeight <= innerHeight; }));
 const bars = {};
-for (const r of ['equity', 'ipo', 'funds', 'reports', 'portfolio', 'setup']) { await p.click(`.bottombar [data-go="${r}"]`); await p.waitForTimeout(250); const st = await state(); bars[r] = [st.route, st.back, await p.evaluate(() => { const b = document.querySelector('.bottombar').getBoundingClientRect(); return Math.round(b.top) + ':' + Math.round(b.height) + ':' + document.documentElement.scrollWidth; })]; }
+for (const r of ['equity', 'funds', 'reports', 'portfolio', 'setup']) { await p.click(`.bottombar [data-go="${r}"]`); await p.waitForTimeout(250); const st = await state(); bars[r] = [st.route, st.back, await p.evaluate(() => { const b = document.querySelector('.bottombar').getBoundingClientRect(); return Math.round(b.top) + ':' + Math.round(b.height) + ':' + document.documentElement.scrollWidth; })]; }
 ok('each button opens its section, as a top page (no back), the bar in the same place on every one', Object.keys(bars).every((r) => bars[r][0] === r && !bars[r][1]) && new Set(Object.values(bars).map((x) => x[2])).size === 1, JSON.stringify(bars));
+await p.click('.bottombar [data-go="ipo"]'); await p.waitForTimeout(1500);
+ok('IPO opens Find & Analyse IPOs directly, with no IPO landing page (build 55)', /\/ipo\/index\.html#analyse$/.test(p.url()) && await p.evaluate(() => !document.getElementById('iaBack')), p.url());
+await p.goBack(); await p.waitForTimeout(2500); await p.waitForFunction(() => window.EQ && window.go);
 await p.evaluate(() => go('portfolio')); await p.waitForTimeout(250);
-ok('Needs Attention is on My Portfolio, first, in a fold', await p.evaluate(() => document.getElementById('tab-portfolio').firstElementChild.id === 'attnBox' && document.getElementById('attnBox').getAttribute('data-fold') === 'attn') && /Sector Finder · start here/.test(await p.evaluate(() => document.getElementById('homeAttention').innerText)));
+ok('My Portfolio, Watchlist, then Needs Attention in a fold, then the statement import (build 55)', await p.evaluate(() => [...document.querySelectorAll('#tab-portfolio > .card')].map((c) => c.id).join() === 'portBox,watchBox,attnBox,casBox' && document.getElementById('attnBox').getAttribute('data-fold') === 'attn') && /Sector Finder · start here/.test(await p.evaluate(() => document.getElementById('homeAttention').innerText)));
 await p.evaluate(() => go('home')); await p.waitForTimeout(200);
 ok('an old link to Home opens Equity Research', (await state()).route === 'equity');
 
@@ -54,10 +57,10 @@ ok('the phone’s back steps back to Equity Research', (await state()).route ===
 await p.evaluate(() => go('portfolio')); await p.waitForTimeout(300);
 ok('the Watchlist sits on My Portfolio, not on Equity Research', await vis('#watchBox') && !(await p.evaluate(() => !!document.querySelector('#tab-equity [data-go="watchlist"]'))));
 const segs = {};
-for (const r of ['ipo', 'funds', 'reports', 'portfolio', 'setup']) { await p.evaluate((r) => go(r), r); await p.waitForTimeout(150); const st = await state(); segs[r] = st.seg + ':' + await p.evaluate(() => getComputedStyle(document.querySelector('header')).backgroundColor); }
-ok('each area has its own soft colour', new Set(Object.values(segs).map((x) => x.split(':')[1])).size === 5 && Object.keys(segs).every((k) => segs[k].startsWith(k + ':')), JSON.stringify(segs));
+for (const r of ['funds', 'reports', 'portfolio', 'setup']) { await p.evaluate((r) => go(r), r); await p.waitForTimeout(150); const st = await state(); segs[r] = st.seg + ':' + await p.evaluate(() => getComputedStyle(document.querySelector('header')).backgroundColor); }
+ok('each area has its own soft colour', new Set(Object.values(segs).map((x) => x.split(':')[1])).size === 4 && Object.keys(segs).every((k) => segs[k].startsWith(k + ':')), JSON.stringify(segs));
 ok('the bottom bar marks where you are', await p.evaluate(() => document.querySelector('.bottombar .on').getAttribute('data-bb')) === 'setup');
-ok('IPO Research is there (build 52), and Mutual Fund Research (build 53)', await p.evaluate(() => { go('ipo'); return /Find & Analyse IPOs/.test(document.getElementById('tab-ipo').innerText); }) && await p.evaluate(() => { go('funds'); return /Scheme Type Screen/.test(document.getElementById('tab-funds').innerText); }));
+ok('IPO Research is there (build 52), and Mutual Fund Research (build 53)', await p.evaluate(() => /ipo\/index\.html#analyse/.test(String(window.openIpo && 'ipo/index.html#analyse'))) && await p.evaluate(() => { go('funds'); return /Scheme Type Screen/.test(document.getElementById('tab-funds').innerText); }));
 
 console.log('\nResearch Reports');
 await p.evaluate(() => go('solocompany')); await p.waitForTimeout(200);

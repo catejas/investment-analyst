@@ -25,8 +25,8 @@ await p.evaluate(() => { window.watchPrice = (s) => { const px = { PNB: 160, APO
 
 console.log('\nThe import card');
 await p.click('.bottombar [data-go="portfolio"]'); await p.waitForTimeout(400);
-ok('My Portfolio is its own page: Needs Attention, then the statement import', await p.evaluate(() => currentRoute() === 'portfolio' && !document.getElementById('tab-portfolio').classList.contains('hidden')
-  && [...document.querySelectorAll('#tab-portfolio > .card')].map((c) => c.id).slice(0, 2).join() === 'attnBox,casBox'));   /* build 54: Needs Attention first, folded */
+ok('My Portfolio is its own page, the statement import last (build 55)', await p.evaluate(() => currentRoute() === 'portfolio' && !document.getElementById('tab-portfolio').classList.contains('hidden')
+  && [...document.querySelectorAll('#tab-portfolio > .card')].map((c) => c.id).join() === 'portBox,watchBox,attnBox,casBox'));
 ok('a Browse button, a file picker for PDFs and a password box', await p.evaluate(() => !!document.getElementById('btnCasBrowse') && document.getElementById('casFile').accept.includes('pdf') && document.getElementById('casPass').type === 'password'));
 
 console.log('\nThe password');

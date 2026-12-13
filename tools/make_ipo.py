@@ -80,6 +80,8 @@ header.ia-top nav{display:flex;gap:6px;margin-top:10px;overflow-x:auto;}
 header.ia-top nav button{flex:1 0 auto;border-radius:999px;border:1px solid var(--ia-line);background:var(--ia-soft);color:var(--ia-ink);font-size:13px;font-weight:600;padding:7px 12px;}
 header.ia-top nav button.on{background:var(--ia-acc);border-color:var(--ia-acc);color:var(--ia-on);}
 .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom));}
+@media (display-mode: standalone){ html{min-height:calc(100% + env(safe-area-inset-top));} }
+.ia-bottom::after{content:'';position:absolute;left:0;right:0;top:100%;height:120px;background:var(--surf);}
 .ia-bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--surf);border-top:1px solid var(--line);padding:6px 2px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;width:100%;}
 .ia-bottom a{background:none;border:0;color:var(--ink3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;min-height:50px;padding:0 1px;border-radius:12px;text-decoration:none;font-family:inherit;line-height:1.5;}
 .ia-bottom a.on{color:var(--ink);font-weight:800;background:var(--ia-soft);}
@@ -100,7 +102,6 @@ old_head = s[s.index('<header>'):s.index('</header>') + len('</header>')]
 new_head = '''<header class="ia-top">
  <div class="in">
   <div class="ia-row">
-    <button type="button" class="ia-back" id="iaBack" aria-label="Back">&#8249;</button>
     <img class="ia-logo" src="../icons/icon-192.png" alt="">
     <div class="ia-t">
       <div class="ia-crumb">IPO Research</div>
@@ -129,7 +130,7 @@ BOTTOM = '''
 <!-- Build 54: the app's own bottom bar, the same as on every other page. -->
 <nav class="ia-bottom" aria-label="Investment Analyst">
   <a href="../index.html#equity" data-ia="equity"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/></svg><span>Equity</span></a>
-  <a href="../index.html#ipo" data-ia="ipo" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8l5.5-.8z"/></svg><span>IPO</span></a>
+  <a href="#analyse" data-ia="ipo" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8l5.5-.8z"/></svg><span>IPO</span></a>
   <a href="../index.html#funds" data-ia="funds"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9h9"/><path d="M21 12a9 9 0 1 1-9-9"/></svg><span>MF</span></a>
   <a href="../index.html#reports" data-ia="reports"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg><span>Reports</span></a>
   <a href="../index.html#portfolio" data-ia="portfolio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/></svg><span>Portfolio</span></a>
@@ -191,10 +192,7 @@ window.iaRoute = iaRoute;
 /* every drop-down field gets the gold arrow square, as on the app's other pages */
 $$('select').forEach(function(sel){ if(sel.hidden || (sel.parentNode.classList && sel.parentNode.classList.contains('selwrap'))) return;
   var w = document.createElement('div'); w.className = 'selwrap'; sel.parentNode.insertBefore(w, sel); w.appendChild(sel); });
-document.getElementById('iaBack').addEventListener('click', function(){
-  var fromApp = false; try{ fromApp = document.referrer && new URL(document.referrer).origin === location.origin; }catch(e){}
-  if(fromApp && history.length > 1) history.back(); else location.href = '../index.html#ipo';
-});
+/* Build 55: IPO is a top page, opened from the bottom bar; no back button. */
 window.addEventListener('hashchange', iaRoute);
 '''
 s = rep(s, "/* ---------- first draw, once every helper above exists ---------- */\ndrawLibrary();",

@@ -33,22 +33,19 @@ console.log('\nThe IPO Research page');
 await p.goto(BASE + 'index.html'); await ready();
 await p.evaluate(() => go('portfolio')); await p.waitForTimeout(300);
 ok('Needs Attention (on My Portfolio) names the IPO open today', /IPO Research · 1 open now: TEST Open Issue Limited/.test(await p.evaluate(() => document.getElementById('homeAttention').innerText)));
-await p.click('.bottombar [data-go="ipo"]'); await p.waitForTimeout(300);
-const hub = await p.evaluate(() => document.getElementById('tab-ipo').innerText);
-ok('IPO Research lists its pages and the saved analyses, older IPO Analyst ones included', /Find & Analyse IPOs/.test(hub) && /1 open now · TEST Open Issue Limited/.test(hub) && /TEST Older Analysis Limited/.test(hub) && /SME · closes 20-11-2026 · AVOID · 41\.5\/100/.test(hub), hub.slice(0, 300));
-ok('in lavender', await p.evaluate(() => document.documentElement.getAttribute('data-seg')) === 'ipo');
-await p.click('#tab-ipo [data-ipo="analyse"]'); await ready();
-ok('Find & Analyse IPOs opens IPO Research, framed as the app', await onIpo() && await p.title() === 'IPO Research — Investment Analyst'
+await p.click('.bottombar [data-go="ipo"]'); await ready();
+ok('IPO in the bottom bar opens Find & Analyse IPOs directly (build 55: no landing page), framed as the app', await onIpo() && await p.title() === 'IPO Research — Investment Analyst'
   && await p.evaluate(() => document.getElementById('iaTitle').textContent) === 'Find & Analyse IPOs' && await p.evaluate(() => !document.getElementById('tab-analyse').classList.contains('hidden')));
-ok('with the app’s bottom bar', await p.evaluate(() => [...document.querySelectorAll('.ia-bottom a')].map((a) => a.lastChild.textContent.trim() + '>' + a.getAttribute('href')).join(',')) === 'Equity>../index.html#equity,IPO>../index.html#ipo,MF>../index.html#funds,Reports>../index.html#reports,Portfolio>../index.html#portfolio,Setup>../index.html#setup');
+ok('with the app’s bottom bar', await p.evaluate(() => [...document.querySelectorAll('.ia-bottom a')].map((a) => a.lastChild.textContent.trim() + '>' + a.getAttribute('href')).join(',')) === 'Equity>../index.html#equity,IPO>#analyse,MF>../index.html#funds,Reports>../index.html#reports,Portfolio>../index.html#portfolio,Setup>../index.html#setup');
 ok('its own sub-pages as chips: Analyse, Reports, Score Card, Settings', await p.evaluate(() => [...document.querySelectorAll('header.ia-top nav button')].map((x) => x.textContent).join(',')) === 'Analyse,Reports,Score Card,Settings');
 ok('its header is lavender', await p.evaluate(() => getComputedStyle(document.querySelector('header.ia-top')).backgroundColor) === 'rgb(238, 231, 253)');
 ok('the PDF libraries are the app’s own, and no second service worker', await p.evaluate(() => [...document.scripts].map((s) => s.getAttribute('src')).filter(Boolean).join(',')) === '../vendor/html2canvas.min.js,../vendor/jspdf.umd.min.js,render.js,docs.js'
   && !/register\('sw\.js'\)/.test(await p.content()));
 await p.click('header.ia-top nav [data-tab="score"]'); await p.waitForTimeout(200);
 ok('a chip changes the page and its title', await p.evaluate(() => document.getElementById('iaTitle').textContent) === 'IPO Score Card' && /#score$/.test(p.url()));
-await p.click('#iaBack'); await ready();
-ok('back returns to the app’s IPO Research', !(await onIpo()) && await p.evaluate(() => currentRoute()) === 'ipo');
+ok('a top page: no back button (build 55)', await p.evaluate(() => !document.getElementById('iaBack')));
+await p.click('.ia-bottom [data-ia="equity"]'); await ready();
+ok('Equity in its bar returns to the app', !(await onIpo()) && await p.evaluate(() => currentRoute()) === 'equity');
 
 console.log('\nAn analysis, then its documents from Research Reports');
 await p.goto(BASE + 'ipo/index.html#report'); await ready();

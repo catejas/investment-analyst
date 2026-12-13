@@ -27,11 +27,28 @@ behave and it is not a fault.
 
 ## Current build
 
-`13-12-2026.54` — methodology 2.0.0, payload schema 5.0.0, framework v5; IPO
+`14-12-2026.55` — methodology 2.0.0, payload schema 5.0.0, framework v5; IPO
 Research on IPO framework v4.6 (schema ipo-analyst/4); fund study
 investment-analyst/funds-1.
 
-Build 54: **Light theme, the bottom bar, portfolio fixes, richer fund
+Build 55: **Fixes from Tejas's screenshots.** Tejas, 14-12-2026.
+
+- The bar's colour carried below it, and the page root made tall enough, for
+  the strip iOS 26 home-screen apps leave under a fixed bar.
+- IPO in the bar opens Find & Analyse IPOs; the IPO landing page and the IPO
+  page's back button are gone.
+- Equity: the lone Top 3 Companies tile centred. Coverage: Results under the
+  company, so the table fits; wide tables scroll inside their box.
+- Mutual funds: ranks 1–5 in place of stars, Top 5 in score order; the
+  comparison picker lists the Top 5 first, then each group. An approved Top 5
+  holds when the weekly study moves, with a note of what it would change.
+- Reports: Sectors, Companies, IPOs and each scheme type folded; the Score
+  Card Workbench in its own box.
+- My Portfolio: My Portfolio, Watchlist, Needs Attention, Import Holdings.
+
+## Earlier
+
+Build 54 (`13-12-2026.54`): **Light theme, the bottom bar, portfolio fixes, richer fund
 reports.** Tejas, 13-12-2026.
 - **Light by default**, whatever the phone's dark mode: warm ivory with white
   cards, so each area's pastel colour sits on it; Dark (the navy theme) in
