@@ -63,8 +63,9 @@ if (MODE === 'probe') {
   const L = RAW.split(/\r?\n/);
   console.log('--- NAVAll.txt, first 12 lines ---'); L.slice(0, 12).forEach((x) => console.log('| ' + x));
   console.log('--- lines without ";" (headings), first 40 ---'); L.filter((x) => x.trim() && !x.includes(';')).slice(0, 40).forEach((x) => console.log('| ' + x));
-  console.log('--- headings mentioning Banking, PSU, Liquid or Balanced ---'); L.filter((x) => !x.includes(';') && /banking|psu|liquid|balanced/i.test(x)).forEach((x) => console.log('| ' + x));
-  console.log('--- lines with "Banking" and "PSU", first 30 ---'); L.filter((x) => x.includes(';') && /banking/i.test(x) && /psu/i.test(x)).slice(0, 30).forEach((x) => console.log('| ' + x));
+  const H = new Map(); let cur = null;
+  for (const x of L) { const t = x.trim(); if (!t) continue; if (!t.includes(';')) { if (/Schemes?\s*\(/i.test(t)) { cur = t; if (!H.has(cur)) H.set(cur, 0); } continue; } if (cur) H.set(cur, H.get(cur) + 1); }
+  console.log('--- every scheme heading, with its line count ---'); for (const [h, n] of H) console.log('| ' + n + ' | ' + h);
 }
 const all = F.parseNavAll(RAW);
 const study = F.studySchemes(all).filter((s) => GROUPS.includes(s.group));
