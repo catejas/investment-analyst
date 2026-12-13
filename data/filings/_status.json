@@ -1,11 +1,11 @@
 {
- "at": "2026-12-13T16:28:52.919Z",
+ "at": "2026-12-13T18:28:11.402Z",
  "tried": 6,
  "written": 0,
  "failed": [
+  "CAREERP: NSE: no answer from NSE in 25 s; Screener consolidated: HTTP 404",
   "ABB: NSE: no answer from NSE in 25 s",
   "ICICIPRULI: NSE: no answer from NSE in 25 s; Screener consolidated: HTTP 404",
-  "CAREERP: NSE: no answer from NSE in 25 s; Screener consolidated: HTTP 404",
   "LUV: NSE: not asked this run (it was not answering); Screener consolidated: HTTP 404",
   "EZJ: NSE: not asked this run (it was not answering); Screener consolidated: HTTP 404",
   "RYA: NSE: not asked this run (it was not answering); Screener consolidated: HTTP 404"
