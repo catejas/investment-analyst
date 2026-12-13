@@ -1,8 +1,8 @@
 {
   "version": "v0.1.0",
-  "name": "Equity Analyst \u2014 Institutional Research",
-  "short_name": "Equity Analyst",
-  "description": "Institutional-grade Indian Equity research assistant on the Indian listed universe, by sector and subSector.",
+  "name": "Investment Analyst",
+  "short_name": "Investment Analyst",
+  "description": "Equity, IPO and mutual fund research, for academic study and private circulation.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

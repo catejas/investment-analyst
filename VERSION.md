@@ -26,7 +26,30 @@ behave and it is not a fault.
 
 ## Current build
 
-`08-12-2026.50` — methodology 2.0.0, payload schema 5.0.0, framework v5.
+`13-12-2026.51` — methodology 2.0.0, payload schema 5.0.0, framework v5.
+
+Build 51: **Investment Analyst, stage 1.** Tejas, 13-12-2026 (one app for
+equity, IPO and mutual fund research; the canvas design he approved).
+- **Renamed Investment Analyst**, with a new icon. The web address moves to
+  catejas.github.io/investment-analyst; the saved research stays (same site).
+- **One page at a time:** Home of boxes (Equity Research, IPO Research,
+  Mutual Fund Research, Research Reports, My Portfolio) with Needs Attention;
+  each sub-heading opens on its own page with a back button; the phone's back
+  works; a bottom bar of Home, Reports, Portfolio, Setup.
+- **A soft colour for each area:** blue Equity, lavender IPO, teal Funds,
+  peach Reports, green Portfolio, grey Setup; light and dark.
+- **Research Reports:** every saved sector, company, score card and sector
+  screen in one list, with filters and search; each document's PDF, Share,
+  Web and Excel buttons; What-If opens Scenario on that company.
+- **My Portfolio** has its own page, and **imports a CDSL CAS PDF**: Browse,
+  the statement's password (never kept), Read Statement, a review, Save. Shares
+  and mutual funds as on the statement date, the fund purchases, totals checked
+  against the statement's own. The PDF is read on the phone and never sent.
+- **App Lock:** Face ID, fingerprint or the phone's passcode when the app opens
+  and after 5 minutes away, through the phone's own passkey; a recovery code
+  shown once. Phone settings cannot lock a home-screen web app, so it is built
+  in.
+- IPO Research and Mutual Fund Research follow in stages 2 and 3.
 
 Build 50: **less work for the research tool, and your own portfolio.** The
 second and third parts of Tejas's choice of 08-12-2026.

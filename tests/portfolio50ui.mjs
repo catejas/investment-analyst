@@ -27,7 +27,8 @@ await p.click('#btnSoloImport'); await p.fill('#importText', JSON.stringify(BEL)
 await p.evaluate(() => { window.watchPrice = (s) => { const px = { BEL: 420, SBIN: 900 }[s]; if (px) { LIVE[s] = { price: px, day: new Date().toISOString().slice(0, 10) }; } return Promise.resolve(px || null); }; });
 
 console.log('\nThe card');
-await p.click('nav button[data-tab="company"]'); await p.waitForTimeout(500);
+/* Since build 51 My Portfolio is its own page. */
+await p.evaluate(() => { showTab('portfolio'); renderPortfolio(); }); await p.waitForTimeout(500);
 ok('folded by default, with a line saying what it is for', await p.evaluate(() => { const c = document.getElementById('portBox'); return c.classList.contains('folded') && /Record what you hold/.test(c.querySelector('.fold-sum').textContent); }));
 await p.click('#portBox > h2'); await p.waitForTimeout(200);
 const add = async (sym, side, qty, price, date) => {

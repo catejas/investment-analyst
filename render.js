@@ -2494,7 +2494,7 @@ function eqDisclosures(c, p){
       : tot === 1 ? 'This is the only company covered so far.' : 'Not available outside the app.'] },
     { cells:['Rating history', 'Every past rating and target for this company is in “Rating and target history”, where the application has recorded one.'] },
     { cells:['Data', 'Figures are from the research tool’s reply' + (fc ? ', checked against the company’s filing (' + e(S(fc.source)) + ')' : ', not yet checked against a filing') + '; prices from ' + e(S(ph && ph.source) || 'the price feed') + (ph && ph.asOf ? ' to ' + e(S(ph.asOf)) : '') + '. Every figure is computed or re-derived by the application where it can be.'] },
-    { cells:['Use', 'Prepared with the Equity Analyst application for private research. It is not investment advice, not a recommendation and not an offer to buy or sell. Verify every figure against the annual report and exchange filings before acting.'] }
+    { cells:['Use', 'Prepared with the Investment Analyst application for private research. It is not investment advice, not a recommendation and not an offer to buy or sell. Verify every figure against the annual report and exchange filings before acting.'] }
   ]);
 }
 

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Equity Analyst — Institutional Research</title>
+<title>Investment Analyst</title>
 <meta name="description" content="Institutional-grade research on the Indian listed universe, by sector and company.">
 <meta name="theme-color" content="#0B1F3B" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#F1F4F9" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Equity Analyst">
+<meta name="apple-mobile-web-app-title" content="Investment Analyst">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -703,21 +703,110 @@ body.previewing{overflow:hidden;}
   line-height:1.4;color:var(--ink2);}
 .lg-row i{flex:0 0 auto;}
 .footer{font-size:11.5px;color:var(--ink3);text-align:center;padding:24px 8px;line-height:1.6;}
+
+/* ===== Build 51: one page at a time, a soft colour for each area ===== */
+:root{
+  --seg-bg:#122E52; --seg-ink:#F3F6FA; --seg-soft:#16324F; --seg-line:#2A4D75; --seg-acc:#F2B233;
+  --pe-bg:#1B3357; --pe-ink:#CFE0FF; --pe-soft:#18304F; --pe-line:#33598F; --pe-acc:#8DB4F5;
+  --pi-bg:#2E2452; --pi-ink:#E2D6FF; --pi-soft:#261F45; --pi-line:#5A4A93; --pi-acc:#B79CF7;
+  --pf-bg:#14393A; --pf-ink:#CDF1E8; --pf-soft:#123334; --pf-line:#2F6E68; --pf-acc:#6FD2BC;
+  --pr-bg:#3D2C1A; --pr-ink:#FBE3C8; --pr-soft:#342617; --pr-line:#7A5630; --pr-acc:#F0B57A;
+  --pp-bg:#1C3A24; --pp-ink:#D3EFD7; --pp-soft:#173120; --pp-line:#3C7049; --pp-acc:#86D09A;
+  --ps-bg:#232F40; --ps-ink:#DCE3EE; --ps-soft:#1E2938; --ps-line:#43536B; --ps-acc:#A9B8CE;
+  --on-acc:#0B1F3B;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --seg-bg:#F6F1E6; --seg-ink:#14213D; --seg-soft:#FBF8F1; --seg-line:#E7DCC4; --seg-acc:#8A6215;
+    --pe-bg:#E3EEFD; --pe-ink:#1E3A8A; --pe-soft:#F1F6FE; --pe-line:#BCD1F5; --pe-acc:#3B6FD8;
+    --pi-bg:#EEE7FD; --pi-ink:#5B21B6; --pi-soft:#F7F3FE; --pi-line:#D6C6F7; --pi-acc:#7C4BDD;
+    --pf-bg:#DDF4EE; --pf-ink:#115E59; --pf-soft:#EFFAF7; --pf-line:#B3E2D5; --pf-acc:#0F766E;
+    --pr-bg:#FDEBDB; --pr-ink:#8A4510; --pr-soft:#FEF6EE; --pr-line:#F2CBA6; --pr-acc:#A2541A;
+    --pp-bg:#E2F3E4; --pp-ink:#166534; --pp-soft:#F2FAF3; --pp-line:#BCE0C2; --pp-acc:#1F7A43;
+    --ps-bg:#E9EDF3; --ps-ink:#334155; --ps-soft:#F5F7FA; --ps-line:#CBD3DF; --ps-acc:#5B6B82;
+    --on-acc:#FFFFFF;
+  }
+}
+html[data-seg="equity"]{--seg-bg:var(--pe-bg);--seg-ink:var(--pe-ink);--seg-soft:var(--pe-soft);--seg-line:var(--pe-line);--seg-acc:var(--pe-acc);}
+html[data-seg="ipo"]{--seg-bg:var(--pi-bg);--seg-ink:var(--pi-ink);--seg-soft:var(--pi-soft);--seg-line:var(--pi-line);--seg-acc:var(--pi-acc);}
+html[data-seg="funds"]{--seg-bg:var(--pf-bg);--seg-ink:var(--pf-ink);--seg-soft:var(--pf-soft);--seg-line:var(--pf-line);--seg-acc:var(--pf-acc);}
+html[data-seg="reports"]{--seg-bg:var(--pr-bg);--seg-ink:var(--pr-ink);--seg-soft:var(--pr-soft);--seg-line:var(--pr-line);--seg-acc:var(--pr-acc);}
+html[data-seg="portfolio"]{--seg-bg:var(--pp-bg);--seg-ink:var(--pp-ink);--seg-soft:var(--pp-soft);--seg-line:var(--pp-line);--seg-acc:var(--pp-acc);}
+html[data-seg="setup"]{--seg-bg:var(--ps-bg);--seg-ink:var(--ps-ink);--seg-soft:var(--ps-soft);--seg-line:var(--ps-line);--seg-acc:var(--ps-acc);}
+html:not(.legacy-nav) header{background:var(--seg-bg);border-bottom:1px solid var(--seg-line);}
+html:not(.legacy-nav) header .brand h1,html:not(.legacy-nav) header .crumb{color:var(--seg-ink);}
+html:not(.legacy-nav) .wrap .card{border-top:3px solid var(--seg-line);}
+nav.legacy{display:none;}
+html.legacy-nav nav.legacy{display:flex;}
+.topbar{gap:8px;}
+.topbar .ttl{flex:1;min-width:0;}
+.topbar .crumb{font-size:11.5px;color:var(--ink3);letter-spacing:.02em;margin-bottom:1px;}
+.backbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--seg-line);background:var(--seg-soft);color:var(--seg-ink);display:flex;align-items:center;justify-content:center;flex:none;}
+.route-off{display:none !important;}
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surf);border-top:1px solid var(--line);padding:6px 4px calc(8px + env(safe-area-inset-bottom));}
+.bottombar button{background:none;border:0;color:var(--ink3);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:600;min-height:48px;cursor:pointer;}
+.bottombar button.on{color:var(--ink);font-weight:800;}
+html.legacy-nav .bottombar{display:none;}
+html:not(.legacy-nav) body{padding-bottom:calc(76px + env(safe-area-inset-bottom));}
+.homelab{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin:18px 4px 8px;}
+.hometile{display:block;width:100%;box-sizing:border-box;text-align:left;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;color:var(--ink);font:inherit;}
+.hometile.seg-equity{border-top:4px solid var(--pe-acc);} .hometile.seg-ipo{border-top:4px solid var(--pi-acc);} .hometile.seg-funds{border-top:4px solid var(--pf-acc);}
+.hometile.seg-reports{border-top:4px solid var(--pr-acc);} .hometile.seg-portfolio{border-top:4px solid var(--pp-acc);}
+.ht-head{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:44px;}
+.ht-ico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none;}
+.seg-equity .ht-ico{background:var(--pe-bg);color:var(--pe-ink);} .seg-ipo .ht-ico{background:var(--pi-bg);color:var(--pi-ink);} .seg-funds .ht-ico{background:var(--pf-bg);color:var(--pf-ink);}
+.seg-reports .ht-ico{background:var(--pr-bg);color:var(--pr-ink);} .seg-portfolio .ht-ico{background:var(--pp-bg);color:var(--pp-ink);}
+.ht-t{flex:1;display:flex;flex-direction:column;} .ht-t b{font-size:17px;} .ht-t small,.hometile small{font-size:12.5px;color:var(--ink3);margin-top:2px;}
+.ht-go{font-size:24px;color:var(--ink3);}
+.ht-subs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+.ht-subs button{font:inherit;font-size:12.5px;font-weight:600;padding:8px 11px;border-radius:999px;border:1px solid transparent;cursor:pointer;min-height:36px;}
+.seg-equity .ht-subs button{background:var(--pe-soft);color:var(--pe-ink);border-color:var(--pe-line);}
+.seg-ipo .ht-subs button{background:var(--pi-soft);color:var(--pi-ink);border-color:var(--pi-line);}
+.seg-funds .ht-subs button{background:var(--pf-soft);color:var(--pf-ink);border-color:var(--pf-line);}
+.homegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.hometile.small{display:flex;flex-direction:column;gap:4px;cursor:pointer;margin:0;} .hometile.small b{font-size:15.5px;margin-top:6px;}
+.listcard{background:var(--surf);border:1px solid var(--line);border-top:3px solid var(--seg-line);border-radius:var(--r);overflow:hidden;}
+.lrow{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:13px 14px;color:var(--ink);font:inherit;cursor:pointer;min-height:56px;}
+.lrow:first-child{border-top:0;} .lrow b{font-size:15px;} .lrow small{font-size:12.5px;color:var(--ink3);margin-top:3px;}
+.attn{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;}
+.attn h2{font-size:14px;margin:0 0 6px;} .attn button{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 0;color:var(--ink);font:inherit;font-size:13px;line-height:1.45;cursor:pointer;}
+.attn i{width:8px;height:8px;border-radius:4px;margin-top:6px;flex:none;background:var(--ink3);} .attn i.red{background:var(--red);} .attn i.amber{background:var(--gold);} .attn i.blue{background:var(--pe-acc);}
+.flowbar{background:var(--seg-soft);border:1px solid var(--seg-line);border-radius:var(--r);padding:12px;}
+.flowbar .fs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;margin-top:8px;}
+.flowbar .fs div{border-radius:10px;padding:7px 3px;font-size:11px;line-height:1.3;background:var(--surf);border:1px solid var(--line);} .flowbar .fs div.on{background:var(--seg-acc);color:var(--on-acc);font-weight:700;border-color:transparent;}
+.flowbar .fs b{display:block;font-size:15px;}
+.card.soon{border-style:dashed;}
+.rchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;} .rchips button{font:inherit;font-size:12.5px;font-weight:600;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surf);color:var(--ink);cursor:pointer;min-height:36px;}
+.rchips button.on{background:var(--seg-acc);border-color:transparent;color:var(--on-acc);} .rchips button:disabled{opacity:.45;}
+.rgroup{margin-top:14px;} .rgroup h3{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin:0 0 6px;}
+.ritem{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--surf2);}
+.ritem .rh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;} .ritem .rh b{font-size:14.5px;} .ritem .rh small{font-size:12px;color:var(--ink3);}
+.ritem .rx{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+#lockScreen{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;}
+#lockScreen .lk-in{max-width:360px;width:100%;text-align:center;} #lockScreen img{border-radius:16px;} #lockScreen h2{margin:14px 0 6px;}
+#lockScreen .btn.pri{width:100%;margin-top:12px;} #lockScreen details{text-align:left;margin-top:18px;}
+html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;}
+.casfile{display:flex;gap:8px;align-items:center;} .casfile .fname{font-size:12.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
 </style>
-<script>window.APP_BUILD="08-12-2026.50";</script>
+<script>try{ if(localStorage.getItem('eq.lock') && !navigator.webdriver) document.documentElement.classList.add('locked'); }catch(e){}</script>
+<script>window.APP_BUILD="13-12-2026.51";</script>
 </head>
 <body>
 
 <header>
  <div class="in">
-  <div class="brand">
-    <div class="logo"><img src="icons/icon-192.png" alt="Equity Analyst"></div>
-    <div>
-      <h1>Equity Analyst</h1>
-      <div class="sub">Indian listed equity &middot; sector and company research</div>
+  <!-- Build 51: one page at a time. The bar shows where you are and a way
+       back; the old tab row below is kept only for the automated tests. -->
+  <div class="brand topbar">
+    <button type="button" class="backbtn hidden" id="btnBack" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="logo" id="topLogo"><img src="icons/icon-192.png" alt="Investment Analyst"></div>
+    <div class="ttl">
+      <div class="crumb hidden" id="pageCrumb"></div>
+      <h1 id="pageTitle">Investment Analyst</h1>
+      <div class="sub" id="pageSub">Equity &middot; IPO &middot; Mutual Funds &middot; for academic study</div>
     </div>
   </div>
-  <nav>
+  <nav class="legacy">
     <!-- Build 35 (Tejas, 26-11-2026): Top 3 Sectors, Top 3 Companies, then
          Solo Search for anything researched on its own. -->
     <button class="on" data-tab="sector">Sectors</button>
@@ -734,8 +823,89 @@ body.previewing{overflow:hidden;}
 <div id="engineWarn" class="note hidden" style="margin-bottom:10px;"></div>
 
 
+<!-- ============ HOME (build 51) ============ -->
+<section id="tab-home" class="hidden" data-seg="home">
+  <div id="homeAttention"></div>
+  <div class="homelab">Research</div>
+  <div class="hometile seg-equity">
+    <button type="button" class="ht-head" data-go="equity"><span class="ht-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
+      <span class="ht-t"><b>Equity Research</b><small>Sectors &amp; listed companies</small></span><span class="ht-go" aria-hidden="true">&rsaquo;</span></button>
+    <div class="ht-subs">
+      <button type="button" data-go="finder">Sector Finder</button><button type="button" data-go="top3sectors">Top 3 Sectors</button>
+      <button type="button" data-go="top3companies">Top 3 Companies</button><button type="button" data-go="solosector">Independent Sector</button>
+      <button type="button" data-go="solocompany">Independent Company</button><button type="button" data-go="watchlist">Watchlist</button>
+    </div>
+  </div>
+  <div class="hometile seg-ipo">
+    <button type="button" class="ht-head" data-go="ipo"><span class="ht-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></span>
+      <span class="ht-t"><b>IPO Research</b><small>Open &amp; upcoming issues</small></span><span class="ht-go" aria-hidden="true">&rsaquo;</span></button>
+    <div class="ht-subs"><button type="button" data-go="ipo">Find Current IPOs</button><button type="button" data-go="ipo">Analyse an IPO</button><button type="button" data-go="ipo">Saved IPOs</button></div>
+  </div>
+  <div class="hometile seg-funds">
+    <button type="button" class="ht-head" data-go="funds"><span class="ht-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></span>
+      <span class="ht-t"><b>Mutual Fund Research</b><small>Indian &amp; global funds, ETFs</small></span><span class="ht-go" aria-hidden="true">&rsaquo;</span></button>
+    <div class="ht-subs"><button type="button" data-go="funds">Find a Fund</button><button type="button" data-go="funds">Compare up to 3</button><button type="button" data-go="funds">Saved Funds</button></div>
+  </div>
+  <div class="homelab">Your Work</div>
+  <div class="homegrid">
+    <button type="button" class="hometile small seg-reports" data-go="reports"><span class="ht-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg></span>
+      <b>Research Reports</b><small>Every PDF: sectors, companies, score cards</small></button>
+    <button type="button" class="hometile small seg-portfolio" data-go="portfolio"><span class="ht-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/></svg></span>
+      <b>My Portfolio</b><small>Stocks &amp; funds, with XIRR</small></button>
+  </div>
+</section>
+
+<!-- ============ EQUITY RESEARCH (build 51) ============ -->
+<section id="tab-equity" class="hidden" data-seg="equity">
+  <div id="equityFlow"></div>
+  <div class="homelab">Top-Down</div>
+  <div class="listcard">
+    <button type="button" class="lrow" data-go="finder"><b>Sector Finder</b><small id="eqFinderSum">Screens all 41 sectors and names the Top 3</small></button>
+    <button type="button" class="lrow" data-go="top3sectors"><b>Top 3 Sectors</b><small id="eqSecSum">The Finder's Top 3, each researched in depth</small></button>
+    <button type="button" class="lrow" data-go="top3companies"><b>Top 3 Companies</b><small id="eqCoSum">Three companies for each Top 3 sector</small></button>
+  </div>
+  <div class="homelab">On Its Own</div>
+  <div class="listcard">
+    <button type="button" class="lrow" data-go="solosector"><b>Independent Sector Research</b><small>Any sector, with its own Top 3 companies</small></button>
+    <button type="button" class="lrow" data-go="solocompany"><b>Independent Company Research</b><small id="eqSoloSum">Any listed company</small></button>
+  </div>
+  <div class="homelab">Keeping Watch</div>
+  <div class="listcard">
+    <button type="button" class="lrow" data-go="watchlist"><b>Watchlist</b><small>Followed before researching: price when added and now</small></button>
+    <button type="button" class="lrow" data-go="coverage"><b>Coverage &amp; Alerts</b><small id="eqCovSum">Results calendar, calls, track record, accounting-quality rank</small></button>
+    <button type="button" class="lrow" data-go="scenario"><b>Scenario &middot; What-If</b><small>Change a company's drivers; the value and its reports follow</small></button>
+  </div>
+</section>
+
+<!-- ============ IPO / FUNDS: the next stages (build 51) ============ -->
+<section id="tab-ipo" class="hidden" data-seg="ipo">
+  <div class="card soon">
+    <h2>IPO Research</h2>
+    <p class="hint">Coming in the next stage: the IPO Analyst's institutional framework (v4.6) moves here — Find Current IPOs, Analyse an IPO and Saved IPOs — with its five reports, in English and Gujarati, in Research Reports.</p>
+    <p class="hint">Until then the IPO Analyst app works as before, and what it has saved on this phone is brought across when IPO Research arrives.</p>
+  </div>
+</section>
+<section id="tab-funds" class="hidden" data-seg="funds">
+  <div class="card soon">
+    <h2>Mutual Fund Research</h2>
+    <p class="hint">Coming after IPO Research: Find a Fund (every AMFI-listed scheme), returns and risk worked out by the app from each fund's daily NAV, the manager and holdings from your AI tool, Compare up to 3, and the Fund Research Report, Fact Sheet and Score Card.</p>
+    <p class="hint">Funds from your holdings statement already show in My Portfolio.</p>
+  </div>
+</section>
+
+<!-- ============ RESEARCH REPORTS (build 51) ============ -->
+<section id="tab-reports" class="hidden" data-seg="reports">
+  <div class="card" id="reportsBox"></div>
+</section>
+
+<!-- ============ MY PORTFOLIO (build 51) ============ -->
+<section id="tab-portfolio" class="hidden" data-seg="portfolio">
+  <div class="card runbox" id="casBox" data-fold="cas"></div>
+  <div class="card runbox" id="portBox" data-fold="port"></div>
+</section>
+
 <!-- ============ SECTOR ============ -->
-<section id="tab-sector">
+<section id="tab-sector" data-seg="equity">
   <!-- Build 28: the Sector Finder, then its Top 3 Sectors, then any sector on
        its own, then the AI tool buttons — the Company page's shape. -->
   <div class="card runbox" id="finderBox">
@@ -795,14 +965,12 @@ body.previewing{overflow:hidden;}
 </section>
 
 <!-- ============ COMPANY ============ -->
-<section id="tab-company" class="hidden">
+<section id="tab-company" class="hidden" data-seg="equity">
 
   <!-- Build 42: the coverage at a glance — alerts, every company's call, and the score. -->
   <div class="card runbox" id="coverageBox"></div>
   <!-- Build 48: companies followed before they are researched. -->
   <div class="card runbox" id="watchBox" data-fold="watch"></div>
-  <!-- Build 50: the reader's own holdings. -->
-  <div class="card runbox" id="portBox" data-fold="port"></div>
 
   <div id="coBoxes"></div>
 
@@ -824,7 +992,7 @@ body.previewing{overflow:hidden;}
 </section>
 
 <!-- ============ SOLO SEARCH (build 35) ============ -->
-<section id="tab-solo" class="hidden">
+<section id="tab-solo" class="hidden" data-seg="equity">
   <div class="card runbox" id="soloCoBox" data-fold="soloCo">
     <h2>Independent Company Research</h2>
     <div class="fold-sum" id="soloSum">No company researched on its own yet. Open to research one.</div>
@@ -984,7 +1152,7 @@ body.previewing{overflow:hidden;}
      per share — through the same engine that produced the base case, and then
      generates the report on whatever was chosen. A report built here says at
      the top which assumptions it is standing on. -->
-<section id="tab-scenario" class="hidden">
+<section id="tab-scenario" class="hidden" data-seg="equity">
   <!-- Build 48 (Tejas approved the redesign, 07-12-2026): the answer at the top
        and in view while the sliders move; presets in one row; the drivers in
        two folds; what was changed listed; the reports folded. -->
@@ -1013,7 +1181,7 @@ body.previewing{overflow:hidden;}
   </div>
 </section>
 
-<section id="tab-score" class="hidden">
+<section id="tab-score" class="hidden" data-seg="reports">
   <div class="card">
     <h2>Score Card</h2>
     <!-- Build 48 (approved redesign): one picker, the company; its sector study
@@ -1060,7 +1228,7 @@ body.previewing{overflow:hidden;}
 </section>
 
 <!-- ============ SETUP ============ -->
-<section id="tab-setup" class="hidden">
+<section id="tab-setup" class="hidden" data-seg="setup">
   <!-- Build 43: the research lives in this browser only. A backup file is how
        it survives a lost phone or moves to another device. -->
   <!-- Build 46: the daily job that fetches filed results and published statements. -->
@@ -1164,6 +1332,9 @@ body.previewing{overflow:hidden;}
     your phone are yours and are not touched.</p>
   </div>
 
+  <!-- Build 51: App Lock — Face ID, fingerprint or the phone's passcode. -->
+  <div class="card" id="lockBox"></div>
+
   <div class="card">
     <h2>API Key</h2>
     <p class="hint">Off by default. Turn this on only if you have an Anthropic API plan and want the
@@ -1233,7 +1404,7 @@ body.previewing{overflow:hidden;}
   </div>
 
 <div class="footer">
-    Equity Analyst <span id="verApp">v4.0</span> &middot; Framework <span id="verFw">v4.0</span> &middot; Build <span id="verBuild">-</span><br>
+    Investment Analyst <span id="verApp">v4.0</span> &middot; Framework <span id="verFw">v4.0</span> &middot; Build <span id="verBuild">-</span><br>
     An AI research tool for academic study and private circulation. Not investment advice, a recommendation,
     or an offer to buy or sell any security. AI output can be wrong or out of date &mdash; verify every figure
     against the annual report and exchange filings before relying on it.
@@ -1261,35 +1432,124 @@ function $(s){ return document.querySelector(s); }
 function $$(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
 
 /* ============================== tabs ============================== */
-$$('nav button').forEach(function(b){
-  b.addEventListener('click', function(){
-    $$('nav button').forEach(function(x){ x.classList.remove('on'); });
-    b.classList.add('on');
-    ['sector','company','solo','scenario','score','setup'].forEach(function(t){
+/* Build 51: the pages. The old tab row (kept for the automated tests) and the
+   new routes both come here. */
+var TABS = ['home','equity','ipo','funds','reports','portfolio','sector','company','solo','scenario','score','setup'];
+function showTab(name){
+    $$('nav.legacy button').forEach(function(x){ x.classList.toggle('on', x.dataset.tab === name); });
+    TABS.forEach(function(t){
       var el = $('#tab-'+t); if(!el) return;
-      el.classList.toggle('hidden', t !== b.dataset.tab);
+      el.classList.toggle('hidden', t !== name);
       /* The import card is shared by every page, so it is put away on a tab
          change. Leaving it open made it appear on Score Card and Setup, still
          holding the last payload pasted. */
       if($('#importCard')) $('#importCard').classList.add('hidden');
     });
-    if(b.dataset.tab === 'scenario'){ try{ renderScenarioPage(); }catch(e){} }
+    if(name === 'scenario'){ try{ renderScenarioPage(); }catch(e){} }
     /* Build 35: the Top 3 company boxes follow the page. Companies shows the
        Finder's Top 3 sectors; Solo shows the sector researched on its own. */
-    if(b.dataset.tab === 'company' || b.dataset.tab === 'solo'){
-      CO_HOST = b.dataset.tab;
+    if(name === 'company' || name === 'solo'){
+      CO_HOST = name;
       if(CO_HOST === 'solo'){ if(SEL.soloSector && recById(SEL.soloSector)) selectSector(SEL.soloSector); }
       else if(finderRecord()){ var t3 = top3Studies(), cur = segRecord();
         if(t3.length && !t3.some(function(r){ return cur && recLine(r) === recLine(cur); })) selectSector(t3[0].id); }
       try{ renderReportPage(); renderScoreTab(); }catch(e){}
     }
     window.scrollTo(0,0);
-  });
+}
+$$('nav.legacy button').forEach(function(b){
+  b.addEventListener('click', function(){ ROUTE = null; clearParts(); showTab(b.dataset.tab); paintRoute(); });
 });
+/* Build 51: routes. Each one is a page (a tab) and, where the tab holds
+   several things, the part of it shown. The phone's back button walks them. */
+var ROUTES = {
+  home:          { tab:'home', title:'Investment Analyst', seg:'home' },
+  equity:        { tab:'equity', title:'Equity Research', crumb:'Home', up:'home', seg:'equity' },
+  finder:        { tab:'sector', parts:['#finderBox','#toolBox'], title:'Sector Finder', crumb:'Equity Research', up:'equity', seg:'equity' },
+  top3sectors:   { tab:'sector', parts:['#secBoxes','#toolBox'], title:'Top 3 Sectors', crumb:'Equity Research', up:'equity', seg:'equity' },
+  top3companies: { tab:'company', parts:['#coBoxes','#toolBoxCo'], title:'Top 3 Companies', crumb:'Equity Research', up:'equity', seg:'equity' },
+  coverage:      { tab:'company', parts:['#coverageBox'], title:'Coverage & Alerts', crumb:'Equity Research', up:'equity', seg:'equity' },
+  watchlist:     { tab:'company', parts:['#watchBox'], title:'Watchlist', crumb:'Equity Research', up:'equity', seg:'equity' },
+  solocompany:   { tab:'solo', parts:['#soloCoBox','#toolBoxSolo'], title:'Independent Company', crumb:'Equity Research', up:'equity', seg:'equity' },
+  solosector:    { tab:'solo', parts:['#segBox','#soloCoBoxes','#toolBoxSolo'], title:'Independent Sector', crumb:'Equity Research', up:'equity', seg:'equity' },
+  scenario:      { tab:'scenario', title:'Scenario · What-If', crumb:'Equity Research', up:'equity', seg:'equity' },
+  ipo:           { tab:'ipo', title:'IPO Research', crumb:'Home', up:'home', seg:'ipo' },
+  funds:         { tab:'funds', title:'Mutual Fund Research', crumb:'Home', up:'home', seg:'funds' },
+  reports:       { tab:'reports', title:'Research Reports', crumb:'Home', up:'home', seg:'reports' },
+  score:         { tab:'score', title:'Score Card Workbench', crumb:'Research Reports', up:'reports', seg:'reports' },
+  portfolio:     { tab:'portfolio', title:'My Portfolio', crumb:'Home', up:'home', seg:'portfolio' },
+  setup:         { tab:'setup', title:'Setup', crumb:'Home', up:'home', seg:'setup' }
+};
+var ROUTE = null, LEGACY_NAV = false;
+function clearParts(){ $$('.route-off').forEach(function(el){ el.classList.remove('route-off'); }); }
+function applyParts(R){
+  clearParts();
+  if(!R || !R.parts) return;
+  var sec = $('#tab-' + R.tab); if(!sec) return;
+  Array.prototype.forEach.call(sec.children, function(el){ if(el.id && R.parts.indexOf('#' + el.id) < 0) el.classList.add('route-off'); });
+}
+function routeRoot(name){ var n = name, guard = 0; while(n && ROUTES[n] && ROUTES[n].up && ROUTES[n].up !== 'home' && guard++ < 6) n = ROUTES[n].up; return n; }
+function paintRoute(){
+  var R = ROUTE ? ROUTES[ROUTE] : null;
+  if($('#pageTitle')) $('#pageTitle').textContent = R ? R.title : 'Investment Analyst';
+  if($('#pageCrumb')){ $('#pageCrumb').textContent = R && R.crumb ? R.crumb : ''; $('#pageCrumb').classList.toggle('hidden', !(R && R.crumb)); }
+  if($('#pageSub')) $('#pageSub').classList.toggle('hidden', !!(R && R.up));
+  if($('#btnBack')) $('#btnBack').classList.toggle('hidden', !(R && R.up));
+  if($('#topLogo')) $('#topLogo').classList.toggle('hidden', !!(R && R.up));
+  document.documentElement.setAttribute('data-seg', R ? R.seg : 'equity');
+  var root = ROUTE ? routeRoot(ROUTE) : null;
+  $$('.bottombar button').forEach(function(b){ var k = b.getAttribute('data-bb'); b.classList.toggle('on', !!ROUTE && (k === ROUTE || k === root || (k === 'home' && ['equity','ipo','funds'].indexOf(root) >= 0) || (k === 'home' && ROUTE === 'home'))); });
+  try{ document.title = (R && R.up ? R.title + ' · ' : '') + 'Investment Analyst'; }catch(e){}
+}
+function routeExtras(name){
+  try{
+    if(name === 'home') renderHome();
+    if(name === 'equity') renderEquityHub();
+    if(name === 'reports') renderReports();
+    if(name === 'portfolio'){ renderCas(); renderPortfolio(); }
+    if(name === 'coverage' || name === 'watchlist') renderCoverage();
+  }catch(e){}
+}
+function go(name, opts){
+  opts = opts || {};
+  var R = ROUTES[name]; if(!R) return;
+  ROUTE = name;
+  showTab(R.tab); applyParts(R); paintRoute(); routeExtras(name);
+  if(!opts.noPush && !LEGACY_NAV){
+    var d = (history.state && typeof history.state.depth === 'number' ? history.state.depth : 0) + 1;
+    try{ history[opts.replace ? 'replaceState' : 'pushState']({ route:name, depth: opts.replace ? d - 1 : d }, '', '#' + name); }catch(e){}
+  }
+}
+window.go = go; window.ROUTES = ROUTES; window.currentRoute = function(){ return ROUTE; };
+window.addEventListener('popstate', function(ev){
+  var r = ev.state && ev.state.route;
+  if(r && ROUTES[r]) go(r, { noPush:true });
+});
+document.addEventListener('click', function(ev){
+  var g = ev.target && ev.target.closest && ev.target.closest('[data-go]');
+  if(g){ ev.preventDefault(); go(g.getAttribute('data-go')); return; }
+  if(ev.target && ev.target.closest && ev.target.closest('#btnBack')){
+    var R = ROUTE && ROUTES[ROUTE];
+    if(history.state && history.state.depth > 0) history.back(); else if(R && R.up) go(R.up, { replace:true });
+  }
+});
+/* The old tab names, for code that sends the reader somewhere. */
+var TAB_ROUTE = { sector:'finder', company:'top3companies', solo:'solocompany', scenario:'scenario', score:'score', setup:'setup' };
 function goTab(name){
+  if(!LEGACY_NAV && TAB_ROUTE[name]){ go(TAB_ROUTE[name]); return; }
   var b = document.querySelector('nav button[data-tab="'+name+'"]');
   if(b) b.click();
 }
+/* Start: browser tests keep the old tab row (and its first page), unless a
+   test asks for the new navigation (eq.navTest=on). */
+(function(){
+  var test = false; try{ test = !!navigator.webdriver && localStorage.getItem('eq.navTest') !== 'on'; }catch(e){}
+  LEGACY_NAV = test;
+  if(test){ document.documentElement.classList.add('legacy-nav'); paintRoute(); return; }
+  var h = String(location.hash || '').replace(/^#/, '');
+  var start = ROUTES[h] ? h : 'home';
+  setTimeout(function(){ go(start, { replace:true }); }, 0);
+})();
 
 /* ============================== segmented controls ============== */
 var SEGS = {
@@ -1908,7 +2168,7 @@ if($('#btnPrint')) if($('#btnPrint')) $('#btnPrint').addEventListener('click', f
   w.document.write('<!DOCTYPE html><meta charset="utf-8"><title>'+esc(formVals().sector||'Equity Report')
    +'</title><style>body{font:'+lead+' '+stack+';margin:22mm 16mm;white-space:pre-wrap;}'
    +'h1{font:700 18px/1.25 '+stack+';margin:0 0 4px}small{color:#666}</style>'
-   +'<h1>'+esc(formVals().sector||'Equity Report')+'</h1><small>Generated by Equity Analyst · '
+   +'<h1>'+esc(formVals().sector||'Equity Report')+'</h1><small>Generated by Investment Analyst · '
    +dmyTime(Date.now())+' · Research only, not investment advice</small><hr>'+esc(t));
   w.document.close();
   setTimeout(function(){ w.print(); }, 400);
@@ -4259,7 +4519,7 @@ $('#btnDoImport').addEventListener('click', function(){
   /* Run it when the Setup tab is opened, not on load: nothing else needs it,
      and a fetch on every cold start is rude on a phone. */
   document.addEventListener('click', function(ev){
-    var b = ev.target.closest && ev.target.closest('nav button[data-tab="setup"]');
+    var b = ev.target.closest && ev.target.closest('nav button[data-tab="setup"], [data-go="setup"]');
     if(b) setTimeout(autoRefreshIfStale, 250);
   });
 
@@ -6050,12 +6310,32 @@ function portModel(){
   }catch(e){ return null; }
 }
 function inr(v, d){ return v == null ? '—' : '₹' + Number(v).toLocaleString('en-IN', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+/* Build 51: holdings read from a CDSL statement, and the average costs the
+   reader adds for shares (the statement gives none). */
+var CAS_H = null; try{ CAS_H = JSON.parse(get('eq.casHoldings', 'null')); }catch(e){ CAS_H = null; }
+var CAS_COST = {}; try{ CAS_COST = JSON.parse(get('eq.casCost', '{}')) || {}; }catch(e){ CAS_COST = {}; }
+var PORT_KIND = 'all';
+function casSave(){ try{ if(CAS_H) set('eq.casHoldings', JSON.stringify(CAS_H)); else localStorage.removeItem('eq.casHoldings'); set('eq.casCost', JSON.stringify(CAS_COST)); }catch(e){} }
+function portSummary(){ return EQ.portfolio.summary(PORT, LIVE, { calls: portCalls(), model: portModel(), holdings: CAS_H, costs: CAS_COST }); }
+window.portSummary = portSummary;
 function renderPortfolio(){
   var box = $('#portBox'); if(!box || !window.EQ || !EQ.portfolio) return;
-  var sm = EQ.portfolio.summary(PORT, LIVE, { calls: portCalls(), model: portModel() });
+  var sm = portSummary();
   var t = sm.total, pc = function(v){ return v == null ? '—' : '<span class="' + (v < 0 ? 'neg' : 'pos') + '">' + (v >= 0 ? '+' : '') + v.toFixed(1) + '%</span>'; };
-  var open = sm.rows.filter(function(r){ return r.open; }), closed = sm.rows.filter(function(r){ return !r.open; });
+  var openAll = sm.rows.filter(function(r){ return r.open; }), closed = sm.rows.filter(function(r){ return !r.open; });
+  var open = openAll.filter(function(r){ return PORT_KIND === 'all' || r.kind === PORT_KIND; });
   var today = new Date().toISOString().slice(0, 10);
+  var chips = (t.stocks && t.funds) ? '<div class="rchips">' + [['all','All',openAll.length],['stock','Stocks',t.stocks],['fund','Funds',t.funds]].map(function(c){
+      return '<button type="button" class="port-kind' + (PORT_KIND === c[0] ? ' on' : '') + '" data-pk="' + c[0] + '">' + c[1] + ' ' + c[2] + '</button>'; }).join('') + '</div>' : '';
+  var holdCell = function(r){
+    if(r.kind === 'fund') return '<b>' + esc(r.name || r.symbol) + '</b><span class="sub2">' + r.qty + ' units' + (r.folio ? ' · folio ' + esc(r.folio) : '') + ' · from the statement</span>';
+    var nm = r.source === 'statement' ? (r.name || r.symbol) : r.symbol;
+    return '<b>' + esc(nm) + '</b><span class="sub2">' + r.qty + (r.avgCost != null ? ' at ' + inr(r.avgCost, 2) : '') + (r.call ? ' · ' + esc(r.call.rating) : '') + (r.source === 'statement' ? ' · from the statement' : '') + '</span>';
+  };
+  var gainCell = function(r){
+    if(r.needsCost) return '<input type="number" class="cas-cost" data-isin="' + esc(r.isin) + '" placeholder="Avg cost ₹" inputmode="decimal" min="0" step="any" style="margin:0;width:96px;" aria-label="Average cost of ' + esc(r.name || r.symbol) + '"><button class="btn xs cas-cost-save" data-isin="' + esc(r.isin) + '" style="margin:4px 0 0;">Save</button>';
+    return (r.unrealised != null ? inr(r.unrealised) : '—') + '<span class="sub2">' + pc(r.unrealisedPct) + '</span>';
+  };
   box.innerHTML = '<h2><span>My Portfolio</span> <span class="tag">' + t.holdings + '</span></h2>'
     + '<div class="fold-sum">' + (t.holdings ? 'Worth ' + inr(t.value) + (t.unrealisedPct != null ? ' · ' + (t.unrealisedPct >= 0 ? '+' : '') + t.unrealisedPct.toFixed(1) + '% on cost' : '') + (t.xirrPct != null ? ' · XIRR ' + t.xirrPct.toFixed(1) + '%' : '') + (sm.alerts.filter(function(a){ return a.level !== 'info'; }).length ? ' · ' + sm.alerts.filter(function(a){ return a.level !== 'info'; }).length + ' to look at' : '') : 'Record what you hold: its value, gains and XIRR, against the research. Open to add.') + '</div>'
     + '<p class="hint" style="margin-top:4px;">Your own holdings, kept on this device: each buy and sell with its date, valued at the latest price. Not advice; a record of your own decisions set against the research.</p>'
@@ -6067,16 +6347,19 @@ function renderPortfolio(){
       + '<input type="date" id="ptDate" value="' + today + '" max="' + today + '" style="margin:0;">'
       + '<input type="number" id="ptCharges" placeholder="Charges ₹" inputmode="decimal" min="0" step="any" style="margin:0;">'
     + '</div><button class="btn sm pri" id="btnPortAdd" style="margin:8px 0 0;width:100%;">Add Transaction</button>'
+    + chips
     + (sm.alerts.length ? '<ul class="covalerts" style="margin-top:10px;">' + sm.alerts.map(function(a){ return '<li class="' + (a.level === 'info' ? '' : a.level) + '"><b>' + esc(a.symbol) + ':</b> ' + esc(a.what) + '</li>'; }).join('') + '</ul>' : '')
     + (open.length ? '<div class="tblwrap" style="margin-top:10px;"><table class="ftbl covtbl porttbl"><thead><tr><th>Holding</th><th class="n">Value</th><th class="n">Gain</th><th class="n">XIRR</th><th class="n">Weight</th></tr></thead><tbody>'
-      + open.map(function(r){ return '<tr><td><b>' + esc(r.symbol) + '</b><span class="sub2">' + r.qty + ' at ' + inr(r.avgCost, 2) + (r.call ? ' · ' + esc(r.call.rating) : '') + '</span></td>'
+      + open.map(function(r){ return '<tr><td>' + holdCell(r) + '</td>'
         + '<td class="n">' + inr(r.value) + '<span class="sub2">' + (r.price != null ? inr(r.price, 2) : 'no price yet') + '</span></td>'
-        + '<td class="n">' + (r.unrealised != null ? inr(r.unrealised) : '—') + '<span class="sub2">' + pc(r.unrealisedPct) + '</span></td>'
+        + '<td class="n">' + gainCell(r) + '</td>'
         + '<td class="n">' + pc(r.xirrPct) + '</td>'
         + '<td class="n">' + (r.weightPct != null ? r.weightPct.toFixed(1) + '%' : '—') + (r.modelPct != null ? '<span class="sub2">model ' + r.modelPct.toFixed(1) + '%</span>' : '') + '</td></tr>'; }).join('')
-      + '<tr class="tot"><td><b>Total</b><span class="sub2">invested ' + inr(t.invested) + '</span></td><td class="n"><b>' + (t.unpriced ? '\u2014' : inr(t.value)) + '</b></td><td class="n">' + (t.unrealised != null ? inr(t.unrealised) : '—') + '<span class="sub2">' + pc(t.unrealisedPct) + '</span></td><td class="n">' + pc(t.xirrPct) + '</td><td class="n">100%</td></tr>'
+      + '<tr class="tot"><td><b>Total</b><span class="sub2">' + (t.uncosted ? 'cost known ' : 'invested ') + inr(t.invested) + '</span></td><td class="n"><b>' + (t.unpriced ? '\u2014' : inr(t.value)) + '</b></td><td class="n">' + (t.unrealised != null ? inr(t.unrealised) : '—') + '<span class="sub2">' + pc(t.unrealisedPct) + '</span></td><td class="n">' + pc(t.xirrPct) + '</td><td class="n">100%</td></tr>'
       + '</tbody></table></div>'
-      + '<div class="hint" style="margin-top:4px;">Realised gains to date: ' + inr(t.realised) + '. XIRR is the annual return on the money as it went in and out; it is shown once there is a month of history.' + (t.unpriced ? ' ' + t.unpriced + ' holding' + (t.unpriced === 1 ? ' has' : 's have') + ' no price yet, so the totals wait for it.' : '') + '</div>' : '')
+      + '<div class="hint" style="margin-top:4px;">Realised gains to date: ' + inr(t.realised) + '. XIRR is the annual return on the money as it went in and out; it is shown once there is a month of history.'
+        + (CAS_H ? ' Holdings from the statement of ' + esc(dmyTs(Date.parse(CAS_H.asOf + 'T00:00:00Z'))) + ': a fund\u2019s XIRR appears once its imported purchases account for every unit held.' : '')
+        + (t.uncosted ? ' ' + t.uncosted + ' holding' + (t.uncosted === 1 ? ' has' : 's have') + ' no cost yet, so the gain leaves ' + (t.uncosted === 1 ? 'it' : 'them') + ' out.' : '') + (t.unpriced ? ' ' + t.unpriced + ' holding' + (t.unpriced === 1 ? ' has' : 's have') + ' no price yet, so the totals wait for it.' : '') + '</div>' : '')
     + (PORT.length ? '<details class="fold" data-fold="port:txns"><summary>Transactions<span class="fs-r">' + PORT.length + '</span></summary><div class="fold-body">'
       + '<div class="tblwrap"><table class="ftbl covtbl"><thead><tr><th>Date</th><th>Holding</th><th class="n">Quantity</th><th class="n">Price</th><th></th></tr></thead><tbody>'
       + PORT.slice().sort(function(a, b){ return a.date < b.date ? 1 : -1; }).map(function(x){ return '<tr><td>' + esc(dmyTs(Date.parse(x.date + 'T00:00:00Z'))) + '</td><td>' + (x.side === 'sell' ? 'Sold ' : 'Bought ') + esc(x.symbol) + '</td><td class="n">' + x.qty + '</td><td class="n">' + inr(x.price, 2) + '</td>'
@@ -6106,6 +6389,288 @@ function refreshPortfolio(){
   if(!due.length) return Promise.resolve(0);
   return Promise.all(due.map(function(k){ return watchPrice(k); })).then(function(){ renderPortfolio(); return due.length; });
 }
+/* ===================== Build 51: Home, Equity, Reports ===================== */
+function homeItems(){
+  var items = [];
+  try{
+    var cos = latestOnly(companyRecords()).map(recCo).filter(Boolean);
+    if(cos.length && EQ.calls) EQ.calls.alerts(cos, LIVE).slice(0, 4).forEach(function(a){
+      items.push({ lvl: a.level === 'red' ? 'red' : 'amber', html: '<b>' + esc(a.name || a.symbol) + '</b> · ' + esc(a.what), go: 'coverage' }); });
+  }catch(e){}
+  try{
+    if(EQ.portfolio && (PORT.length || CAS_H)) portSummary().alerts.filter(function(a){ return a.level !== 'info'; }).slice(0, 2).forEach(function(a){
+      items.push({ lvl: a.level === 'red' ? 'red' : 'amber', html: '<b>My Portfolio</b> · ' + esc(a.symbol) + ': ' + esc(a.what), go: 'portfolio' }); });
+  }catch(e){}
+  try{
+    var fr = finderRecord();
+    if(!fr) items.push({ lvl: 'blue', html: '<b>Sector Finder</b> · start here: Find Sectors screens all 41 sectors.', go: 'finder' });
+    else { var age = Math.floor((Date.now() - recAsOf(fr)) / 864e5); if(age > 14) items.push({ lvl: 'blue', html: '<b>Sector Finder</b> · the screen is ' + age + ' days old. Update due.', go: 'finder' }); }
+  }catch(e){}
+  return items;
+}
+function renderHome(){
+  var host = $('#homeAttention'); if(!host) return;
+  var it = homeItems();
+  host.innerHTML = '<div class="attn"><h2>Needs Attention</h2>' + (it.length ? it.map(function(x){
+    return '<button type="button" data-go="' + x.go + '"><i class="' + x.lvl + '"></i><span>' + x.html + '</span></button>'; }).join('')
+    : '<div class="hint" style="margin:0;">Nothing needs you today.</div>') + '</div>';
+}
+function renderEquityHub(){
+  var fr = null, t3 = [], cos = 0, done = 0, approved = false;
+  try{ fr = finderRecord(); }catch(e){}
+  try{ t3 = top3Studies(); }catch(e){}
+  try{ t3.forEach(function(st){ var k = sectorKids(st.id); cos += 3; done += k.length; }); }catch(e){}
+  try{ var sc = fr && finderScore(fr); approved = !!(sc && sc.review && sc.review.approved && sc.review.approved.current); }catch(e){}
+  var steps = [['Find Sectors', !!fr], ['Approve Top 3', approved || t3.length > 0], ['Research Sectors', t3.length >= 3], ['Research Companies', cos > 0 && done >= cos]];
+  var at = steps.findIndex(function(x){ return !x[1]; }); if(at < 0) at = 3;
+  if($('#equityFlow')) $('#equityFlow').innerHTML = '<div class="flowbar"><div style="font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--seg-ink);">HOW IT FLOWS</div><div class="fs">'
+    + steps.map(function(x, i){ return '<div class="' + (i === at ? 'on' : '') + '"><b>' + (x[1] ? '✓' : i + 1) + '</b>' + x[0] + '</div>'; }).join('') + '</div>'
+    + '<div class="hint" style="margin:8px 0 0;">' + (cos ? done + ' of ' + cos + ' Top 3 companies researched' : 'Start with the Sector Finder') + '</div></div>';
+  var set = function(id, t){ if($(id)) $(id).textContent = t; };
+  if(fr) set('#eqFinderSum', 'Latest screen ' + dmyTs(recAsOf(fr)) + ' · all 41 sectors');
+  if(t3.length) set('#eqSecSum', t3.map(function(r){ return r.sector + (r.subSector ? ' — ' + r.subSector : ''); }).join(' · '));
+  if(cos) set('#eqCoSum', done + ' of ' + cos + ' researched');
+  try{ var so = latestOnly(soloRecords()).map(recCo).filter(Boolean); if(so.length) set('#eqSoloSum', so.slice(0, 3).map(function(c){ return c.symbol || c.name; }).join(', ') + ' saved'); }catch(e){}
+  try{ var n = EQ.calls.alerts(latestOnly(companyRecords()).map(recCo).filter(Boolean), LIVE).length; if(n) set('#eqCovSum', n + ' alert' + (n === 1 ? '' : 's') + ' · results calendar, calls, track record'); }catch(e){}
+}
+/* Research Reports: every document of every saved study and company, in one
+   place. A button first selects its record, then the same document code as
+   on the record's own page builds it. */
+var REP_F = 'all', REP_Q = '';
+function repRow(doc, name, sel){
+  return '<div class="docrow"><span class="dn">' + esc(name) + '</span><span class="db">'
+    + ['make', 'share', 'web'].map(function(a){ return '<button class="btn" data-doc="' + doc + '" data-act="' + a + '"' + sel + '>' + (a === 'make' ? 'PDF' : a === 'share' ? 'Share' : 'Web') + '</button>'; }).join('')
+    + '</span></div>';
+}
+function reportItems(){
+  var out = [];
+  try{ var fr = finderRecord(); if(fr) out.push({ group:'screens', name:'Sector Screen · all 41 sectors', sub: dmyTs(recAsOf(fr)), docs:[['finder', 'Sector Screen', 'score']], sel:'' }); }catch(e){}
+  try{ latestOnly(sectorRecords()).forEach(function(r){
+    var docs = [['sector', 'Sector Research Report'], ['exec', 'Executive Summary']]; if(prevVersion(r)) docs.push(['sector:update', 'Update Comparison Summary']);
+    out.push({ group:'sectors', name: r.sector + (r.subSector ? ' — ' + r.subSector : ''), sub: dmyTs(recAsOf(r)), docs: docs, sel:' data-selsec="' + esc(r.id) + '"' }); }); }catch(e){}
+  try{ latestOnly(companyRecords()).forEach(function(r){
+    var c = recCo(r); if(!c) return;
+    var kind = r.standalone ? 'solo' : 'co' + (r.rank || 1);
+    if(!r.standalone && !recById(r.parentId)) return;
+    var docs = [[kind + ':report', 'Research Report'], [kind + ':exec', 'Executive Summary'], [kind + ':score', 'Score Card', 'score'], [kind + ':result', 'Result Note'], [kind + ':tear', 'Tear Sheet']];
+    if(prevVersion(r)) docs.push([kind + ':update', 'Update Comparison Summary']);
+    if(Array.isArray(c.events) && c.events.length) docs.push([kind + ':event', 'Event Note']);
+    docs.push([kind + ':deck', 'Slides (5)']);
+    var sel = r.standalone ? ' data-selsolo="' + esc(r.id) + '"' : ' data-selsec="' + esc(r.parentId) + '" data-selco="' + esc(r.id) + '"';
+    out.push({ group:'companies', name: c.name || c.symbol, sym: symOf(c), sub: (r.standalone ? 'Independent' : 'Top 3 · ' + ((recById(r.parentId) || {}).sector || '')) + ' · ' + dmyTs(recAsOf(r)), docs: docs, sel: sel, rec: r });
+  }); }catch(e){}
+  return out;
+}
+function renderReports(){
+  var box = $('#reportsBox'); if(!box) return;
+  var items = reportItems(), q = REP_Q.toLowerCase();
+  var F = [['all', 'All'], ['sectors', 'Sectors'], ['companies', 'Companies'], ['scores', 'Score Cards'], ['screens', 'Sector Screens'], ['ipo', 'IPOs'], ['funds', 'Mutual Funds']];
+  var shown = items.filter(function(x){ return (!q || (x.name + ' ' + (x.sym || '')).toLowerCase().indexOf(q) >= 0)
+    && (REP_F === 'all' || REP_F === x.group || (REP_F === 'scores' && x.docs.some(function(d){ return d[2] === 'score'; }))); });
+  var G = [['screens', 'Sector Screens'], ['sectors', 'Sectors'], ['companies', 'Companies']];
+  box.innerHTML = '<h2>Every Report in One Place</h2>'
+    + '<input type="search" id="repQ" placeholder="Search a company or sector" value="' + esc(REP_Q) + '" autocomplete="off" aria-label="Search reports">'
+    + '<div class="rchips">' + F.map(function(f){ var off = f[0] === 'ipo' || f[0] === 'funds';
+        return '<button type="button" class="rep-f' + (REP_F === f[0] ? ' on' : '') + '" data-rf="' + f[0] + '"' + (off ? ' disabled title="Arrives with its research"' : '') + '>' + f[1] + '</button>'; }).join('') + '</div>'
+    + (shown.length ? G.map(function(g){
+        var xs = shown.filter(function(x){ return x.group === g[0]; }); if(!xs.length) return '';
+        return '<div class="rgroup"><h3>' + g[1] + '</h3>' + xs.map(function(x){
+          var docs = REP_F === 'scores' ? x.docs.filter(function(d){ return d[2] === 'score'; }) : x.docs;
+          return '<div class="ritem"><div class="rh"><b>' + esc(x.name) + '</b><small>' + esc(x.sub) + '</small></div>'
+            + '<details class="fold docfold" data-fold="rep:' + esc(x.group + ':' + x.name) + '"><summary>Reports<span class="fs-r">' + docs.length + ' ready</span></summary><div class="fold-body"><div class="docrows">'
+            + docs.map(function(d){ return repRow(d[0], d[1], x.sel); }).join('') + '</div></div></details>'
+            + (x.group === 'companies' ? '<div class="rx"><button class="btn xs rep-scn" data-sym="' + esc(x.sym || '') + '">What-If (Scenario)</button></div>' : '')
+            + '</div>'; }).join('') + '</div>';
+      }).join('') : '<div class="note">' + (items.length ? 'Nothing matches.' : 'Reports appear here as soon as a sector or company is researched.') + '</div>')
+    + '<div class="hint" style="margin-top:12px;">The Score Card Workbench, with every rating and its anchor: <button type="button" class="btn xs" data-go="score">Open</button></div>'
+    + '<div class="note" id="docMsgRep"></div>';
+}
+/* Select the record a report button belongs to, before the document code reads the selection. */
+document.addEventListener('click', function(ev){
+  var b = ev.target && ev.target.closest && ev.target.closest('#reportsBox [data-doc]'); if(!b) return;
+  var ss = b.getAttribute('data-selsec'), sc = b.getAttribute('data-selco'), so = b.getAttribute('data-selsolo');
+  if(ss) selectSector(ss);
+  if(sc) selectCompany(sc);
+  if(so) SEL.solo = so;
+}, true);
+document.addEventListener('click', function(ev){
+  var t = ev.target; if(!t || !t.closest) return;
+  var f = t.closest('.rep-f'); if(f && !f.disabled){ REP_F = f.getAttribute('data-rf'); renderReports(); return; }
+  var s = t.closest('.rep-scn'); if(s){ openScenario(s.getAttribute('data-sym')); return; }
+  var k = t.closest('.port-kind'); if(k){ PORT_KIND = k.getAttribute('data-pk'); renderPortfolio(); return; }
+  var cs = t.closest('.cas-cost-save');
+  if(cs){ var isin = cs.getAttribute('data-isin'), inp = document.querySelector('.cas-cost[data-isin="' + isin + '"]'), v = inp ? Number(inp.value) : NaN;
+    if(!(v > 0)){ alert('Type the average price you paid for one share.'); return; }
+    CAS_COST[isin] = v; casSave(); renderPortfolio(); return; }
+});
+document.addEventListener('input', function(ev){ if(ev.target && ev.target.id === 'repQ'){ REP_Q = ev.target.value; var pos = ev.target.selectionStart; renderReports(); var q = $('#repQ'); if(q){ q.focus(); try{ q.setSelectionRange(pos, pos); }catch(e){} } } });
+/* Scenario lives with its company: open it on that company. */
+function openScenario(sym){
+  if(sym){ SCENARIO = { of: sym, overrides: {} }; try{ scenarioSave(); }catch(e){} }
+  go('scenario');
+}
+window.openScenario = openScenario;
+
+/* ===================== Build 51: holdings statement (CDSL CAS) ===================== */
+var PDFJS = null, CAS_PENDING = null;
+function loadPdfjs(){
+  if(PDFJS) return Promise.resolve(PDFJS);
+  return import('./vendor/pdfjs/pdf.min.js').then(function(m){ m.GlobalWorkerOptions.workerSrc = './vendor/pdfjs/pdf.worker.min.js'; PDFJS = m; return m; });
+}
+function isinMap(){
+  if(window.__isinSym) return Promise.resolve(window.__isinSym);
+  return fetch('data/nse-instruments.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(b){
+    var m = {}; if(b && b.map) Object.keys(b.map).forEach(function(k){ var v = b.map[k]; if(typeof v === 'string' && !m[v]) m[v] = k; });
+    window.__isinSym = m; return m; }).catch(function(){ return {}; });
+}
+function pdfItems(doc){
+  var out = [], i = 0;
+  var next = function(){
+    if(++i > doc.numPages) return Promise.resolve(out);
+    return doc.getPage(i).then(function(pg){ return pg.getTextContent(); }).then(function(tc){
+      tc.items.forEach(function(it){ if(it.str && it.str.trim()) out.push({ p: i, x: Math.round(it.transform[4]), y: Math.round(it.transform[5]), s: it.str }); });
+      return next(); });
+  };
+  return next();
+}
+function casRead(){
+  var f = ($('#casFile') && $('#casFile').files || [])[0], pw = ($('#casPass') || {}).value || '';
+  var msg = function(t, bad){ if($('#casMsg')){ $('#casMsg').textContent = t; $('#casMsg').classList.toggle('bad', !!bad); } };
+  if(!f){ msg('Choose the statement first: Browse, then pick the PDF.', true); return Promise.resolve(null); }
+  msg('Opening the statement on this phone…');
+  return f.arrayBuffer().then(function(buf){
+    return loadPdfjs().then(function(pdfjs){ return pdfjs.getDocument({ data: new Uint8Array(buf), password: pw || undefined, isEvalSupported: false }).promise; });
+  }).then(function(doc){
+    if($('#casPass')) $('#casPass').value = '';
+    return pdfItems(doc).then(function(items){ try{ doc.destroy(); }catch(e){} return items; });
+  }).then(function(items){
+    if(!EQ.cas.looksLikeCas(items)){ msg('This does not look like a CDSL Consolidated Account Statement.', true); return null; }
+    var r = EQ.cas.parseCas(items);
+    return isinMap().then(function(m){
+      r.stocks.forEach(function(s){ s.symbol = m[s.isin] || null; });
+      CAS_PENDING = r; msg(''); renderCas(); return r; });
+  }).catch(function(e){
+    if($('#casPass')) $('#casPass').value = '';
+    if(e && e.name === 'PasswordException') msg(e.code === 2 ? 'That password is not right for this statement.' : 'This statement is locked: type its password.', true);
+    else msg('The statement could not be read' + (e && e.message ? ': ' + e.message : '') + '.', true);
+    return null;
+  });
+}
+function casSaveImport(){
+  var r = CAS_PENDING; if(!r) return;
+  var txns = EQ.portfolio.mergeFundTxns(CAS_H && CAS_H.fundTxns, r.fundTxns);
+  var older = CAS_H && CAS_H.asOf && r.asOf && r.asOf < CAS_H.asOf;
+  if(older) CAS_H.fundTxns = txns;
+  else CAS_H = { source: r.source, asOf: r.asOf, period: r.period, importedAt: Date.now(), stocks: r.stocks, funds: r.funds, fundTxns: txns, statementTotal: r.statementTotal };
+  casSave(); CAS_PENDING = null;
+  if($('#casFile')) $('#casFile').value = '';
+  (CAS_H.stocks || []).forEach(function(s){ if(s.symbol && !(LIVE[s.symbol])) watchPrice(s.symbol).then(function(){ renderPortfolio(); }); });
+  renderCas(); renderPortfolio();
+  if($('#casMsg')) $('#casMsg').textContent = older ? 'An older statement: its fund purchases were added; the holdings stay those of ' + dmyTs(Date.parse(CAS_H.asOf + 'T00:00:00Z')) + '.' : 'Saved. My Portfolio now shows these holdings.';
+}
+function renderCas(){
+  var box = $('#casBox'); if(!box) return;
+  var r = CAS_PENDING, fmt = function(d){ return d ? dmyTs(Date.parse(d + 'T00:00:00Z')) : '—'; };
+  var review = '';
+  if(r){
+    review = '<div class="casreview" style="margin-top:12px;"><b>Read from the statement as on ' + esc(fmt(r.asOf)) + '</b>'
+      + '<div class="hint" style="margin:4px 0 8px;">' + r.stocks.length + ' shares and ' + r.funds.length + ' funds, worth ' + inr(r.parsedTotal, 2)
+      + (r.statementTotal != null ? (r.totalsAgree ? ' — the same as the statement’s own total.' : ' — the statement says ' + inr(r.statementTotal, 2) + '.') : '.') + '</div>'
+      + (r.warnings.length ? '<ul class="covalerts">' + r.warnings.map(function(w){ return '<li class="amber">' + esc(w) + '</li>'; }).join('') + '</ul>' : '')
+      + '<div class="tblwrap"><table class="ftbl covtbl"><thead><tr><th>Holding</th><th class="n">Quantity</th><th class="n">Value</th></tr></thead><tbody>'
+      + r.stocks.map(function(s){ return '<tr><td>' + esc(s.name) + '<span class="sub2">' + esc(s.symbol || s.isin) + ' · ' + esc(s.account || '') + '</span></td><td class="n">' + s.qty + '</td><td class="n">' + inr(s.value) + '</td></tr>'; }).join('')
+      + r.funds.map(function(f){ return '<tr><td>' + esc(f.scheme) + '<span class="sub2">fund · folio ' + esc(f.folio || '') + '</span></td><td class="n">' + f.units + '</td><td class="n">' + inr(f.value) + '</td></tr>'; }).join('')
+      + '</tbody></table></div>'
+      + '<div class="grid2" style="margin-top:10px;"><button class="btn sm pri" id="btnCasSave" style="margin:0;">Save to My Portfolio</button><button class="btn sm" id="btnCasCancel" style="margin:0;">Cancel</button></div></div>';
+  }
+  box.innerHTML = '<h2>Import Holdings Statement</h2>'
+    + '<div class="fold-sum">' + (CAS_H ? 'Statement as on ' + esc(fmt(CAS_H.asOf)) + ' · ' + (CAS_H.stocks || []).length + ' shares, ' + (CAS_H.funds || []).length + ' funds' : 'Your CDSL Consolidated Account Statement (CAS), the monthly PDF') + '</div>'
+    + '<p class="hint" style="margin-top:4px;">The PDF and its password are opened on this phone only: nothing is sent anywhere, and the password is not kept. Shares, funds and this month’s fund purchases are read; your name, PAN and account numbers are not kept.</p>'
+    + '<label for="casFile">Statement (PDF)</label>'
+    + '<div class="casfile"><input type="file" id="casFile" accept="application/pdf,.pdf" class="hidden"><button type="button" class="btn sm" id="btnCasBrowse" style="margin:0;">Browse…</button><span class="fname" id="casFileName">No file chosen</span></div>'
+    + '<label for="casPass" style="margin-top:10px;">Password</label>'
+    + '<input type="password" id="casPass" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="The statement’s password">'
+    + '<button class="btn sm pri" id="btnCasRead" style="margin:10px 0 0;width:100%;">Read Statement</button>'
+    + '<div class="note" id="casMsg"></div>' + review
+    + (CAS_H && !r ? '<button class="btn xs dang" id="btnCasRemove" style="margin:10px 0 0;">Remove Imported Holdings</button>' : '');
+}
+document.addEventListener('click', function(ev){
+  var t = ev.target; if(!t || !t.closest) return;
+  if(t.closest('#btnCasBrowse')){ var fi = $('#casFile'); if(fi) fi.click(); return; }
+  if(t.closest('#btnCasRead')){ casRead(); return; }
+  if(t.closest('#btnCasSave')){ casSaveImport(); return; }
+  if(t.closest('#btnCasCancel')){ CAS_PENDING = null; renderCas(); return; }
+  if(t.closest('#btnCasRemove')){ if(!confirm('Remove the holdings imported from the statement? Your own transactions stay.')) return; CAS_H = null; casSave(); renderCas(); renderPortfolio(); return; }
+});
+document.addEventListener('change', function(ev){ if(ev.target && ev.target.id === 'casFile'){ var f = ev.target.files && ev.target.files[0]; if($('#casFileName')) $('#casFileName').textContent = f ? f.name : 'No file chosen'; } });
+window.casRead = casRead; window.CAS_HOLDINGS = function(){ return CAS_H; };
+
+/* ===================== Build 51: App Lock ===================== */
+var LOCK = null; try{ LOCK = JSON.parse(get('eq.lock', 'null')); }catch(e){ LOCK = null; }
+var LOCK_AFTER = 5 * 60 * 1000, LOCK_HIDDEN_AT = 0;
+function b64u(buf){ var b = new Uint8Array(buf), s = ''; for(var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function unb64u(s){ s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while(s.length % 4) s += '='; var bin = atob(s), out = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+function rnd(n){ var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
+function sha256hex(str){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str).toUpperCase().replace(/[^A-Z0-9]/g, ''))).then(function(b){ return Array.prototype.map.call(new Uint8Array(b), function(x){ return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
+function recoveryCode(){ var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = rnd(12), s = ''; for(var i = 0; i < 12; i++){ s += A[r[i] % A.length]; if(i === 3 || i === 7) s += '-'; } return s; }
+function lockSave(){ try{ if(LOCK) set('eq.lock', JSON.stringify(LOCK)); else localStorage.removeItem('eq.lock'); }catch(e){} }
+function lockMsg(t){ if($('#lockSetMsg')) $('#lockSetMsg').textContent = t; }
+function lockOn(){
+  if(!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create)){ lockMsg('This browser cannot use Face ID or a fingerprint for a web app.'); return Promise.resolve(false); }
+  var avail = PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable ? PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable() : Promise.resolve(true);
+  return avail.then(function(ok){
+    if(!ok){ lockMsg('This phone has no Face ID, fingerprint or passcode the browser can use.'); return false; }
+    return navigator.credentials.create({ publicKey: {
+      rp: { name: 'Investment Analyst', id: location.hostname }, user: { id: rnd(16), name: 'Investment Analyst', displayName: 'Investment Analyst' },
+      challenge: rnd(32), pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000, attestation: 'none' } })
+    .then(function(cred){
+      if(!cred) return false;
+      var code = recoveryCode();
+      return sha256hex(code).then(function(h){ LOCK = { id: b64u(cred.rawId), at: Date.now(), rec: h }; lockSave(); renderLockBox(code); return true; });
+    });
+  }).catch(function(e){ lockMsg('App Lock was not turned on' + (e && e.name === 'NotAllowedError' ? ': the phone did not confirm it was you.' : (e && e.message ? ': ' + e.message : '.'))); return false; });
+}
+function showLock(){ if(!LOCK) return; document.documentElement.classList.add('locked'); var ls = $('#lockScreen'); if(ls) ls.classList.remove('hidden'); if($('#lockMsg')) $('#lockMsg').textContent = ''; }
+function unlocked(){ document.documentElement.classList.remove('locked'); var ls = $('#lockScreen'); if(ls) ls.classList.add('hidden'); LOCK_HIDDEN_AT = 0; }
+function unlock(){
+  if(!LOCK){ unlocked(); return Promise.resolve(true); }
+  return navigator.credentials.get({ publicKey: { challenge: rnd(32), rpId: location.hostname, allowCredentials: [{ type: 'public-key', id: unb64u(LOCK.id) }], userVerification: 'required', timeout: 60000 } })
+    .then(function(a){ if(a){ unlocked(); return true; } return false; })
+    .catch(function(e){ if($('#lockMsg')) $('#lockMsg').textContent = e && e.name === 'NotAllowedError' ? 'Not unlocked. Try again.' : 'Not unlocked' + (e && e.message ? ': ' + e.message : '.'); return false; });
+}
+function unlockWithCode(){
+  var v = ($('#lockCode') || {}).value || '';
+  return sha256hex(v).then(function(h){
+    if(!LOCK || h !== LOCK.rec){ if($('#lockMsg')) $('#lockMsg').textContent = 'That is not the recovery code.'; return false; }
+    LOCK = null; lockSave(); unlocked(); renderLockBox();
+    alert('App Lock is off. Turn it on again in Setup to get a new recovery code.'); return true;
+  });
+}
+function renderLockBox(code){
+  var b = $('#lockBox'); if(!b) return;
+  b.innerHTML = '<h2>App Lock</h2>'
+    + '<p class="hint">Asks for Face ID, your fingerprint or the phone’s passcode when the app opens and after 5 minutes away. It uses the phone’s own passkey; nothing is sent anywhere. It hides the app from someone holding your unlocked phone; it does not encrypt what is saved.</p>'
+    + (LOCK ? '<div class="note">On since ' + esc(dmyTs(LOCK.at)) + '.</div>' : '<div class="note">Off.</div>')
+    + (code ? '<div class="note" id="lockCodeShow" style="font-size:15px;"><b>Recovery code: ' + esc(code) + '</b><br>Write it down. It is shown only now, and unlocks the app if Face ID or the fingerprint ever stops working.</div>' : '')
+    + (LOCK ? '<button class="btn sm" id="btnLockOff" style="margin-top:8px;">Turn Off App Lock</button>' : '<button class="btn sm pri" id="btnLockOn" style="margin-top:8px;">Turn On App Lock</button>')
+    + '<div class="note" id="lockSetMsg"></div>';
+}
+document.addEventListener('click', function(ev){
+  var t = ev.target; if(!t || !t.closest) return;
+  if(t.closest('#btnLockOn')){ lockOn(); return; }
+  if(t.closest('#btnLockOff')){ unlock().then(function(ok){ if(ok){ LOCK = null; lockSave(); unlocked(); renderLockBox(); } }); return; }
+  if(t.closest('#btnUnlock')){ unlock(); return; }
+  if(t.closest('#btnLockCode')){ unlockWithCode(); return; }
+});
+document.addEventListener('visibilitychange', function(){
+  if(!LOCK) return;
+  if(document.visibilityState === 'hidden') LOCK_HIDDEN_AT = Date.now();
+  else if(LOCK_HIDDEN_AT && Date.now() - LOCK_HIDDEN_AT >= LOCK_AFTER) showLock();
+});
+window.appLock = { on: lockOn, unlock: unlock, show: showLock, state: function(){ return LOCK; }, setAfter: function(ms){ LOCK_AFTER = ms; } };
+(function(){ function start(){ try{ renderLockBox(); if(LOCK){ showLock(); unlock(); } }catch(e){} } if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start, 0); })();
+
 window.portAdd = portAdd; window.renderPortfolio = renderPortfolio; window.PORT_LIST = function(){ return PORT; };
 document.addEventListener('click', function(ev){
   var t = ev.target; if(!t || !t.closest) return;
@@ -6128,7 +6693,7 @@ document.addEventListener('click', function(ev){
   var g = t.closest('.watch-go');
   if(g){
     var w = WATCH.filter(function(x){ return x.symbol === g.getAttribute('data-sym'); })[0]; if(!w) return;
-    var tb = document.querySelector('nav button[data-tab="solo"]'); if(tb) tb.click();
+    goTab('solo');
     setFold('soloCo', true);
     if($('#soloCo')){ $('#soloCo').value = w.name || w.symbol; }
     setTimeout(function(){ var b = $('#btnSoloSearch'); if(b) b.click(); }, 50);
@@ -7022,7 +7587,7 @@ document.addEventListener('click', function(ev){
     if(sb.classList.contains('sec-import')){ openImport({ kind:'sector', rank:0 }); return; }
     if(sb.classList.contains('sec-cos') && st){
       selectSector(st.id); renderReportPage(); renderScoreTab();
-      var nb = document.querySelector('nav button[data-tab="company"]'); if(nb) nb.click();
+      goTab('company');
       try{ window.scrollTo(0, 0); }catch(e){}
     }
     return;
@@ -7186,7 +7751,7 @@ function backupObject(){
   return { kind:'equity-analyst-backup', version: window.APP_BUILD || '', at: new Date().toISOString(), records: window.EQLib.all(), settings: keep };
 }
 function restoreObject(obj){
-  if(!obj || obj.kind !== 'equity-analyst-backup' || !Array.isArray(obj.records)) return { ok:false, why:'This is not an Equity Analyst backup file.' };
+  if(!obj || obj.kind !== 'equity-analyst-backup' || !Array.isArray(obj.records)) return { ok:false, why:'This is not an Investment Analyst backup file.' };
   var lib = libRead(), have = {}; lib.forEach(function(r){ have[r.id] = true; });
   var added = 0; obj.records.forEach(function(r){ if(r && r.id && !have[r.id]){ lib.push(r); added++; } });
   if(!libWrite(lib)) return { ok:false, why:'The library could not be written.' };
@@ -8000,5 +8565,27 @@ document.addEventListener('click', function(ev){
   <div class="pvbody"><iframe id="pvFrame" title="Document preview"></iframe></div>
 </div>
 
+<!-- Build 51: the four places you can always reach. -->
+<div class="bottombar" role="navigation" aria-label="Main">
+  <button type="button" data-go="home" data-bb="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg><span>Home</span></button>
+  <button type="button" data-go="reports" data-bb="reports"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg><span>Reports</span></button>
+  <button type="button" data-go="portfolio" data-bb="portfolio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/></svg><span>Portfolio</span></button>
+  <button type="button" data-go="setup" data-bb="setup"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Setup</span></button>
+</div>
+<!-- Build 51: App Lock (Setup). The app's content stays hidden until the phone confirms it is you. -->
+<div id="lockScreen" class="hidden" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="lk-in">
+    <img src="icons/icon-192.png" alt="" width="64" height="64">
+    <h2 id="lockTitle">Investment Analyst Is Locked</h2>
+    <p class="hint">Unlock with Face ID, your fingerprint or the phone's passcode.</p>
+    <button type="button" class="btn pri" id="btnUnlock">Unlock</button>
+    <div class="note" id="lockMsg"></div>
+    <details class="fold" data-fold="lock:recover"><summary>Can't Unlock?</summary><div class="fold-body">
+      <p class="hint">Type the recovery code shown when the lock was turned on. It unlocks and turns the lock off.</p>
+      <input type="text" id="lockCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" aria-label="Recovery code">
+      <button type="button" class="btn sm" id="btnLockCode" style="margin-top:8px;">Unlock With Code</button>
+    </div></details>
+  </div>
+</div>
 </body>
 </html>

@@ -28,7 +28,7 @@ export function companyWorkbook(c, { unit = 'INR crore', asOf = new Date() } = {
   const sc = arr(v.scenarios).filter((x) => x && isNum(x.fairValue));
   const sum = [
     [B(name + ' (' + S(c.symbol) + ')')],
-    [NOTE('Equity Analyst model export · ' + asOf.toISOString().slice(0, 10) + ' · money in ' + unit + ', per-share figures in ₹')],
+    [NOTE('Investment Analyst model export · ' + asOf.toISOString().slice(0, 10) + ' · money in ' + unit + ', per-share figures in ₹')],
     [],
     ['Price (₹)', price != null ? { v: price, s: 'n' } : null, NOTE(S(v.priceAsOf))],
     [],

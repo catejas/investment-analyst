@@ -264,7 +264,7 @@ export function icsOf(rows, { now = new Date() } = {}) {
   const esc = (s) => S(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
   const day = (iso) => iso.replace(/-/g, '');
   const next = (iso) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10).replace(/-/g, ''); };
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Equity Analyst//Results calendar//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Investment Analyst//Results calendar//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
   for (const r of arr(rows).filter((x) => x.days >= 0)) {
     lines.push('BEGIN:VEVENT', 'UID:' + r.symbol + '-' + day(r.date) + '@equity-analyst', 'DTSTAMP:' + stamp,
       'DTSTART;VALUE=DATE:' + day(r.date), 'DTEND;VALUE=DATE:' + next(r.date),

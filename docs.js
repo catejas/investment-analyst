@@ -120,7 +120,7 @@ function shareTitle(p, kind){
     var c = p.report.full[companyIndexFor(p, kind)];
     if(c) return EQDocs.S(c.name || c.symbol);
   }
-  return EQDocs.S((p.meta && (p.meta.sector || p.meta.company)) || 'Equity Analyst');
+  return EQDocs.S((p.meta && (p.meta.sector || p.meta.company)) || 'Investment Analyst');
 }
 function companyIndexFor(p, kind){
   if(kind === 'solo' || kind === 'update') return (p && p.companyIndex) || 0;
