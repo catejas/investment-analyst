@@ -86,7 +86,7 @@ const dip = steady.map(([t, v]) => [t, t > end - 400 * F.DAY && t < end - 200 * 
 ok('a 30% fall is seen as -30%', near(F.schemeMetrics(dip).fall3y, -30, 0.5), F.schemeMetrics(dip).fall3y);
 const young = steady.filter(([t]) => t > end - 500 * F.DAY);
 const my = F.schemeMetrics(young);
-ok('a scheme under three years old has no 3- or 5-year return', my.r1y != null && my.r3y == null && my.r5y == null && my.roll3y == null);
+ok('a scheme under three years old has no 3- or 5-year return, and no risk or fall figures set beside older funds', my.r1y != null && my.r3y == null && my.r5y == null && my.roll3y == null && my.vol == null && my.fall3y == null && my.roll1y == null);
 ok('mfapi.in’s newest-first dd-mm-yyyy NAVs read', F.seriesOf([{ date: '11-12-2026', nav: '110.0' }, { date: '10-12-2026', nav: '100.0' }]).map((p) => p[1]).join(',') === '100,110');
 
 console.log('\nA fund against its scheme type');
@@ -100,6 +100,8 @@ ok('one that moves half as much again: beta 1.5', near(lev.beta, 1.5, 0.02), lev
 const ahead = F.versusType(wk(0.003, 157, wave), idx);
 ok('one that adds 0.1% a week: positive alpha, ahead of its type in every rolling year', ahead.alpha > 4 && ahead.beatType === 100, JSON.stringify(ahead));
 
+const youngAgainst = F.versusType(wk(0.003, 80, wave), idx);
+ok('a fund younger than its type is still measured against it, on the weeks it has', youngAgainst && youngAgainst.beta != null && youngAgainst.alpha > 0, JSON.stringify(youngAgainst));
 console.log('\nRanking the scheme types');
 const mk = (key, group, r, sharpe, fall, pos) => ({ key, name: key, group, stats: { direct: { schemes: 10, r6m: { median: r / 2 }, r1y: { median: r }, r3y: { median: r }, r5y: { median: r }, sharpe, sortino: sharpe, fall3y: fall, vol: -fall / 2, roll1yPos: pos, roll1yMin: r - 20, roll3yMin: r - 5 } } });
 const types = [mk('small-cap', 'equity', 24, 1.1, -25, 80), mk('mid-cap', 'equity', 22, 1.2, -20, 85), mk('large-cap', 'equity', 14, 0.9, -15, 90), mk('liquid', 'debt', 7, 0.3, 0, 100), mk('gilt', 'debt', 8, 0.2, -3, 95), mk('value', 'equity', 20, 1.0, -22, 82)];

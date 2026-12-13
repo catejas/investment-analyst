@@ -241,17 +241,20 @@ export function schemeMetrics(data, opts = {}) {
   const m = { asOf: new Date(end).toISOString().slice(0, 10), first: new Date(s[0][0]).toISOString().slice(0, 10), nav: s[s.length - 1][1] };
   for (const [k, , mo] of PERIODS) m[k] = periodReturn(s, mo);
   m.r1m = periodReturn(s, 1); m.r3m = periodReturn(s, 3);
+  /* Risk, falls and consistency need the full three years, so a young fund's
+     short, often kinder, history is not set beside older funds' figures. */
+  const has3 = s[0][0] <= monthsBack(end, 36) + 7 * DAY, has5 = s[0][0] <= monthsBack(end, 60) + 7 * DAY;
   const w3 = weekly(s, monthsBack(end, 36));
   const wr = []; for (let i = 1; i < w3.length; i++) wr.push(Math.log(w3[i][1] / w3[i - 1][1]));
-  if (wr.length >= 52) {
+  if (has3 && wr.length >= 52) {
     const v = sd(wr) * Math.sqrt(52) * 100, dn = wr.filter((x) => x < 0), dd = Math.sqrt(dn.reduce((x, y) => x + y * y, 0) / wr.length) * Math.sqrt(52) * 100;
     const ann = m.r3y != null ? m.r3y : (Math.exp(mean(wr) * 52) - 1) * 100;
     m.vol = r2(v); m.downDev = r2(dd);
     m.sharpe = v > 0 ? r2((ann - rf) / v) : null; m.sortino = dd > 0 ? r2((ann - rf) / dd) : null;
   }
-  m.fall3y = maxFall(s, monthsBack(end, 36)); m.fall5y = s[0][0] <= monthsBack(end, 60) + 7 * DAY ? maxFall(s, monthsBack(end, 60)) : null;
-  m.roll1y = rollStats(rolling(s, 12, 36), rf);
-  m.roll3y = s[0][0] <= monthsBack(end, 60) + 7 * DAY ? rollStats(rolling(s, 36, 24), rf) : null;
+  m.fall3y = has3 ? maxFall(s, monthsBack(end, 36)) : null; m.fall5y = has5 ? maxFall(s, monthsBack(end, 60)) : null;
+  m.roll1y = has3 ? rollStats(rolling(s, 12, 36), rf) : null;
+  m.roll3y = has5 ? rollStats(rolling(s, 36, 24), rf) : null;
   m.monthly = monthly(s, 60);
   m.weekly = w3.map((p) => +p[1].toFixed(4));   // kept only while the job works; see stripWorking
   m.weekEnd = end;
@@ -260,20 +263,24 @@ export function schemeMetrics(data, opts = {}) {
 
 /* ---------------- a scheme type: its own average, and each fund against it ---------------- */
 
-/* The scheme type's average: the mean weekly return of its Direct schemes. */
+/* The scheme type's average: the mean weekly return of its Direct schemes.
+   Every weekly series ends on the same last NAV, so they are aligned on the
+   most recent week; a young scheme counts from its first week. */
 export function typeIndex(list) {
-  const n = Math.max(0, ...list.map((x) => (x.m && x.m.weekly ? x.m.weekly.length : 0)));
+  const W = list.map((x) => x.m && x.m.weekly).filter((w) => w && w.length > 1);
+  const n = Math.max(0, ...W.map((w) => w.length));
   if (n < 2) return null;
   const rets = [];
   for (let i = 1; i < n; i++) {
     const r = [];
-    for (const x of list) { const w = x.m && x.m.weekly; if (!w || w.length !== n) continue; r.push(w[i] / w[i - 1] - 1); }
+    for (const w of W) { const off = n - w.length; if (i - 1 >= off) r.push(w[i - off] / w[i - off - 1] - 1); }
     rets.push(r.length ? mean(r) : 0);
   }
   return rets;
 }
-export function versusType(weeklyNav, idx, rf = RF) {
-  if (!weeklyNav || !idx || weeklyNav.length !== idx.length + 1) return null;
+export function versusType(weeklyNav, idxAll, rf = RF) {
+  if (!weeklyNav || !idxAll || weeklyNav.length < 53 || weeklyNav.length - 1 > idxAll.length) return null;
+  const idx = idxAll.slice(idxAll.length - (weeklyNav.length - 1));
   const f = []; for (let i = 1; i < weeklyNav.length; i++) f.push(weeklyNav[i] / weeklyNav[i - 1] - 1);
   const mf = mean(f), mi = mean(idx);
   let cov = 0, vi = 0; for (let i = 0; i < f.length; i++) { cov += (f[i] - mf) * (idx[i] - mi); vi += (idx[i] - mi) * (idx[i] - mi); }
