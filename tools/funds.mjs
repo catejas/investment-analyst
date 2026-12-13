@@ -58,7 +58,14 @@ const isoDaysAgo = (d) => new Date(Date.now() - d * F.DAY).toISOString().slice(0
 
 const t0 = Date.now();
 console.log('Mutual fund study: ' + MODE + ', groups ' + GROUPS.join(', ') + (LIMIT ? ', ' + LIMIT + ' a type' : ''));
-const all = F.parseNavAll(await get(NAVALL));
+const RAW = await get(NAVALL);
+if (MODE === 'probe') {
+  const L = RAW.split(/\r?\n/);
+  console.log('--- NAVAll.txt, first 12 lines ---'); L.slice(0, 12).forEach((x) => console.log('| ' + x));
+  console.log('--- lines without ";" (headings), first 40 ---'); L.filter((x) => x.trim() && !x.includes(';')).slice(0, 40).forEach((x) => console.log('| ' + x));
+  console.log('--- lines with "Small Cap", first 8 ---'); L.filter((x) => /small cap/i.test(x)).slice(0, 8).forEach((x) => console.log('| ' + x));
+}
+const all = F.parseNavAll(RAW);
 const study = F.studySchemes(all).filter((s) => GROUPS.includes(s.group));
 const types = F.categoriesOf(study);
 console.log(`NAVAll.txt: ${all.length} lines read, ${study.length} schemes in the study across ${types.length} scheme types`);
