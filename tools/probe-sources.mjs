@@ -2,7 +2,7 @@
  * our own User-Agent, no browser disguise, and a path is fetched only when the
  * site's robots.txt allows it. Prints one line per source. Run by the
  * "Filed results" workflow with mode=probe. */
-const UA = 'EquityAnalyst/1.0 (academic research tool; +https://github.com/catejas/equity-analyst)';
+const UA = 'InvestmentAnalyst/1.0 (academic research tool; +https://github.com/catejas/investment-analyst)';
 const T = 20000;
 const get = async (url, accept = '*/*') => {
   const t0 = Date.now();

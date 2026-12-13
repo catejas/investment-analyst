@@ -42,7 +42,7 @@ const a1 = await cl.get('https://ok.example/page'), a2 = await cl.get('https://o
 ok('robots.txt read once per site; a disallowed path is not fetched', a1.status === 200 && a2.status === 'robots' && calls.filter((u) => u.includes('ok.example/robots.txt')).length === 1 && !calls.includes('https://ok.example/private/x'));
 await cl.get('https://slow.example/a'); await cl.get('https://slow.example/b'); const a5 = await cl.get('https://slow.example/c');
 ok('a site that times out twice is not asked again this run', a5.status === 'skipped' && calls.filter((u) => u.startsWith('https://slow.example/') && !u.endsWith('robots.txt')).length === 2);
-ok('it says who it is (no browser disguise)', /^EquityAnalyst\//.test(S.UA) && !/Mozilla|Chrome|Safari/.test(S.UA));
+ok('it says who it is (no browser disguise)', /^InvestmentAnalyst\//.test(S.UA) && !/Mozilla|Chrome|Safari/.test(S.UA));
 const jobSrc = fs.readFileSync(ROOT + '/tools/fetch-filings.mjs', 'utf8');
 ok('the NSE part of the job uses the same identity', /const UA = SOURCES_UA/.test(jobSrc) && !/Chrome\/1\d\d/.test(jobSrc));
 

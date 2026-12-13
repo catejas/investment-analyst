@@ -1,4 +1,8 @@
-# Equity Analyst
+# Investment Analyst
+
+Formerly Equity Analyst. One app for equity research, with IPO research and
+mutual fund research joining in the next stages.
+
 
 Institutional-grade research on the Indian listed universe, by sector or by
 company. A progressive web app: static files, no build step, no server, no
@@ -65,10 +69,10 @@ release. `docs/` is the project record.
 
 ## Hosting on GitHub Pages
 
-Create a repository named `equity-analyst`, upload the contents of this folder
+Create a repository named `investment-analyst`, upload the contents of this folder
 to the root so `index.html` sits at the top level, then set Pages to deploy from
 `main` at `/root`. Every path is relative, so it works under the
-`/equity-analyst/` sub-path with no change.
+`/investment-analyst/` sub-path with no change.
 
 ## On the phone
 

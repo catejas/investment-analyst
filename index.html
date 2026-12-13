@@ -1243,7 +1243,7 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
     <button class="btn sm" id="btnFetchStatus" style="margin:0;">Refresh status</button></div>
     <details class="fdet" style="margin-top:8px;"><summary>Let Fetch Now Start The Job From This Phone</summary>
       <p class="hint">Once, on github.com: Settings → Developer settings → Fine-grained tokens → Generate. Repository access:
-      only <b>catejas/equity-analyst</b>; permission <b>Actions: Read and write</b>; nothing else. Paste it here. It is kept
+      only <b class="gh-repo-name">catejas/investment-analyst</b>; permission <b>Actions: Read and write</b>; nothing else. Paste it here. It is kept
       on this device only and sent only to GitHub. Without it, Fetch now opens the Actions page for you to press Run workflow.</p>
       <input type="password" id="ghTokenInput" placeholder="github_pat_…" autocomplete="off" style="width:100%;">
       <div class="grid2" style="margin-top:6px;"><button class="btn xs" id="btnGhSave" style="margin:0;">Save token</button>
@@ -7830,7 +7830,11 @@ window.applyFiledText = applyFiledText;
 /* Build 42: the company's filed results, fetched from NSE by the repository's
    weekly job into data/filings/<SYMBOL>.json — read from this site, or from
    the repository itself when the app is served elsewhere. */
-var FILINGS_BASES = ['./data/filings/', 'https://raw.githubusercontent.com/catejas/equity-analyst/main/data/filings/'];
+/* The repository is named from the site's own address, so the app works under
+   catejas/equity-analyst and, after the rename, catejas/investment-analyst. */
+var GH_REPO = (function(){ var m = /^\/([A-Za-z0-9._-]+)\//.exec(location.pathname || ''); return (location.hostname === 'catejas.github.io' && m) ? 'catejas/' + m[1] : 'catejas/investment-analyst'; })();
+var FILINGS_BASES = ['./data/filings/', 'https://raw.githubusercontent.com/' + GH_REPO + '/main/data/filings/'];
+document.addEventListener('DOMContentLoaded', function(){ Array.prototype.forEach.call(document.querySelectorAll('.gh-repo-name'), function(e){ e.textContent = GH_REPO; }); });
 /* Build 46: one company's file from the filings job: NSE's filing (which wins)
    and the published statements (a cross-check, never written over the
    research). opts.silent: no alerts, for the automatic check. */
@@ -7903,7 +7907,7 @@ function getFiled(id, opts){
   });
 }
 /* Build 46: the filings job, from the app. */
-var GH_REPO = 'catejas/equity-analyst', GH_WORKFLOW = 'filings.yml';
+var GH_WORKFLOW = 'filings.yml';
 function ghToken(){ return get('eq.ghToken', '') || ''; }
 function allSymbols(){
   var seen = {}; companyRecords().forEach(function(r){ var s = symOf(recCo(r)); if(s) seen[s] = 1; });

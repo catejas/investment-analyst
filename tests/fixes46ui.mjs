@@ -92,7 +92,7 @@ alerts.length = 0;
 await p.evaluate(() => { window.__opened = []; });
 await p.click('#btnFetchNow'); await p.waitForTimeout(500);
 const op = await p.evaluate(() => window.__opened.slice());
-ok('Fetch now without a token: opens the workflow page, with the symbols copied', op.some((u) => /github\.com\/catejas\/equity-analyst\/actions\/workflows\/filings\.yml/.test(u)) && /BEL/.test(alerts.join(' ')));
+ok('Fetch now without a token: opens the workflow page, with the symbols copied', op.some((u) => /github\.com\/catejas\/(equity|investment)-analyst\/actions\/workflows\/filings\.yml/.test(u)) && /BEL/.test(alerts.join(' ')));
 let dispatched = null;
 await p.route('https://api.github.com/**', async (r) => { dispatched = { url: r.request().url(), auth: r.request().headers()['authorization'], body: r.request().postData() }; await r.fulfill({ status: 204, body: '' }); });
 await p.evaluate(() => { document.getElementById('ghTokenInput').closest('details').open = true; });

@@ -23,7 +23,7 @@
  * These are aggregators, not the company's filing. The app shows them beside
  * the research as a cross-check; only an exchange filing replaces a figure. */
 
-export const UA = 'EquityAnalyst/1.0 (academic research tool; +https://github.com/catejas/equity-analyst)';
+export const UA = 'InvestmentAnalyst/1.0 (academic research tool; +https://github.com/catejas/investment-analyst)';
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
