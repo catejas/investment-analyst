@@ -70,11 +70,19 @@ export function amcShort(amc) {
   return String(amc || '').replace(/\s*Mutual Fund\s*$/i, '').replace(/\s+Asset Management.*$/i, '').trim();
 }
 
+/* AMFI's layout since 2026: Code;ISIN;ISIN;Scheme Name;Plan;Option;NAV;Date.
+   Earlier: Code;ISIN;ISIN;Scheme Name;NAV;Date, with plan and option in the
+   name. The header line says which. */
 export function parseNavAll(text) {
-  const out = []; let cat = null, amc = '';
+  const out = []; let cat = null, amc = '', cols = { name: 3, plan: -1, option: -1, nav: 4, date: 5 };
   for (const raw of String(text || '').split(/\r?\n/)) {
     const line = raw.trim(); if (!line) continue;
-    if (/^Scheme Code;/i.test(line)) continue;
+    if (/^Scheme Code;/i.test(line)) {
+      const h = line.split(';').map((x) => x.trim().toLowerCase());
+      const at = (rx) => h.findIndex((x) => rx.test(x));
+      cols = { name: at(/^scheme name/), plan: at(/^plan$/), option: at(/^option$/), nav: at(/net asset value/), date: at(/^date$/) };
+      continue;
+    }
     if (!line.includes(';')) {
       const c = categoryOf(line);
       if (c) { cat = c; amc = ''; } else amc = line;
@@ -82,16 +90,26 @@ export function parseNavAll(text) {
     }
     const f = line.split(';');
     if (f.length < 6 || !cat) continue;
-    const nav = parseFloat(f[4]); const name = f[3].trim();
-    out.push({ code: f[0].trim(), isin: (f[1] || '').trim(), name, nav: isFinite(nav) ? nav : null, date: f[5].trim(),
+    const nav = parseFloat(f[cols.nav]), name = (f[cols.name] || '').trim();
+    const plan = cols.plan >= 0 ? (f[cols.plan] || '').trim() : '', option = cols.option >= 0 ? (f[cols.option] || '').trim() : '';
+    out.push({ code: f[0].trim(), isin: (f[1] || '').trim(), name: [name, plan, option].filter(Boolean).join(' - '), base: name, planText: plan, option,
+      nav: isFinite(nav) ? nav : null, date: (f[cols.date] || '').trim(),
       amc: amc, house: amcShort(amc), cat: cat.key, catName: cat.name, group: cat.group, open: cat.open, amfi: cat.amfi });
   }
   return out;
 }
 /* The schemes the study covers: open-ended, growth option, in a group. */
 export function studySchemes(rows) {
-  return rows.filter((r) => r.open && r.group && isGrowth(r.name, r.group))
-    .map((r) => ({ ...r, plan: planOf(r.name), pair: pairKey(r.name) }));
+  return rows.filter((r) => r.open && r.group && (r.option ? isGrowth(r.option, r.group) || (r.group === 'index' && !r.option.trim()) : isGrowth(r.name, r.group)))
+    .map((r) => ({ ...r, plan: r.planText ? planOf(r.planText) : (r.group === 'index' && /\bETF\b|exchange traded/i.test(r.name) && !/regular/i.test(r.name) ? 'direct' : planOf(r.name)), pair: pairKey(r.base || r.name) }));
+}
+/* One scheme listed under two codes in the same plan (a lock-in or segregated
+   variant): keep the one with the longest history. */
+export function dedupe(list) {
+  const by = new Map();
+  for (const s of list) { const k = s.house + '|' + s.pair + '|' + s.plan; const o = by.get(k);
+    if (!o || (s.m && (!o.m || s.m.first < o.m.first))) by.set(k, s); }
+  return [...by.values()];
 }
 export function categoriesOf(rows) {
   const m = new Map();

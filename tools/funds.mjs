@@ -101,7 +101,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const index = { schema: 'investment-analyst/funds-1', asOf: new Date(latest).toISOString().slice(0, 10), made: new Date().toISOString(), rf: F.RF,
   sources: ['AMFI NAVAll.txt (scheme list and categories)', 'mfapi.in (NAV history)'], schemes: 0, types: [] };
 for (const t of types) {
-  const L = work.filter((s) => s.cat === t.key && s.m);
+  const L = F.dedupe(work.filter((s) => s.cat === t.key && s.m));
   if (!L.length) continue;
   const idx = F.typeIndex(L.filter((s) => s.plan === 'direct'));
   for (const s of L) s.m.vs = F.versusType(s.m.weekly, idx);

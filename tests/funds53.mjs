@@ -41,9 +41,22 @@ TEST Alpha Mutual Fund
 `;
 const rows = F.parseNavAll(NAVALL), study = F.studySchemes(rows);
 ok('every scheme line read, with its fund house and SEBI category', rows.length === 7 && rows[0].house === 'TEST Alpha' && rows[0].catName === 'Small Cap' && rows[0].group === 'equity');
-ok('the study keeps open-ended growth options only: no IDCW, no close-ended', study.map((s) => s.code).join(',') === '900001,900002,900004,900010,900020');
+ok('the study keeps open-ended growth options only: no IDCW, no close-ended', study.map((s) => s.code).join(',') === '900001,900002,900004,900010,900020' && study[4].plan === 'direct');
 ok('Direct and Regular told apart, and paired', study[0].plan === 'direct' && study[1].plan === 'regular' && study[0].pair === study[1].pair);
 ok('scheme types grouped: Small Cap (equity), Balanced Advantage (hybrid), ETFs (index)', F.categoriesOf(study).map((t) => t.name + ':' + t.group).join('|') === 'Small Cap:equity|Balanced Advantage:hybrid|ETFs:index');
+const NEW = `Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;Plan;Option;Net Asset Value;Date
+Open Ended Schemes(Equity Scheme - Small Cap Fund)
+TEST Gamma Mutual Fund
+910001;INF000G01001;-;TEST Gamma Small Cap Fund;Direct Plan;Growth;12.3310;11-Dec-2026
+910002;INF000G01002;-;TEST Gamma Small Cap Fund;Regular Plan;GROWTH;12.2100;11-Dec-2026
+910003;INF000G01003;-;TEST Gamma Small Cap Fund;Direct Plan;IDCW;10.0000;11-Dec-2026
+Open Ended Schemes(Other Scheme - Other  ETFs)
+TEST Gamma Mutual Fund
+910010;INF000G02001;-;TEST Gamma Nifty 50 ETF;;;250.0000;11-Dec-2026`;
+const ns = F.studySchemes(F.parseNavAll(NEW));
+ok('AMFI\u2019s 8-column layout (Plan and Option in columns) read too; an ETF counts as Direct', ns.map((s) => s.code + ':' + s.plan).join(',') === '910001:direct,910002:regular,910010:direct' && ns[0].pair === ns[1].pair && ns[0].pair === 'test gamma small cap' && ns[0].nav === 12.331, JSON.stringify(ns.map((s) => [s.code, s.plan, s.pair])));
+const dup = F.dedupe([{ house: 'H', pair: 'p', plan: 'direct', code: '1', m: { first: '2020-01-01' } }, { house: 'H', pair: 'p', plan: 'direct', code: '2', m: { first: '2015-01-01' } }]);
+ok('a scheme under two codes in one plan is kept once, the longer history', dup.length === 1 && dup[0].code === '2');
 ok('names as an investor knows them', F.categoryOf('Open Ended Schemes(Equity Scheme - Sectoral/ Thematic)').name === 'Sectoral / Thematic' && F.categoryOf('Open Ended Schemes(Equity Scheme - ELSS)').name === 'ELSS (Tax Saver)' && F.categoryOf('Open Ended Schemes(Other Scheme - FoF Overseas)').group === 'equity' && F.categoryOf('Open Ended Schemes(Debt Scheme - Gilt Fund)').group === 'debt');
 
 console.log('\nOne scheme’s figures');
