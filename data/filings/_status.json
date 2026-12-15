@@ -1,14 +1,14 @@
 {
- "at": "2026-12-15T10:48:44.873Z",
+ "at": "2026-12-15T20:21:40.598Z",
  "tried": 6,
  "written": 0,
  "failed": [
-  "LUV: NSE: no answer from NSE in 25 s; Screener consolidated: ETIMEDOUT",
+  "LUV: NSE: no answer from NSE in 25 s; Screener consolidated: HTTP 404",
   "EZJ: NSE: no answer from NSE in 25 s; Screener consolidated: HTTP 404",
   "RYA: NSE: no answer from NSE in 25 s; Screener consolidated: HTTP 404",
-  "CAREERP: NSE: not asked this run (it was not answering); Screener consolidated: HTTP 404",
   "ICICIPRULI: NSE: not asked this run (it was not answering); Screener consolidated: HTTP 404",
-  "ABB: NSE: not asked this run (it was not answering)"
+  "ABB: NSE: not asked this run (it was not answering)",
+  "CAREERP: NSE: not asked this run (it was not answering); Screener consolidated: HTTP 404"
  ],
  "sources": {
   "nse": {
