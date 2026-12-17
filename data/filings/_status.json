@@ -1,7 +1,7 @@
 {
- "at": "2026-12-16T12:26:53.164Z",
- "tried": 6,
- "written": 0,
+ "at": "2026-12-17T07:19:55.136Z",
+ "tried": 17,
+ "written": 11,
  "failed": [
   "LUV: NSE: no answer from NSE in 25 s; Screener consolidated: HTTP 404",
   "EZJ: NSE: no answer from NSE in 25 s; Screener consolidated: HTTP 404",
@@ -16,12 +16,12 @@
    "failed": 3
   },
   "screener": {
-   "ok": 0,
+   "ok": 11,
    "failed": 6
   },
   "groww": {
-   "ok": 0,
-   "failed": 6
+   "ok": 9,
+   "failed": 8
   }
  },
  "known": 211
