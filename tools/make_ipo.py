@@ -7,11 +7,21 @@ every feature of the IPO app; what changes is the frame around it: the
 app's header with a back button, the lavender IPO colour, the bottom bar,
 the shared App Lock, the shared service worker, icons and PDF libraries,
 and links from the main app (#analyse, #report, #score, #setup, #rec=<id>,
-#doc=<kind>&id=<id>&lang=en|gu). Run again from the package to rebuild."""
+#doc=<kind>&id=<id>&lang=en|gu). Run again from the package to rebuild.
+
+Build 57 (21-12-2026): the IPO Analyst's own repository (catejas/ipo-analyst)
+is merged into this one, with its history, as _ipo-src/ (Jekyll does not
+publish folders starting with "_"). That is now the source:
+
+    python3 tools/make_ipo.py                 # _ipo-src -> ipo/, build from index.html
+    python3 tools/make_ipo.py SRC REPO BUILD  # as before"""
 import sys, os, re, shutil
 
-SRC, DST = sys.argv[1], os.path.join(sys.argv[2], 'ipo')
-BUILD = sys.argv[3]
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '_ipo-src')
+REPO = sys.argv[2] if len(sys.argv) > 2 else HERE
+DST = os.path.join(REPO, 'ipo')
+BUILD = sys.argv[3] if len(sys.argv) > 3 else re.search(r'APP_BUILD\s*=\s*"([^"]+)"', open(os.path.join(REPO, 'index.html')).read()).group(1)
 os.makedirs(DST, exist_ok=True)
 
 def rep(s, old, new, count=1):
