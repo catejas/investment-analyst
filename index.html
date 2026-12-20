@@ -627,6 +627,7 @@ body.previewing{overflow:hidden;}
 .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;}
 details.repgroup{margin:6px 0 4px;} details.repgroup>summary{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);} .rsub{font-size:12px;color:var(--ink3);margin:10px 2px 6px;}
 .porttbl tr.subtot td{background:var(--surf2);} .porttbl tr.tot td{border-top:2px solid var(--line);} details.portsec{margin-top:8px;}
+.newslist .nitem{display:block;padding:10px 2px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;} .newslist .nitem b{display:block;font-size:14.5px;line-height:1.35;} .newslist .nitem small{display:block;color:var(--ink3);font-size:11.5px;margin:3px 0;} .newslist .nitem span{display:block;font-size:12.5px;color:var(--ink2);line-height:1.4;} .ntag{color:var(--seg-ink);font-weight:700;}
 .covtbl .sub3{display:block;font-size:11px;color:var(--ink3);margin-top:2px;}
 .rescal tr.preview td{background:rgba(242,178,51,.12);} .rescal tr.review td{background:rgba(217,83,79,.08);}
 /* Build 39: the Finder's status bar. */
@@ -847,7 +848,7 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
 .casfile{display:flex;gap:8px;align-items:center;} .casfile .fname{font-size:12.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
 </style>
 <script>try{ if(localStorage.getItem('eq.lock') && (!navigator.webdriver || localStorage.getItem('eq.lockTest') === 'on')){ var u = +sessionStorage.getItem('ia.unlockedAt') || 0, h = +sessionStorage.getItem('ia.hiddenAt') || 0; if(!u || (h && Date.now() - h >= 300000)) document.documentElement.classList.add('locked'); } }catch(e){}</script>
-<script>window.APP_BUILD="14-12-2026.56";</script>
+<script>window.APP_BUILD="21-12-2026.57";</script>
 </head>
 <body>
 
@@ -929,7 +930,11 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
   <div class="listcard">
     <button type="button" class="lrow" data-go="coverage"><b>Coverage &amp; Alerts</b><small id="eqCovSum">Results calendar, calls, track record, accounting-quality rank</small></button>
     <button type="button" class="lrow" data-go="scenario"><b>Scenario &middot; What-If</b><small>Change a company's drivers; the value and its reports follow</small></button>
+    <button type="button" class="lrow" data-go="news"><b>Market News</b><small id="eqNewsSum">Mint, BusinessLine, Business Standard, NSE filings, SEBI, RBI</small></button>
   </div>
+</section>
+<section id="tab-news" class="hidden" data-seg="equity">
+  <div class="card" id="newsBox"><h2>Market News</h2><div class="hint">Loading the latest headlines…</div></div>
 </section>
 
 <!-- ============ IPO / FUNDS: the next stages (build 51) ============ -->
@@ -1508,7 +1513,7 @@ function $$(s){ return Array.prototype.slice.call(document.querySelectorAll(s));
 /* ============================== tabs ============================== */
 /* Build 51: the pages. The old tab row (kept for the automated tests) and the
    new routes both come here. */
-var TABS = ['home','equity','ipo','funds','reports','portfolio','sector','company','solo','scenario','score','setup'];
+var TABS = ['home','equity','ipo','funds','reports','portfolio','sector','company','solo','scenario','score','setup','news'];
 function showTab(name){
     $$('nav.legacy button').forEach(function(x){ x.classList.toggle('on', x.dataset.tab === name); });
     TABS.forEach(function(t){
@@ -1547,6 +1552,7 @@ var ROUTES = {
   solocompany:   { tab:'solo', parts:['#soloCoBox','#toolBoxSolo'], title:'Independent Company', crumb:'Equity Research', up:'equity', seg:'equity' },
   solosector:    { tab:'solo', parts:['#segBox','#soloCoBoxes','#toolBoxSolo'], title:'Independent Sector', crumb:'Equity Research', up:'equity', seg:'equity' },
   scenario:      { tab:'scenario', title:'Scenario · What-If', crumb:'Equity Research', up:'equity', seg:'equity' },
+  news:          { tab:'news', title:'Market News', crumb:'Equity Research', up:'equity', seg:'equity' },
   ipo:           { tab:'ipo', title:'IPO Research', seg:'ipo', top:true },
   funds:         { tab:'funds', parts:['#fundFlow', '#fundHub', '#fundFoot'], title:'Mutual Fund Research', seg:'funds', top:true },
   fundscreen:    { tab:'funds', parts:['#fundScreenBox', '#fundFoot'], title:'Scheme Type Screen', crumb:'Mutual Fund Research', up:'funds', seg:'funds' },
@@ -1583,6 +1589,7 @@ function routeExtras(name){
     if(name === 'home') renderHome();
     if(name === 'equity') renderEquityHub();
     if(name === 'reports') renderReports();
+    if(name === 'news') newsLoad().then(renderNews, function(){ renderNews(); });
     if(name === 'ipo') renderIpoHub();
     if(/^fund/.test(name)) renderFunds(name);
     if(name === 'portfolio'){ renderHome(); renderCas(); renderPortfolio(); }
@@ -5843,7 +5850,7 @@ function updatePromptFor(rec, what){
       company: last.kind === 'company' ? ((c && (c.name || c.symbol)) || last.company || '') : '',
       mode: last.kind === 'company' ? 'company' : 'sector',
       horizon: ($('#horizon') && $('#horizon').value) || '3-5'
-    });
+    }) + newsForPrompt(last.kind === 'company' ? { company: (c && c.name) || last.company || '', symbol: c && c.symbol } : { sector: last.sector || '', subSector: last.subSector || '' }, last.ts);
   }catch(e){ return null; }
 }
 function updateNow(rec, what){
@@ -6022,7 +6029,7 @@ function buildPromptFor(opts){
       company: opts.company || '',
       mode: opts.company ? 'company' : 'sector',
       horizon: v.horizon
-    });
+    }) + newsForPrompt({ company: opts.company || '', sector: sector, subSector: opts.subSector != null ? opts.subSector : (v.subSector || (seg && seg.subSector) || '') });
   }catch(e){ return null; }
 }
 function buildPrompt(){ var v = formVals(); return buildPromptFor({ company: v.company }) || ''; }
@@ -6483,6 +6490,8 @@ function renderPortfolio(){
       + '</tbody></table></div><button class="btn xs" id="btnPortCsv" style="margin:6px 0 0;width:100%;">Download Transactions (CSV)</button></div></details>'
       + (closed.length ? '<div class="hint" style="margin-top:4px;">Sold out of: ' + closed.map(function(r){ return esc(r.symbol) + ' (' + inr(r.realised) + (r.xirrPct != null ? ', XIRR ' + r.xirrPct.toFixed(1) + '%' : '') + ')'; }).join('; ') + '.</div>' : '') : '')
     + '<div class="note" id="portMsg"></div>';
+  /* Build 57: folds and drop-downs set at once, not a moment later (no flicker on the phone). */
+  try{ applyFolds(box); }catch(e){}
 }
 function portAdd(){
   var price = ($('#ptPrice') || {}).value, sy = String(($('#ptSym') || {}).value || '').toUpperCase().replace(/\.(NS|BO)$/, '').trim();
@@ -6525,6 +6534,7 @@ function homeItems(){
     else { var age = Math.floor((Date.now() - recAsOf(fr)) / 864e5); if(age > 14) items.push({ lvl: 'blue', html: '<b>Sector Finder</b> · the screen is ' + age + ' days old. Update due.', go: 'finder' }); }
   }catch(e){}
   try{
+    newsSinceResearch().slice(0, 3).forEach(function(n){ items.push({ lvl: 'blue', html: '<b>' + esc(n.name) + '</b> · ' + n.count + ' news item' + (n.count === 1 ? '' : 's') + ' since the research of ' + dmyTs(n.ts) + ': \u201C' + esc(n.latest.title) + '\u201D. Update may be due.', go: 'news' }); });
     var op = ipoOpenNow(); if(op.length) items.push({ lvl: 'blue', html: '<b>IPO Research</b> · ' + op.length + ' open now: ' + esc(op.slice(0, 3).map(function(x){ return x.company; }).join(', ')), go: 'ipo' });
   }catch(e){}
   return items;
@@ -6555,15 +6565,112 @@ function renderEquityHub(){
   if(t3.length) set('#eqSecSum', t3.map(function(r){ return r.sector + (r.subSector ? ' — ' + r.subSector : ''); }).join(' · '));
   if(cos) set('#eqCoSum', done + ' of ' + cos + ' researched');
   try{ var so = latestOnly(soloRecords()).map(recCo).filter(Boolean); if(so.length) set('#eqSoloSum', so.slice(0, 3).map(function(c){ return c.symbol || c.name; }).join(', ') + ' saved'); }catch(e){}
+  try{ if(NEWS){ var nm = newsMine().length; set('#eqNewsSum', NEWS.items.length + ' headlines, last 30 days' + (nm ? ' · ' + nm + ' about what you follow' : '')); } else newsLoad().then(function(){ if(ROUTE === 'equity') renderEquityHub(); }, function(){}); }catch(e){}
   try{ var n = EQ.calls.alerts(latestOnly(companyRecords()).map(recCo).filter(Boolean), LIVE).length; if(n) set('#eqCovSum', n + ' alert' + (n === 1 ? '' : 's') + ' · results calendar, calls, track record'); }catch(e){}
 }
 
+
+/* ===================== Build 57: Market News =====================
+   Tejas, 21-12-2026: news from Mint, BusinessLine, Business Standard, exchange
+   filings (NSE), SEBI and RBI for sector and company research and for changes
+   to the research framework. The "Market news" GitHub job keeps the last 30
+   days' headlines in data/news/index.json (src/core/news.js). Here they are
+   matched to what Tejas follows, shown on Equity -> Market News, flagged in
+   Needs Attention when newer than a research, and put in every research and
+   update prompt they match. */
+var NEWS = null, NEWS_LOADING = null, NEWS_F = 'mine', NEWS_Q = '', NEWS_N = 40;
+var NEWS_BASES = ['./data/news/', 'https://raw.githubusercontent.com/' + GH_REPO + '/main/data/news/'];
+function newsLoad(){
+  if(NEWS) return Promise.resolve(NEWS);
+  if(NEWS_LOADING) return NEWS_LOADING;
+  var i = 0;
+  function next(){ if(i >= NEWS_BASES.length) return Promise.reject(new Error('The news could not be loaded.'));
+    return fetch(NEWS_BASES[i++] + 'index.json', { cache: 'no-cache' }).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(function(){ return next(); }); }
+  NEWS_LOADING = next().then(function(j){ NEWS = j && Array.isArray(j.items) ? j : { items: [] }; NEWS_LOADING = null; return NEWS; }, function(e){ NEWS_LOADING = null; throw e; });
+  return NEWS_LOADING;
+}
+/* What Tejas follows: researched companies, holdings, the watchlist, and the
+   sectors studied (the Top 3 and independent sector studies). */
+function newsFollowed(){
+  var cos = {}, secs = {};
+  var addCo = function(sym, name){ var k = (sym || name || '').toUpperCase(); if(k && !cos[k]) cos[k] = { symbol: sym || '', name: name || '' }; };
+  try{ latestOnly(companyRecords()).forEach(function(r){ var c = recCo(r); if(c) addCo(c.symbol, c.name); }); }catch(e){}
+  try{ PORT.forEach(function(t){ addCo(t.symbol, ''); }); }catch(e){}
+  try{ (CAS_H && CAS_H.stocks || []).forEach(function(h){ addCo(h.symbol, h.name); }); }catch(e){}
+  try{ WATCH.forEach(function(w){ addCo(w.symbol, w.name); }); }catch(e){}
+  try{ latestOnly(sectorRecords()).forEach(function(r){ var k = r.sector + (r.subSector ? ' — ' + r.subSector : ''); secs[k] = { sector: k, ts: r.ts }; }); }catch(e){}
+  return { companies: Object.keys(cos).map(function(k){ return cos[k]; }), sectors: Object.keys(secs).map(function(k){ return secs[k]; }) };
+}
+var NEWS_TAGS = null, NEWS_TAGS_AT = 0;
+function newsTags(){
+  /* item link -> the names it mentions; worked out once a minute at most */
+  if(NEWS_TAGS && Date.now() - NEWS_TAGS_AT < 6e4) return NEWS_TAGS;
+  var out = {}; if(!NEWS || !window.EQ || !EQ.news) return out;
+  var fw = newsFollowed();
+  var pats = fw.companies.map(function(c){ return { label: c.symbol || c.name, pats: EQ.news.companyPatterns(c) }; })
+    .concat(fw.sectors.map(function(x){ return { label: x.sector.split(' — ')[0], pats: EQ.news.sectorPatterns(x.sector) }; }));
+  NEWS.items.forEach(function(it){ var hit = pats.filter(function(p){ return p.pats.length && EQ.news.matches(it, p.pats); }).map(function(p){ return p.label; });
+    if(hit.length) out[it.link] = hit.filter(function(x, i){ return hit.indexOf(x) === i; }); });
+  NEWS_TAGS = out; NEWS_TAGS_AT = Date.now(); return out;
+}
+function newsMine(){ var t = newsTags(); return NEWS ? NEWS.items.filter(function(it){ return t[it.link]; }) : []; }
+/* Researched companies with news newer than their research. */
+function newsSinceResearch(){
+  if(!NEWS || !window.EQ || !EQ.news) return [];
+  var out = [];
+  try{ latestOnly(companyRecords()).forEach(function(r){ var c = recCo(r); if(!c) return;
+    var hits = EQ.news.newsFor(NEWS.items, { symbol: c.symbol, name: c.name, days: 30, limit: 50 }).filter(function(it){ return Date.parse(it.date || it.firstSeen) > (r.ts || 0); });
+    if(hits.length) out.push({ name: c.name || c.symbol, ts: r.ts, count: hits.length, latest: hits[0] }); }); }catch(e){}
+  return out.sort(function(a, b){ return Date.parse(b.latest.date || b.latest.firstSeen) - Date.parse(a.latest.date || a.latest.firstSeen); });
+}
+/* The block a research or update prompt carries (empty if no news is loaded). */
+function newsForPrompt(o, sinceTs){
+  if(!NEWS || !window.EQ || !EQ.news) return '';
+  try{
+    var list = o.company || o.symbol ? EQ.news.newsFor(NEWS.items, { symbol: o.symbol, name: o.company, limit: 10 })
+      : EQ.news.newsFor(NEWS.items, { sector: o.sector + (o.subSector ? ' — ' + o.subSector : ''), limit: 10 });
+    if(sinceTs) list = list.filter(function(it){ return Date.parse(it.date || it.firstSeen) > sinceTs - 864e5; });   /* an update: news from a day before the research on */
+    return EQ.news.newsBrief(list, { what: o.company || (o.sector + (o.subSector ? ' — ' + o.subSector : '')), framework: EQ.news.frameworkNews(NEWS.items, { limit: 6 }) });
+  }catch(e){ return ''; }
+}
+window.newsForPrompt = newsForPrompt;
+function renderNews(){
+  var box = $('#newsBox'); if(!box) return;
+  if(!NEWS || !NEWS.items.length){ box.innerHTML = '<h2>Market News</h2><p class="hint">No headlines yet. The \u201CMarket news\u201D job on GitHub reads Mint, BusinessLine, Business Standard, NSE filings, SEBI and RBI every four hours; the first run fills this page.</p>'; return; }
+  var tags = newsTags(), q = NEWS_Q.trim().toLowerCase();
+  var F = [['mine', 'What I Follow'], ['all', 'All'], ['framework', 'Policy & Framework'], ['filing', 'Exchange Filings'], ['results', 'Results'], ['deal', 'Deals & Orders']];
+  var keep = function(it){
+    if(NEWS_F === 'mine' && !tags[it.link]) return false;
+    if(NEWS_F !== 'mine' && NEWS_F !== 'all' && (it.topics || []).indexOf(NEWS_F) < 0) return false;
+    return !q || (it.title + ' ' + (it.summary || '') + ' ' + (tags[it.link] || []).join(' ')).toLowerCase().indexOf(q) >= 0; };
+  var list = NEWS.items.filter(keep);
+  var cnt = {}; F.forEach(function(f){ var o = NEWS_F; NEWS_F = f[0]; cnt[f[0]] = NEWS.items.filter(keep).length; NEWS_F = o; });
+  var when = function(it){ var t = Date.parse(it.date || it.firstSeen); return isFinite(t) ? dmyTs(t) + ' ' + new Date(t).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }) : ''; };
+  var srcOk = (NEWS.sources || []).reduce(function(o, x){ (o[x.source] = o[x.source] || []).push(x.status === 200 && x.items > 0); return o; }, {});
+  box.innerHTML = '<h2>Market News</h2>'
+    + '<p class="hint" style="margin-top:0;">Headlines from the last 30 days, with a short summary from each publisher\u2019s feed; tap one to read it at the source. Updated every four hours' + (NEWS.asOf ? ', last ' + dmyTs(Date.parse(NEWS.asOf)) + ' ' + new Date(NEWS.asOf).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }) + ' IST' : '') + '. Headlines that match a research go into its next research and update prompt.</p>'
+    + '<input type="search" id="newsQ" placeholder="Search the headlines" value="' + esc(NEWS_Q) + '" style="width:100%;margin:4px 0 8px;">'
+    + '<div class="rchips">' + F.map(function(f){ return '<button type="button" class="news-f' + (NEWS_F === f[0] ? ' on' : '') + '" data-nf="' + f[0] + '">' + f[1] + ' ' + cnt[f[0]] + '</button>'; }).join('') + '</div>'
+    + (list.length ? '<div class="newslist">' + list.slice(0, NEWS_N).map(function(it){
+        return '<a class="nitem" href="' + esc(it.link) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(it.title) + '</b>'
+          + '<small>' + esc((EQ.news.SOURCE_NAMES[it.source] || it.source)) + ' · ' + esc(when(it)) + (tags[it.link] ? ' · <span class="ntag">' + esc(tags[it.link].join(', ')) + '</span>' : '') + '</small>'
+          + (it.summary ? '<span>' + esc(it.summary) + '</span>' : '') + '</a>'; }).join('') + '</div>'
+        + (list.length > NEWS_N ? '<button type="button" class="btn sm" id="btnNewsMore" style="width:100%;">Show more (' + (list.length - NEWS_N) + ')</button>' : '')
+      : '<p class="hint">' + (NEWS_F === 'mine' ? 'No headlines about the companies and sectors you follow in the last 30 days.' : 'Nothing here.') + '</p>')
+    + '<p class="hint" style="margin-top:10px;">Sources this run: ' + Object.keys(srcOk).map(function(k){ return esc(EQ.news.SOURCE_NAMES[k] || k) + (srcOk[k].some(Boolean) ? ' \u2713' : ' (no answer)'); }).join(' · ') + '.</p>';
+}
+document.addEventListener('click', function(ev){ var t = ev.target; if(!t || !t.closest) return;
+  var f = t.closest('.news-f'); if(f){ NEWS_F = f.getAttribute('data-nf'); NEWS_N = 40; renderNews(); return; }
+  if(t.closest('#btnNewsMore')){ NEWS_N += 40; renderNews(); } });
+document.addEventListener('input', function(ev){ if(ev.target && ev.target.id === 'newsQ'){ NEWS_Q = ev.target.value; var pos = ev.target.selectionStart; renderNews(); var q = $('#newsQ'); if(q){ q.focus(); try{ q.setSelectionRange(pos, pos); }catch(e){} } } });
 
 /* Build 54: Appearance. Light by default, whatever the phone's own setting. */
 function paintTheme(){ var d = get('eq.theme', 'light') === 'dark'; document.documentElement.classList.toggle('dark', d);
   $$('.themepick').forEach(function(b){ b.classList.toggle('on', (b.getAttribute('data-theme') === 'dark') === d); }); }
 document.addEventListener('click', function(ev){ var b = ev.target && ev.target.closest && ev.target.closest('.themepick'); if(!b) return; set('eq.theme', b.getAttribute('data-theme')); paintTheme(); });
 setTimeout(paintTheme, 0);
+/* Build 57: the news is loaded early, so the first prompt can carry it. */
+setTimeout(function(){ try{ newsLoad().then(function(){ try{ renderHome(); }catch(e){} }, function(){}); }catch(e){} }, 1500);
 /* ===================== Build 53: Mutual Fund Research =====================
    Tejas, 13-12-2026: first a comparative study of every scheme type of every
    fund house, then the Top 5 types (as the Sector Finder picks the Top 3
@@ -7959,6 +8066,8 @@ document.addEventListener('click', function(ev){
     var last = finderRecords().slice(-1)[0];
     var text = EQ.finder.buildFinderPrompt({ taxonomy: (window.EQSectors && EQSectors.all) || null, now: new Date(),
       previous: isUpd && last ? finderScore(last) : null, previousTs: isUpd && last ? recAsOf(last) : null });
+    /* Build 57: the policy, regulation and tax news of the last fortnight, for the government and policy pillar. */
+    try{ if(NEWS && EQ.news) text += EQ.news.newsBrief([], { framework: EQ.news.frameworkNews(NEWS.items, { limit: 12 }) }); }catch(e){}
     deliverPrompt(text, (isUpd ? 'Sector Finder update' : 'Sector Finder') + ' prompt copied.\n\nPick a tool — the four buttons are '
       + 'highlighted below. Paste, send, and bring the reply back with Import Data in the Sector Finder box.');
     return;

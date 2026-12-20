@@ -47,6 +47,7 @@ import * as fetched from './core/fetched.js';
 import * as portfolio from './core/portfolio.js';
 import * as cas from './core/cas.js';
 import * as funds from './core/funds.js';
+import * as news from './core/news.js';
 
 /* The price layer looks companies up in the library the app keeps on the
    device. Wiring it here keeps prices.js free of storage, so it still runs
@@ -61,7 +62,7 @@ const EQ = Object.freeze({
   scoring, rubrics, ranking, model, valuation, metrics, technicals,
   forensic, litigation, multibagger, integrity, schema, prompt, report,
   compare, store, repair, compose, screen, indicators, models, prices, instruments, commentary, scenario,
-  completeness, fx, update, readcheck, finder, filings, workbook, calls, peers, quant, season, fetched, portfolio, cas, funds,
+  completeness, fx, update, readcheck, finder, filings, workbook, calls, peers, quant, season, fetched, portfolio, cas, funds, news,
 
   // The three calls the shell actually makes.
   buildPrompt: prompt.buildResearchPrompt,

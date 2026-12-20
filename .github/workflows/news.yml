@@ -1,0 +1,59 @@
+# Every four hours, reads the news feeds of Mint, BusinessLine, Business
+# Standard, NSE's exchange filings, SEBI and RBI (src/core/news.js) and keeps
+# the last 30 days' headlines in data/news/index.json, which the app shows on
+# Equity -> News and puts in every research and update prompt that they match.
+#
+# Requests say who they are and follow each site's robots.txt. Only the
+# headline, the feed's short summary, the date and the link are kept.
+#
+# By hand: Actions tab -> this workflow -> Run workflow (mode "probe" only
+# reports which feeds answer).
+name: Market news
+
+on:
+  schedule:
+    - cron: '41 */4 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'fetch (default) or probe (only report which feeds answer)'
+        required: false
+        default: 'fetch'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news
+  cancel-in-progress: false
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Probe the feeds
+        if: ${{ github.event.inputs.mode == 'probe' }}
+        env:
+          PROBE: '1'
+          PROBE_DUMP: '1'
+        run: node tools/news.mjs
+      - name: Fetch the news
+        if: ${{ github.event.inputs.mode != 'probe' }}
+        run: node tools/news.mjs
+      - name: Save what changed
+        if: ${{ github.event.inputs.mode != 'probe' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/news
+          if git diff --cached --quiet; then
+            echo "No new news."
+          else
+            git commit -m "Market news, $(date -u +%d-%m-%Y\ %H:%M) UTC"
+            for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 10; done
+          fi

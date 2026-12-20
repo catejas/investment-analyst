@@ -27,9 +27,22 @@ behave and it is not a fault.
 
 ## Current build
 
-`14-12-2026.56` — methodology 2.0.0, payload schema 5.0.0, framework v5; IPO
+`21-12-2026.57` — methodology 2.0.0, payload schema 5.0.0, framework v5; IPO
 Research on IPO framework v4.6 (schema ipo-analyst/4); fund study
 investment-analyst/funds-1.
+
+Build 57: **One repository; Market News.** Tejas, 21-12-2026.
+
+- The IPO Analyst's repository (catejas/ipo-analyst) merged in, with its
+  history, as `_ipo-src/`; `python3 tools/make_ipo.py` builds `ipo/` from it
+  (byte-identical to before).
+- Market News: a GitHub job ("Market news", every four hours) reads the RSS
+  feeds of Mint, BusinessLine, Business Standard, NSE filings, SEBI and RBI
+  (`src/core/news.js`, `tools/news.mjs`) into `data/news/index.json`: headline,
+  feed summary, date, link; 30 days kept. Equity -> Market News; matching
+  headlines in research, update and Finder prompts; Needs Attention when a
+  researched company has news newer than its research.
+- Portfolio folds set at once (no flicker; a timing race in a test).
 
 Build 56: **My Portfolio by Equity and Mutual Funds; drop-downs on Reports.** Tejas, 14-12-2026.
 
