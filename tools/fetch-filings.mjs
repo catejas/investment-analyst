@@ -135,7 +135,9 @@ export async function fetchSymbol(symbol, { session, previous = null, pause = PA
  * until NSE has failed three times this run; then Screener.in and Groww as
  * independent cross-checks (tools/sources.mjs). */
 function namesBook() {
-  try { return Object.fromEntries(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'nse-instruments.json'), 'utf8')).names); } catch { return {}; }
+  /* names is an object { SYMBOL: name } (it was read as a list of pairs, which
+     threw and left the universe to the 205 files already kept — build 62 fix) */
+  try { const n = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'nse-instruments.json'), 'utf8')).names; return Array.isArray(n) ? Object.fromEntries(n) : (n && typeof n === 'object' ? n : {}); } catch { return {}; }
 }
 const clean = (s) => String(s || '').toUpperCase().replace(/\.(NS|BO)$/, '').replace(/[^A-Z0-9&_-]/g, '');
 
@@ -156,6 +158,7 @@ async function main() {
   const due = universe.filter((x) => asked.includes(x) || ageOf(x) > MAX_AGE_DAYS * 864e5)
     .sort((a, b) => (asked.includes(b) - asked.includes(a)) || (ageOf(b) - ageOf(a))).slice(0, MAX_SYMBOLS);
   console.log(`${universe.length} companies known, ${due.length} due this run.`);   /* build 58: the names are not listed in the public log */
+  if (/^(yes|1|true)$/i.test(process.env.FILINGS_DRY || '')) return;   /* build 62: count only, for the tests */
 
   const names = namesBook();
   const client = politeClient({ log: console.log, pauseMs: Number(process.env.FILINGS_PAUSE_MS || 1500) });

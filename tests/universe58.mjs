@@ -49,5 +49,9 @@ ok('results sorted by the overall score, with the measures used as columns', q('
 ok('a mistake is explained', (() => { try { U.parseQuery('ROE >'); return false; } catch (e) { return /Expected a number after ROE/.test(e.message); } })());
 ok('every sample screen parses', U.SAMPLE_SCREENS.every(([, s]) => { try { U.parseQuery(s); return true; } catch (e) { console.log(e.message); return false; } }));
 
+{ const { execFileSync } = await import('node:child_process');
+  const out = execFileSync(process.execPath, [new URL('../tools/fetch-filings.mjs', import.meta.url).pathname], { env: { ...process.env, FILINGS_DRY: 'yes', SYMBOLS: '' }, encoding: 'utf8' });
+  const n = Number((/(\d+) companies known/.exec(out) || [])[1]);
+  ok('the job covers every listed company and names none (build 62 fix)', n > 1800 && /\d+ due this run/.test(out) && !/BEL|PNB/.test(out), out); }
 console.log(`\n${ran - fail}/${ran} passed`);
 process.exit(fail ? 1 : 0);
