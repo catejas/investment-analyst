@@ -14,6 +14,16 @@ if (/^https?:/.test(arg)) {
     console.log('--- head ---\n' + h.replace(/\s+/g, ' ').slice(0, 2500));
     const urls = [...new Set((h.match(/(?:https?:)?\/\/[^"' <>)]+|\/[A-Za-z0-9_\-\/]+\.(?:aspx|php|json|xls|xlsx|csv|txt)[^"' <>]*|\/api\/[^"' <>]+/g) || []))].filter((x) => /ter|expense|portfolio|api|xls|csv|json|download/i.test(x)).slice(0, 80);
     console.log('--- links of interest ---\n' + urls.join('\n'));
+    const hits = []; const re = /(api[A-Za-z0-9_\-\/\.]{0,80}|Total Expense|TER[A-Za-z ]{0,30}|\.xlsx?|NEXT_DATA)/g; let m;
+    while ((m = re.exec(h)) && hits.length < 40) hits.push(h.slice(Math.max(0, m.index - 120), m.index + 160).replace(/\s+/g, ' '));
+    console.log('--- around api/TER ---\n' + hits.join('\n...\n'));
+    const js = [...new Set((h.match(/\/_next\/static\/chunks\/[^"' ]+\.js/g) || []))];
+    console.log('--- chunks ---\n' + js.join('\n'));
+    if (process.env.PEEK_JS) for (const c of js.filter((x) => /app\/|page/.test(x)).slice(0, 8)) {
+      const jr = await client.get(new URL(c, u).href, '*/*'); const t = jr.text || '';
+      const ap = [...new Set(t.match(/["'`](?:https?:\/\/[^"'`]+|\/api\/[^"'`]+|\/[a-z\-]+\/[A-Za-z0-9_\-\/]*(?:ter|TER|expense|portfolio)[A-Za-z0-9_\-\/]*)["'`]/g) || [])];
+      console.log('chunk ' + c + ' ' + t.length + ': ' + ap.slice(0, 40).join(' '));
+    }
   }
 } else {
   const r = await client.get(`https://www.screener.in/company/${arg}/consolidated/`);
