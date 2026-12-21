@@ -16,8 +16,8 @@ await p.goto('http://127.0.0.1:8848/index.html'); await p.waitForTimeout(2200);
 await p.waitForFunction(() => window.EQ && window.go);
 
 console.log('\nEquity Research and the bar');
-ok('the lone Top 3 Companies tile spans the row, its text centred', await p.evaluate(() => { const t = document.querySelector('#tab-equity [data-go="top3companies"]'), c = getComputedStyle(t);
-  return c.textAlign === 'center' && Math.abs(t.getBoundingClientRect().width - t.parentNode.getBoundingClientRect().width) < 4; }));
+ok('Top 3 Companies no longer stands alone: the Screener (build 59) shares its row', await p.evaluate(() => { const t = document.querySelector('#tab-equity [data-go="top3companies"]'), s = document.querySelector('#tab-equity .lrow[data-go="screener"]');
+  const a = t.getBoundingClientRect(), b = s.getBoundingClientRect(); return Math.abs(a.top - b.top) < 2 && Math.abs(a.width - b.width) < 4 && a.width < t.parentNode.getBoundingClientRect().width / 2 + 4; }));
 ok('the bar’s colour runs on below it', await p.evaluate(() => { const a = getComputedStyle(document.querySelector('.bottombar'), '::after'); return a.content !== 'none' && a.top !== 'auto' && a.backgroundColor === getComputedStyle(document.querySelector('.bottombar')).backgroundColor; }));
 ok('the Coverage table has no Results column; the date sits under the company', await p.evaluate(() => { renderCoverage(); return !/<th>Results<\/th>/.test(document.getElementById('coverageBox').innerHTML); }));
 

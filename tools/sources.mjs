@@ -97,6 +97,54 @@ function screenerTable(html, id, { quarter = false } = {}) {
   });
 }
 
+/* Build 58: the parts of the page beside the statements. */
+const TOP = { 'market cap': 'marketCapCr', 'current price': 'price', 'stock p/e': 'pe', 'book value': 'bookValue',
+  'dividend yield': 'divYieldPct', 'roce': 'rocePct', 'roe': 'roePct', 'face value': 'faceValue' };
+export function screenerTop(html) {
+  const ul = /<ul[^>]*id="top-ratios"[\s\S]*?<\/ul>/.exec(String(html || '')); if (!ul) return null;
+  const out = {};
+  for (const li of ul[0].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)) {
+    const name = strip((/<span class="name">([\s\S]*?)<\/span>/.exec(li[1]) || [])[1] || '').toLowerCase();
+    const nums = [...li[1].matchAll(/<span class="number">([\s\S]*?)<\/span>/g)].map((m) => num(strip(m[1])));
+    if (name === 'high / low') { out.high52 = nums[0] ?? null; out.low52 = nums[1] ?? null; continue; }
+    if (TOP[name] && nums.length) out[TOP[name]] = nums[0];
+  }
+  return Object.keys(out).length ? out : null;
+}
+const SH = { promoters: 'promoters', fiis: 'fii', diis: 'dii', government: 'govt', public: 'public', others: 'others', 'no. of shareholders': 'shareholders' };
+export function screenerShareholding(html) {
+  const sec = /<div id="quarterly-shp">[\s\S]*?<\/table>/.exec(String(html || '')); if (!sec) return [];
+  const dates = [...sec[0].matchAll(/<th[^>]*data-date-key="([0-9-]+)"/g)].map((m) => m[1]);
+  const by = dates.map((d) => ({ date: d }));
+  for (const tr of sec[0].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)) {
+    const tds = [...tr[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => strip(m[1]));
+    if (tds.length < 2) continue;
+    const k = SH[tds[0].replace(/\s*\+\s*$/, '').toLowerCase()]; if (!k) continue;
+    tds.slice(1).forEach((c, i) => { if (by[i]) by[i][k] = num(c); });
+  }
+  return by.reverse();   /* newest first */
+}
+const EFF = { 'debtor days': 'debtorDays', 'inventory days': 'inventoryDays', 'days payable': 'daysPayable',
+  'cash conversion cycle': 'ccc', 'working capital days': 'wcDays', 'roce %': 'rocePct' };
+export function screenerEfficiency(html) {
+  const sec = /<section[^>]*id="ratios"[\s\S]*?<\/section>/.exec(String(html || '')); if (!sec) return [];
+  const ps = [...sec[0].matchAll(/<th[^>]*data-date-key="([0-9-]+)"/g)].map((m) => periodOf(m[1].replace(/^(\d{4})-(\d{2}).*/, (x, y, mo) => ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+mo] + ' ' + y)));
+  const by = ps.map((p) => ({ period: p }));
+  for (const tr of sec[0].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)) {
+    const tds = [...tr[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => strip(m[1]));
+    const k = EFF[(tds[0] || '').toLowerCase()]; if (!k) continue;
+    tds.slice(1).forEach((c, i) => { if (by[i]) by[i][k] = num(c); });
+  }
+  return by.filter((r) => r.period).reverse();
+}
+/* Sector and industry, from the peers section's links to Screener's market pages. */
+export function screenerClass(html) {
+  const sec = /<section[^>]*id="peers"[\s\S]*?<\/section>/.exec(String(html || '')); if (!sec) return null;
+  const names = [...sec[0].matchAll(/<a[^>]*href="\/market\/[^"]*"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => strip(m[1])).filter(Boolean);
+  if (!names.length) return null;
+  return { sector: names[0] || null, industryGroup: names[1] || null, industry: names[2] || null, basicIndustry: names[3] || null, path: names };
+}
+
 export function parseScreener(html, { basis = null } = {}) {
   const h = String(html || '');
   const name = strip((/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(h) || [])[1] || '') || null;
@@ -107,7 +155,8 @@ export function parseScreener(html, { basis = null } = {}) {
   const qk = (p) => { const m = /^Q([1-4])FY(\d{2})$/.exec(String(p || '')); return m ? Number(m[2]) * 4 + Number(m[1]) : -1; };
   const quarterly = screenerTable(h, 'quarters', { quarter: true }).sort((a, b) => qk(b.period) - qk(a.period));
   const lender = annual.some((r) => isNum(r.financingProfit));
-  return { source: 'Screener.in', name, basis, lender, unit: 'crore', annual, quarterly };
+  return { source: 'Screener.in', name, basis, lender, unit: 'crore', annual, quarterly,
+    top: screenerTop(h), shareholding: screenerShareholding(h), efficiency: screenerEfficiency(h), classification: screenerClass(h) };
 }
 
 /* ---------- Groww ---------- */
@@ -204,17 +253,18 @@ export async function fetchCompany(symbol, { client, name = null, log = () => {}
   /* Screener: both pages, so the research is compared on its own basis
      (PNB's research is standalone; BEL's consolidated). A company without
      subsidiaries has only the standalone page. */
-  const bases = {};
+  const bases = {}; let extra = null;
   for (const [basis, path] of [['consolidated', `/company/${encodeURIComponent(symbol)}/consolidated/`], ['standalone', `/company/${encodeURIComponent(symbol)}/`]]) {
     const r = await client.get('https://www.screener.in' + path);
     if (r.status === 200) {
       const p = parseScreener(r.text, { basis });
-      if (p.annual.length) { bases[basis] = { url: 'https://www.screener.in' + path, annual: p.annual, quarterly: p.quarterly, lender: p.lender }; name = name || p.name; }
+      if (p.annual.length) { bases[basis] = { url: 'https://www.screener.in' + path, annual: p.annual, quarterly: p.quarterly, lender: p.lender, top: p.top, efficiency: p.efficiency }; name = name || p.name; extra = extra || { shareholding: p.shareholding, classification: p.classification }; }
     } else errors.push('Screener ' + basis + ': ' + (r.why || r.status));
   }
   const first = bases.consolidated || bases.standalone;
   if (first) sources.screener = { source: 'Screener.in', name, unit: 'crore', basis: bases.consolidated ? 'consolidated' : 'standalone',
-    url: first.url, lender: first.lender, annual: first.annual, quarterly: first.quarterly, bases };
+    url: first.url, lender: first.lender, annual: first.annual, quarterly: first.quarterly, top: first.top || null, efficiency: first.efficiency || [],
+    shareholding: (extra && extra.shareholding) || [], classification: (extra && extra.classification) || null, bases };
   /* Groww: the page named for the company. */
   for (const slug of growwSlugs(name)) {
     const url = 'https://groww.in/stocks/' + slug;

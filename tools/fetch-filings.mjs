@@ -36,7 +36,7 @@ const OUT = path.join(ROOT, 'data', 'filings');
 /* Build 46: the job says who it is; it does not pose as a browser. */
 const UA = SOURCES_UA;
 const PAUSE_MS = Number(process.env.FILINGS_PAUSE_MS || 1200);
-const MAX_SYMBOLS = Number(process.env.FILINGS_MAX || 200);
+const MAX_SYMBOLS = Number(process.env.FILINGS_MAX || 300);
 const MAX_AGE_DAYS = Number(process.env.FILINGS_MAX_AGE_DAYS || 7);
 const MAX_FILES = 12;
 
@@ -145,14 +145,17 @@ async function main() {
   const watchFile = path.join(OUT, 'watch.txt');
   const watchText = fs.existsSync(watchFile) ? fs.readFileSync(watchFile, 'utf8') : '';
   const watch = watchText.split(/\r?\n/).map((x) => x.trim()).filter((x) => x && !x.startsWith('#')).map(clean);
-  const newOnes = asked.filter((x) => !watch.includes(x));
-  if (newOnes.length) fs.writeFileSync(watchFile, watchText.replace(/\s*$/, '\n') + newOnes.join('\n') + '\n');
+  /* Build 58 (privacy): what is asked for is fetched first but no longer
+     written into watch.txt, and every listed company is covered in turn (a
+     week's cycle), so the public files no longer single out the companies
+     Tejas researches or holds. */
   const held = fs.readdirSync(OUT).filter((f) => /^[A-Z0-9&_-]+\.json$/.test(f)).map((f) => f.slice(0, -5));
   const ageOf = (sym) => { try { return Date.now() - Date.parse(JSON.parse(fs.readFileSync(path.join(OUT, sym + '.json'), 'utf8')).updatedAt); } catch { return Infinity; } };
-  const universe = [...new Set([...asked, ...watch, ...held])];
+  const listed = Object.keys(namesBook());
+  const universe = [...new Set([...asked, ...watch, ...held, ...listed])];
   const due = universe.filter((x) => asked.includes(x) || ageOf(x) > MAX_AGE_DAYS * 864e5)
     .sort((a, b) => (asked.includes(b) - asked.includes(a)) || (ageOf(b) - ageOf(a))).slice(0, MAX_SYMBOLS);
-  console.log(`${universe.length} companies known, ${due.length} due: ${due.slice(0, 20).join(' ')}${due.length > 20 ? ' …' : ''}`);
+  console.log(`${universe.length} companies known, ${due.length} due this run.`);   /* build 58: the names are not listed in the public log */
 
   const names = namesBook();
   const client = politeClient({ log: console.log, pauseMs: Number(process.env.FILINGS_PAUSE_MS || 1500) });

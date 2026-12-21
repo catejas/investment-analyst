@@ -2,7 +2,7 @@
 /* One line to change per release, and the same line as APP_BUILD in
    index.html. The cache name carries the build, so a new build cannot be
    served out of an old cache. */
-var BUILD = '21-12-2026.57';
+var BUILD = '21-12-2026.62';
 var CACHE = 'equity-analyst-' + BUILD;
 var ASSETS = [
   './', './index.html', './manifest.webmanifest',
@@ -36,6 +36,18 @@ var ASSETS = [
   './src/core/cas.js',
   './src/core/funds.js',
   './src/core/news.js',
+  './app/safety.js',
+  './app/universe-ui.js',
+  './app/capgains-ui.js',
+  './app/fundtools-ui.js',
+  './app/flow-ui.js',
+  './app/alerts-ui.js',
+  './app/ipo-record-ui.js',
+  './app/vendor/nacl-fast.min.js',
+  './app/vendor/sealedbox.js',
+  './src/core/fundtools.js',
+  './src/core/capgains.js',
+  './src/core/universe.js',
   /* Build 52: IPO Research */
   './ipo/index.html', './ipo/render.js', './ipo/docs.js', './icons/favicon.png',
   './src/core/readcheck.js',
@@ -107,7 +119,7 @@ self.addEventListener('fetch', function(e){
   if(url.pathname.indexOf('/data/filings/') !== -1){ return; }
   /* Build 53: the weekly fund study. Network-first, with the last copy kept,
      so Mutual Fund Research still opens offline on last week's figures. */
-  if(url.pathname.indexOf('/data/funds/') !== -1 || url.pathname.indexOf('/data/news/') !== -1){   /* build 57: the news too */
+  if(url.pathname.indexOf('/data/funds/') !== -1 || url.pathname.indexOf('/data/news/') !== -1 || url.pathname.indexOf('/data/universe/') !== -1){   /* build 57: the news too */
     e.respondWith(fetch(e.request).then(function(res){
       if(res.ok){ var copy = res.clone(); caches.open(CACHE).then(function(c){ c.put(e.request, copy); }); }
       return res;
@@ -138,4 +150,20 @@ self.addEventListener('fetch', function(e){
       return hit || net;
     })
   );
+});
+
+/* Build 62: alerts outside the app. The alerts job sends one notification
+   ({ title, body, url, tag }); a tap opens the app at the page it names. */
+self.addEventListener('push', function(e){
+  var d = {}; try{ d = e.data ? e.data.json() : {}; }catch(x){ d = { body: e.data ? e.data.text() : '' }; }
+  var title = d.title || 'Investment Analyst';
+  e.waitUntil(self.registration.showNotification(title, { body: d.body || '', tag: d.tag || 'ia-alerts', icon: './icons/icon-192.png', badge: './icons/icon-192.png', data: { url: d.url || './' } }));
+});
+self.addEventListener('notificationclick', function(e){
+  e.notification.close();
+  var url = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(list){
+    for(var i = 0; i < list.length; i++){ var c = list[i]; if('focus' in c){ try{ c.navigate(url); }catch(x){} return c.focus(); } }
+    return self.clients.openWindow(url);
+  }));
 });

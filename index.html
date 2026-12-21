@@ -628,6 +628,24 @@ body.previewing{overflow:hidden;}
 details.repgroup{margin:6px 0 4px;} details.repgroup>summary{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);} .rsub{font-size:12px;color:var(--ink3);margin:10px 2px 6px;}
 .porttbl tr.subtot td{background:var(--surf2);} .porttbl tr.tot td{border-top:2px solid var(--line);} details.portsec{margin-top:8px;}
 .newslist .nitem{display:block;padding:10px 2px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;} .newslist .nitem b{display:block;font-size:14.5px;line-height:1.35;} .newslist .nitem small{display:block;color:var(--ink3);font-size:11.5px;margin:3px 0;} .newslist .nitem span{display:block;font-size:12.5px;color:var(--ink2);line-height:1.4;} .ntag{color:var(--seg-ink);font-weight:700;}
+
+/* Build 62: iPad and desktop. Wider pages, two cards side by side where a
+   page is a list of cards, wider tables, and the bottom bar kept to the page
+   width. The phone layout is unchanged below 900px. */
+@media (min-width:900px){
+  .wrap{max-width:1180px;}
+  .bottombar{max-width:1180px;left:50%;transform:translateX(-50%);border-radius:16px 16px 0 0;border-left:1px solid var(--line);border-right:1px solid var(--line);}
+  #tab-portfolio:not(.hidden), #tab-reports:not(.hidden), #tab-funds:not(.hidden){display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start;}
+  #tab-portfolio > #portBox, #tab-funds > #fundFlow, #tab-funds > #fundFoot, #tab-funds > .card.runbox, #tab-reports > #backtestBox{grid-column:1 / -1;}
+  #tab-equity .listcard{grid-template-columns:repeat(3,1fr);}
+  #tab-equity .lrow:nth-child(2n){border-left:0;} #tab-equity .lrow:nth-child(3n+2), #tab-equity .lrow:nth-child(3n){border-left:1px solid var(--line);}
+  #tab-equity .lrow:nth-child(-n+3){border-top:0;}
+  .stiles{grid-template-columns:repeat(4,1fr);}
+}
+.flow-status{position:fixed;left:12px;right:12px;bottom:84px;z-index:60;background:var(--ink);color:var(--surf);border-radius:12px;padding:10px 14px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.2);} .flow-status[hidden]{display:none;}
+.stars{color:#c9a227;letter-spacing:1px;} .star-off{color:var(--line);} h3.mini-h{font-size:13px;margin:14px 0 6px;text-transform:none;} .bt-bars{display:block;margin:8px 0 4px;color:var(--ink3);} .cgtbl td{padding:5px 6px;} .cgtbl .cgtot td{font-weight:800;border-top:1px solid var(--line);} details.fold-mini{margin:8px 0;} details.fold-mini>summary{cursor:pointer;font-weight:700;padding:6px 0;} .act-sg{margin:6px 0;}
+.eqsearch{position:relative;margin:0 0 2px;} .eqsearch input{padding-top:8px;padding-bottom:8px;} .eqsearch input{width:100%;margin:0;} #eqSearchHits{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--surf);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:60vh;overflow:auto;} #eqSearchHits:empty{display:none;} #eqSearchHits .lrow{display:block;width:100%;text-align:left;}
+.stock-link{background:none;border:0;padding:0;color:var(--seg-ink,inherit);text-align:left;font:inherit;cursor:pointer;} .stiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0;} .stile{background:var(--surf2);border-radius:10px;padding:8px 6px;text-align:center;} .stile small{display:block;font-size:10.5px;color:var(--ink3);} .stile b{display:block;font-size:16px;margin:2px 0;} .stockh{font-size:14px;margin:12px 0 4px;} .scr-sort{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;} .scr-sort.on{text-decoration:underline;}
 .covtbl .sub3{display:block;font-size:11px;color:var(--ink3);margin-top:2px;}
 .rescal tr.preview td{background:rgba(242,178,51,.12);} .rescal tr.review td{background:rgba(217,83,79,.08);}
 /* Build 39: the Finder's status bar. */
@@ -802,9 +820,9 @@ html:not(.legacy-nav) body{padding-bottom:calc(76px + env(safe-area-inset-bottom
 .attn i{width:8px;height:8px;border-radius:4px;margin-top:6px;flex:none;background:var(--ink3);} .attn i.red{background:var(--red);} .attn i.amber{background:var(--gold);} .attn i.blue{background:var(--pe-acc);}
 /* Build 54: Equity Research fits one phone screen (Tejas, 13-12-2026): each
    group as a two-column grid of compact tiles, tighter spacing. */
-#tab-equity .homelab{margin:10px 2px 5px;}
+#tab-equity .homelab{margin:6px 2px 4px;}
 #tab-equity .listcard{display:grid;grid-template-columns:1fr 1fr;}
-#tab-equity .lrow{min-height:0;padding:9px 11px 10px;border-top:1px solid var(--line);}
+#tab-equity .lrow{min-height:0;padding:7px 11px 8px;border-top:1px solid var(--line);}
 #tab-equity .lrow:nth-child(2n){border-left:1px solid var(--line);}
 #tab-equity .lrow:nth-child(-n+2){border-top:0;}
 #tab-equity .lrow:last-child:nth-child(odd){grid-column:span 2;text-align:center;align-items:center;}
@@ -848,7 +866,7 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
 .casfile{display:flex;gap:8px;align-items:center;} .casfile .fname{font-size:12.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
 </style>
 <script>try{ if(localStorage.getItem('eq.lock') && (!navigator.webdriver || localStorage.getItem('eq.lockTest') === 'on')){ var u = +sessionStorage.getItem('ia.unlockedAt') || 0, h = +sessionStorage.getItem('ia.hiddenAt') || 0; if(!u || (h && Date.now() - h >= 300000)) document.documentElement.classList.add('locked'); } }catch(e){}</script>
-<script>window.APP_BUILD="21-12-2026.57";</script>
+<script>window.APP_BUILD="21-12-2026.62";</script>
 </head>
 <body>
 
@@ -915,11 +933,13 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
 <!-- ============ EQUITY RESEARCH (build 51) ============ -->
 <section id="tab-equity" class="hidden" data-seg="equity">
   <div id="equityFlow"></div>
+  <div class="eqsearch"><input type="search" id="eqSearch" placeholder="Search any company, sector, fund type or IPO" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="eqSearchHits"></div></div>
   <div class="homelab">Top-Down</div>
   <div class="listcard">
     <button type="button" class="lrow" data-go="finder"><b>Sector Finder</b><small id="eqFinderSum">Screens all 41 sectors and names the Top 3</small></button>
     <button type="button" class="lrow" data-go="top3sectors"><b>Top 3 Sectors</b><small id="eqSecSum">The Finder's Top 3, each researched in depth</small></button>
     <button type="button" class="lrow" data-go="top3companies"><b>Top 3 Companies</b><small id="eqCoSum">Three companies for each Top 3 sector</small></button>
+    <button type="button" class="lrow" data-go="screener"><b>Screener</b><small id="eqScrSum">Every listed company, ranked by the app's own score</small></button>
   </div>
   <div class="homelab">On Its Own</div>
   <div class="listcard">
@@ -933,6 +953,8 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
     <button type="button" class="lrow" data-go="news"><b>Market News</b><small id="eqNewsSum">Mint, BusinessLine, Business Standard, NSE filings, SEBI, RBI</small></button>
   </div>
 </section>
+<section id="tab-screener" class="hidden" data-seg="equity"><div class="card" id="screenerBox"></div></section>
+<section id="tab-stock" class="hidden" data-seg="equity"><div class="card" id="stockBox"></div></section>
 <section id="tab-news" class="hidden" data-seg="equity">
   <div class="card" id="newsBox"><h2>Market News</h2><div class="hint">Loading the latest headlines…</div></div>
 </section>
@@ -953,10 +975,12 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
     <button type="button" class="lrow" data-go="fundscreen"><b>Scheme Type Screen</b><small id="fundScreenSum">Every scheme type of every fund house, ranked; the Top 5</small></button>
     <button type="button" class="lrow" data-go="fundtop5"><b>Top 5 Scheme Types</b><small id="fundTopSum">Approve the Top 5, research them, compare their funds</small></button>
     <button type="button" class="lrow" data-go="fundcompare"><b>Fund House Comparison</b><small id="fundCmpSum">Every fund house's scheme in a type: 6 months to 5 years, Direct and Regular</small></button>
+    <button type="button" class="lrow" data-go="fundcard"><b>Fund Card</b><small>Stars, against its type, rolling and SIP returns, holdings overlap</small></button>
   </div>
   <div class="card runbox" id="fundScreenBox"></div>
   <div class="card runbox" id="fundTopBox"></div>
   <div class="card runbox" id="fundCmpBox"></div>
+  <div class="card runbox" id="fundCardBox"></div>
   <p class="hint" id="fundFoot" style="font-size:12px;margin:12px 4px;">Figures computed by the app from AMFI NAVs, refreshed every Saturday. A study for academic purposes, not advice.</p>
 </section>
 
@@ -964,6 +988,8 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
 <section id="tab-reports" class="hidden" data-seg="reports">
   <div class="card" id="reportsBox"></div>
   <div class="card" id="scoreWbBox"><h2>Score Card Workbench</h2><p class="hint" style="margin-top:0">Every rating and its anchor, for each researched company.</p><div class="btnrow"><button type="button" class="btn" data-go="score">Open the Workbench</button></div></div>
+  <div class="card" id="backtestLink"><h2>Backtests</h2><p class="hint" style="margin-top:0">Our fund-picking rules, the company score and our research calls, tested on what followed.</p><div class="btnrow"><button type="button" class="btn" data-go="backtest">Open the Backtests</button></div></div>
+  <div class="card runbox" id="backtestBox"></div>
 </section>
 
 <!-- ============ MY PORTFOLIO (build 51) ============ -->
@@ -971,6 +997,8 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
   <div class="card runbox" id="portBox" data-fold="port"></div>
   <div class="card runbox" id="watchBox" data-fold="watch"></div>
   <div class="card runbox" id="attnBox" data-fold="attn"><h2><span>Needs Attention</span> <span class="tag" id="attnCount">0</span></h2><div class="fold-sum" id="attnSum">Nothing needs you today.</div><div id="homeAttention"></div></div>
+  <div class="card runbox" id="cgBox" data-fold="cg"></div>
+  <div class="card runbox" id="actBox" data-fold="acts"></div>
   <div class="card runbox" id="casBox" data-fold="cas"></div>
 </section>
 
@@ -1394,6 +1422,7 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
     <button class="btn sm" id="btnRestore" style="margin:0;">Restore from a file</button></div>
     <input type="file" id="restoreFile" accept=".json,application/json" hidden>
     <div class="hint" id="backupMsg" style="margin-top:8px"></div>
+    <div id="safetyBox"></div>
     <h3 style="margin:14px 0 4px;font-size:14px;">Erase</h3>
     <button class="btn sm" id="btnWipe">Erase all local data</button>
     <p class="note">Removes the API key, every saved analysis and the reports built from it, the
@@ -1436,9 +1465,9 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
 
     <label for="model">Model</label>
     <select id="model">
-      <option value="claude-opus-4-5-20251101">Claude Opus — deepest analysis, slowest</option>
-      <option value="claude-sonnet-4-5-20250929" selected>Claude Sonnet — balanced (recommended)</option>
-      <option value="claude-haiku-4-5-20251001">Claude Haiku — fastest, cheapest</option>
+      <option value="claude-opus-5-5">Claude Opus 5.5 — deepest analysis, slowest</option>
+      <option value="claude-sonnet-5-5" selected>Claude Sonnet 5.5 — balanced (recommended)</option>
+      <option value="claude-haiku-5-5">Claude Haiku 5.5 — fastest, cheapest</option>
     </select>
 
     <label for="promptMode">Prompt delivery</label>
@@ -1513,7 +1542,7 @@ function $$(s){ return Array.prototype.slice.call(document.querySelectorAll(s));
 /* ============================== tabs ============================== */
 /* Build 51: the pages. The old tab row (kept for the automated tests) and the
    new routes both come here. */
-var TABS = ['home','equity','ipo','funds','reports','portfolio','sector','company','solo','scenario','score','setup','news'];
+var TABS = ['home','equity','ipo','funds','reports','portfolio','sector','company','solo','scenario','score','setup','news','screener','stock'];
 function showTab(name){
     $$('nav.legacy button').forEach(function(x){ x.classList.toggle('on', x.dataset.tab === name); });
     TABS.forEach(function(t){
@@ -1553,12 +1582,16 @@ var ROUTES = {
   solosector:    { tab:'solo', parts:['#segBox','#soloCoBoxes','#toolBoxSolo'], title:'Independent Sector', crumb:'Equity Research', up:'equity', seg:'equity' },
   scenario:      { tab:'scenario', title:'Scenario · What-If', crumb:'Equity Research', up:'equity', seg:'equity' },
   news:          { tab:'news', title:'Market News', crumb:'Equity Research', up:'equity', seg:'equity' },
+  screener:      { tab:'screener', title:'Screener', crumb:'Equity Research', up:'equity', seg:'equity' },
+  stock:         { tab:'stock', title:'Company', crumb:'Equity Research', up:'equity', seg:'equity' },
   ipo:           { tab:'ipo', title:'IPO Research', seg:'ipo', top:true },
   funds:         { tab:'funds', parts:['#fundFlow', '#fundHub', '#fundFoot'], title:'Mutual Fund Research', seg:'funds', top:true },
   fundscreen:    { tab:'funds', parts:['#fundScreenBox', '#fundFoot'], title:'Scheme Type Screen', crumb:'Mutual Fund Research', up:'funds', seg:'funds' },
   fundtop5:      { tab:'funds', parts:['#fundTopBox', '#fundFoot'], title:'Top 5 Scheme Types', crumb:'Mutual Fund Research', up:'funds', seg:'funds' },
   fundcompare:   { tab:'funds', parts:['#fundCmpBox', '#fundFoot'], title:'Fund House Comparison', crumb:'Mutual Fund Research', up:'funds', seg:'funds' },
-  reports:       { tab:'reports', title:'Research Reports', seg:'reports', top:true },
+  fundcard:      { tab:'funds', parts:['#fundCardBox', '#fundFoot'], title:'Fund Card', crumb:'Mutual Fund Research', up:'funds', seg:'funds' },
+  reports:       { tab:'reports', parts:['#reportsBox', '#scoreWbBox', '#backtestLink'], title:'Research Reports', seg:'reports', top:true },
+  backtest:      { tab:'reports', parts:['#backtestBox'], title:'Backtests', crumb:'Research Reports', up:'reports', seg:'reports' },
   score:         { tab:'score', title:'Score Card Workbench', crumb:'Research Reports', up:'reports', seg:'reports' },
   portfolio:     { tab:'portfolio', title:'My Portfolio', seg:'portfolio', top:true },
   setup:         { tab:'setup', title:'Setup', seg:'setup', top:true }
@@ -1590,9 +1623,13 @@ function routeExtras(name){
     if(name === 'equity') renderEquityHub();
     if(name === 'reports') renderReports();
     if(name === 'news') newsLoad().then(renderNews, function(){ renderNews(); });
+    if(name === 'screener' && window.renderScreener) renderScreener();
+    if(name === 'stock' && window.renderStock) renderStock();
     if(name === 'ipo') renderIpoHub();
     if(/^fund/.test(name)) renderFunds(name);
-    if(name === 'portfolio'){ renderHome(); renderCas(); renderPortfolio(); }
+    if(name === 'fundcard' && window.renderFundCard) renderFundCard();
+    if(name === 'backtest' && window.renderBacktest) renderBacktest();
+    if(name === 'portfolio'){ renderHome(); renderCas(); renderPortfolio(); try{ renderCg(); renderActs(); }catch(e){} }
     if(name === 'coverage' || name === 'watchlist' || name === 'portfolio') renderCoverage();
   }catch(e){}
 }
@@ -2051,6 +2088,8 @@ $('#key').value = get(LS.key,'');
 /* Build 52: the model choice was kept under ipo.model, which IPO Research
    also uses; it is eq.model now, carried across once. */
 try{ if(localStorage.getItem('eq.model') === null && localStorage.getItem('ipo.model') !== null) set('eq.model', localStorage.getItem('ipo.model')); }catch(e){}
+/* Build 62: the 4.5 models retired from the list; a saved one moves to its 5.5 equal. */
+try{ var oldM = localStorage.getItem('eq.model'); if(oldM && /^claude-(opus|sonnet|haiku)-[34]/.test(oldM)){ var mm = /opus/.test(oldM) ? 'claude-opus-5-5' : /haiku/.test(oldM) ? 'claude-haiku-5-5' : 'claude-sonnet-5-5'; set('eq.model', mm); } }catch(e){}
 $('#model').value = get(LS.model, $('#model').value);
 $('#searches').value = get(LS.searches,'25');
 $('#promptMode').value = get('eq.mode','full');
@@ -4780,6 +4819,7 @@ $('#btnSaveImport').addEventListener('click', function(){
     alert('Follow-up saved into ' + (hit.company || hit.sector || 'the research') + '.\n\n'
       + nGain + (nGain === 1 ? ' item was' : ' items were') + ' filled in. The reports now build from '
       + 'the fuller research.');
+    if(window.flowAfterSave) flowAfterSave(libRead().filter(function(r){ return r.id === hit.id; })[0] || hit);
     return;
   }
   if(built.partial){
@@ -4836,10 +4876,12 @@ $('#btnSaveImport').addEventListener('click', function(){
         + 'the previous version is kept, and the Update Comparison Summary on the Sector page sets the two side by side. '
         + 'Anything older than the previous version is removed.\n\n'
         + 'Top 3 in the latest version:\n' + lines.join('\n'));
+      if(window.flowAfterSave) flowAfterSave(pr);
       return;
     }
     alert('Sector / Sub-sector research saved.' + (named ? ('\n\n' + named + ' companies named for a full report. '
       + 'Each has its own box below \u2014 research and import them one at a time.') : ''));
+    if(window.flowAfterSave) flowAfterSave(pr);
     return;
   }
 
@@ -4905,11 +4947,13 @@ $('#btnSaveImport').addEventListener('click', function(){
     alert('Saved as the latest version of ' + (rec.company || 'this company')
       + '. Every full report is now built from it; the previous version is kept, and the documents include an '
       + 'Update Comparison Summary setting the two side by side. Anything older is removed.');
+    if(window.flowAfterSave) flowAfterSave(rec);
     return;
   }
   alert('Saved. ' + c.scored + ' of ' + c.universe + ' companies scored, '
     + c.top3Eligible + ' cleared the kill switch.'
     + (built.warnings.length ? '\n\n' + built.warnings.length + ' gaps are reported on the documents.' : ''));
+  if(window.flowAfterSave) flowAfterSave(rec);
 });
 if($('#btnAddMore')) $('#btnAddMore').addEventListener('click', function(){
   var box = $('#addMoreBox');
@@ -6215,7 +6259,7 @@ function coverageHtml(){
     + '<details class="fdet covdet"' + (al.length ? '' : ' open') + '><summary>' + cv.length + ' Compan' + (cv.length === 1 ? 'y' : 'ies') + ' · Track Record '
       + (tr.calls ? tr.right + ' of ' + tr.calls + ' calls right (' + tr.hitRatePct + '%)' : 'starts once prices move') + '</summary>'
     + '<div class="tblwrap"><table class="ftbl covtbl"><thead><tr><th>Company</th><th>Rating</th><th class="n">Target</th><th class="n">Price</th><th class="n">Upside</th></tr></thead><tbody>'
-    + cv.map(function(r){ return '<tr><td>' + esc(r.name) + (r.nextResults ? '<span class="sub3">Results ' + esc(r.nextResults) + '</span>' : '') + '</td><td>' + esc(r.rating) + (r.ratingNow && r.ratingNow !== r.rating ? ' <span class="sub2">now ' + esc(r.ratingNow) + '</span>' : '') + '</td>'
+    + cv.map(function(r){ return '<tr><td><button type="button" class="stock-link" data-s="' + esc(r.symbol || '') + '">' + esc(r.name) + '</button>' + (r.nextResults ? '<span class="sub3">Results ' + esc(r.nextResults) + '</span>' : '') + '</td><td>' + esc(r.rating) + (r.ratingNow && r.ratingNow !== r.rating ? ' <span class="sub2">now ' + esc(r.ratingNow) + '</span>' : '') + '</td>'
       + '<td class="n">\u20b9' + r.target + '</td><td class="n">\u20b9' + r.price + (r.priceBasis === 'live' ? '' : ' <span class="sub2">at research</span>') + '</td>'
       + '<td class="n">' + pc(r.upsidePct) + '</td></tr>'; }).join('') + '</tbody></table></div>'
     + modelPortfolioHtml(cos, cv)
@@ -6416,7 +6460,7 @@ var CAS_H = null; try{ CAS_H = JSON.parse(get('eq.casHoldings', 'null')); }catch
 var CAS_COST = {}; try{ CAS_COST = JSON.parse(get('eq.casCost', '{}')) || {}; }catch(e){ CAS_COST = {}; }
 var PORT_KIND = 'all';
 function casSave(){ try{ if(CAS_H) set('eq.casHoldings', JSON.stringify(CAS_H)); else localStorage.removeItem('eq.casHoldings'); set('eq.casCost', JSON.stringify(CAS_COST)); }catch(e){} }
-function portSummary(){ return EQ.portfolio.summary(PORT, LIVE, { calls: portCalls(), model: portModel(), holdings: CAS_H, costs: CAS_COST }); }
+function portSummary(){ return EQ.portfolio.summary(EQ.capgains && window.cgActions ? EQ.capgains.applyActions(PORT, cgActions()) : PORT, LIVE, { calls: portCalls(), model: portModel(), holdings: CAS_H, costs: CAS_COST }); }
 window.portSummary = portSummary;
 function renderPortfolio(){
   var box = $('#portBox'); if(!box || !window.EQ || !EQ.portfolio) return;
@@ -6442,7 +6486,7 @@ function renderPortfolio(){
     if(r.priceFrom === 'statement') px = ' · statement price' + (r.priceAsOf ? ' ' + isoDmy(r.priceAsOf) : '');
     else if(lv && lv.stale && lv.asOf) px = ' · last traded ' + isoDmy(lv.asOf) + (lv.exchange ? ' (' + lv.exchange + ')' : '');
     else if(lv && lv.exchange === 'BSE') px = ' · BSE price';
-    return '<b>' + esc(nm) + '</b><span class="sub2">' + r.qty + (r.avgCost != null ? ' at ' + inr(r.avgCost, 2) : '') + (r.call ? ' · ' + esc(r.call.rating) : '') + px + '</span>';
+    return '<button type="button" class="stock-link" data-s="' + esc(r.symbol) + '"><b>' + esc(nm) + '</b></button><span class="sub2">' + r.qty + (r.avgCost != null ? ' at ' + inr(r.avgCost, 2) : '') + (r.call ? ' · ' + esc(r.call.rating) : '') + px + '</span>';
   };
   var gainCell = function(r){
     if(r.needsCost) return '<input type="number" class="cas-cost" data-isin="' + esc(r.isin) + '" placeholder="Avg cost ₹" inputmode="decimal" min="0" step="any" style="margin:0;width:96px;" aria-label="Average cost of ' + esc(r.name || r.symbol) + '"><button class="btn xs cas-cost-save" data-isin="' + esc(r.isin) + '" style="margin:4px 0 0;">Save</button>';
@@ -6535,6 +6579,10 @@ function homeItems(){
   }catch(e){}
   try{
     newsSinceResearch().slice(0, 3).forEach(function(n){ items.push({ lvl: 'blue', html: '<b>' + esc(n.name) + '</b> · ' + n.count + ' news item' + (n.count === 1 ? '' : 's') + ' since the research of ' + dmyTs(n.ts) + ': \u201C' + esc(n.latest.title) + '\u201D. Update may be due.', go: 'news' }); });
+    try{ (window.safetyItems ? safetyItems() : []).forEach(function(x){ items.push(x); }); }catch(e){}
+    try{ (window.screenItems ? screenItems() : []).forEach(function(x){ items.push(x); }); }catch(e){}
+    try{ (window.cgItems ? cgItems() : []).forEach(function(x){ items.push(x); }); }catch(e){}
+    try{ (window.alertsItems ? alertsItems() : []).forEach(function(x){ items.push(x); }); }catch(e){}
     var op = ipoOpenNow(); if(op.length) items.push({ lvl: 'blue', html: '<b>IPO Research</b> · ' + op.length + ' open now: ' + esc(op.slice(0, 3).map(function(x){ return x.company; }).join(', ')), go: 'ipo' });
   }catch(e){}
   return items;
@@ -8338,7 +8386,7 @@ window.exportModel = exportModel;
    have and keeps the ones it does; settings are taken from the file. */
 function backupObject(){
   var keep = {};
-  try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(/^eq\./.test(k) && k !== 'eq.library' && !/^eq\.(ghToken|key|bharatKey|lock)$/.test(k)) keep[k] = localStorage.getItem(k); } }catch(e){}
+  try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(/^eq\./.test(k) && k !== 'eq.library' && !/^eq\.(ghToken|key|bharatKey|lock|backupPass|gistId|autoBackup|lastAutoBackup|autoBackupError|alertVapid)$/.test(k)) keep[k] = localStorage.getItem(k); } }catch(e){}
   /* Build 52: IPO Research's analyses, list and settings, never its API key. */
   var ipo = {};
   try{ for(var j = 0; j < localStorage.length; j++){ var q = localStorage.key(j); if(/^ipo\./.test(q) && q !== 'ipo.key') ipo[q] = localStorage.getItem(q); } }catch(e){}
@@ -8381,7 +8429,9 @@ if($('#restoreFile')) $('#restoreFile').addEventListener('change', function(){
   var f = this.files && this.files[0]; if(!f) return;
   var rd = new FileReader();
   rd.onload = function(){
-    var r; try{ r = restoreObject(JSON.parse(String(rd.result || ''))); }catch(e){ r = { ok:false, why:'The file could not be read as JSON.' }; }
+    var r, o0 = null; try{ o0 = JSON.parse(String(rd.result || '')); }catch(e){}
+    if(o0 && o0.kind === 'investment-analyst-backup-enc') return;   /* build 58: app/safety.js opens encrypted backups */
+    try{ r = restoreObject(o0 || JSON.parse(String(rd.result || ''))); }catch(e){ r = { ok:false, why:'The file could not be read as JSON.' }; }
     if($('#backupMsg')) $('#backupMsg').textContent = r.ok ? 'Restored: ' + r.added + ' records added, ' + r.kept + ' already here, ' + r.settings + ' settings.' : r.why;
     if(r.ok) renderReportPage();
   };
@@ -8541,8 +8591,8 @@ function noteMissing(sym){
   MISSING_T = setTimeout(function(){
     var last = Number(get('eq.lastDispatch', '0'));
     if(Date.now() - last < 3600e3) return;
-    var list = Object.keys(MISSING); MISSING = {};
-    dispatchFetch(list).catch(function(){});
+    MISSING = {};
+    dispatchFetch([]).catch(function(){});   /* build 58: never by name */
   }, 4000);
 }
 function marketStatus(){
@@ -8561,14 +8611,13 @@ window.marketStatus = marketStatus; window.dispatchFetch = dispatchFetch; window
 document.addEventListener('click', function(ev){
   var t = ev.target; if(!t || !t.closest) return;
   if(t.closest('#btnFetchNow')){
-    var syms = allSymbols();
-    if(!syms.length){ alert('No companies in the app yet, so there is nothing to fetch.'); return; }
+    /* Build 58 (privacy): no company names are sent. The job's log is public,
+       and every listed company is refreshed in turn anyway (about 300 a day). */
     if(ghToken()){
-      dispatchFetch(syms).then(function(){ alert('The job is fetching ' + syms.length + ' compan' + (syms.length === 1 ? 'y' : 'ies') + ' (' + syms.join(', ') + ').\n\nIt takes a few minutes; each company box then checks its figures by itself. Tap Refresh status to see the run.'); marketStatus(); })
+      dispatchFetch([]).then(function(){ alert('The job is running: it refreshes about 300 companies, the oldest first, and every listed company at least once a week.\n\nYour companies are not named to GitHub (its log is public). Tap Refresh status to see the run.'); marketStatus(); })
         .catch(function(e){ alert('GitHub did not start the job: ' + e.message + '.'); });
     } else {
-      copyText(syms.join(' ')).catch(function(){});
-      alert('Opening GitHub’s Actions page. Tap “Run workflow”, paste the symbols (copied: ' + syms.join(' ') + ') into “Symbols”, and Run.\n\nTo start it from here in one tap instead, save a token under “Let Fetch now start the job from this phone”.');
+      alert('Opening GitHub’s Actions page. Tap “Run workflow” and Run, leaving “Symbols” empty (your companies’ names would show in the public log).\n\nTo start it from here in one tap instead, save a token under “Let Fetch now start the job from this phone”.');
       window.open('https://github.com/' + GH_REPO + '/actions/workflows/' + GH_WORKFLOW, '_blank', 'noopener');
     }
     return;
@@ -9197,5 +9246,14 @@ document.addEventListener('click', function(ev){
     </div></details>
   </div>
 </div>
+<script src="app/safety.js"></script>
+<script src="app/universe-ui.js"></script>
+<script src="app/capgains-ui.js"></script>
+<script src="app/fundtools-ui.js"></script>
+<script src="app/flow-ui.js"></script>
+<script src="app/vendor/nacl-fast.min.js"></script>
+<script src="app/vendor/sealedbox.js"></script>
+<script src="app/alerts-ui.js"></script>
+<script src="app/ipo-record-ui.js"></script>
 </body>
 </html>

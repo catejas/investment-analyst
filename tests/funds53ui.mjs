@@ -23,7 +23,7 @@ await p.waitForFunction(() => window.EQ && window.EQ.funds && window.go);
 
 console.log('\nMutual Fund Research');
 await p.click('.bottombar [data-go="funds"]'); await p.waitForTimeout(300);
-ok('MF on the bottom bar opens Mutual Fund Research: the screen, the Top 5, the comparison', await p.evaluate(() => [...document.querySelectorAll('#fundHub .lrow b')].map((x) => x.textContent).join('|')) === 'Scheme Type Screen|Top 5 Scheme Types|Fund House Comparison');
+ok('MF on the bottom bar opens Mutual Fund Research: the screen, the Top 5, the comparison, the Fund Card (build 61)', await p.evaluate(() => [...document.querySelectorAll('#fundHub .lrow b')].map((x) => x.textContent).join('|')) === 'Scheme Type Screen|Top 5 Scheme Types|Fund House Comparison|Fund Card');
 await p.click('#fundHub [data-go="fundscreen"]');
 await p.waitForFunction(() => /NAVs to 10-12-2026/.test(document.getElementById('fundScreenBox').innerText), null, { timeout: 15000 }).catch(() => {});
 const scr = await p.evaluate(() => document.getElementById('fundScreenBox').innerText);

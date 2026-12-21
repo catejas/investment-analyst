@@ -92,14 +92,14 @@ alerts.length = 0;
 await p.evaluate(() => { window.__opened = []; });
 await p.click('#btnFetchNow'); await p.waitForTimeout(500);
 const op = await p.evaluate(() => window.__opened.slice());
-ok('Fetch now without a token: opens the workflow page, with the symbols copied', op.some((u) => /github\.com\/catejas\/(equity|investment)-analyst\/actions\/workflows\/filings\.yml/.test(u)) && /BEL/.test(alerts.join(' ')));
+ok('Fetch now without a token: opens the workflow page, naming no company (build 58: the log is public)', op.some((u) => /github\.com\/catejas\/(equity|investment)-analyst\/actions\/workflows\/filings\.yml/.test(u)) && !/BEL/.test(alerts.join(' ')) && /leaving “Symbols” empty/.test(alerts.join(' ')));
 let dispatched = null;
 await p.route('https://api.github.com/**', async (r) => { dispatched = { url: r.request().url(), auth: r.request().headers()['authorization'], body: r.request().postData() }; await r.fulfill({ status: 204, body: '' }); });
 await p.evaluate(() => { document.getElementById('ghTokenInput').closest('details').open = true; });
 await p.fill('#ghTokenInput', 'github_pat_TEST0000000000000000000000'); await p.click('#btnGhSave'); await p.waitForTimeout(200);
 await p.click('#btnFetchNow'); await p.waitForTimeout(800);
-/* Since build 50 the job is also asked for each company's listed peers (BEL's research lists five). */
-ok('with a token: the job is started from the phone for every company and its peers', dispatched && /actions\/workflows\/filings\.yml\/dispatches$/.test(dispatched.url) && dispatched.auth === 'Bearer github_pat_TEST0000000000000000000000' && JSON.parse(dispatched.body).inputs.symbols === 'ASTRAMICRO BDL BEL DATAPATTNS HAL MAZDOCK', dispatched && dispatched.body);
+/* Build 58: no company is named (the job covers every listed company in turn). */
+ok('with a token: the job is started from the phone, naming no company', dispatched && /actions\/workflows\/filings\.yml\/dispatches$/.test(dispatched.url) && dispatched.auth === 'Bearer github_pat_TEST0000000000000000000000' && JSON.parse(dispatched.body).inputs.symbols === '', dispatched && dispatched.body);
 const bk = await p.evaluate(() => JSON.stringify(backupObject().settings));
 ok('the token never goes into a backup', !/github_pat_/.test(bk));
 

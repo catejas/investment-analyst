@@ -1,0 +1,38 @@
+# Build 62: alerts outside the app. The list of companies and the phone's
+# push address are a sealed secret (ALERTS_CONFIG) the app sets; the log has
+# counts only, and nothing is committed.
+name: Alerts
+on:
+  schedule:
+    - cron: '23 3 * * *'    # 08:53 IST
+    - cron: '47 12 * * *'   # 18:17 IST
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 'Send a test notification (yes/no)'
+        default: 'no'
+permissions:
+  contents: read
+concurrency:
+  group: alerts
+  cancel-in-progress: false
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Remember what was sent
+        uses: actions/cache@v4
+        with:
+          path: .alerts-state
+          key: alerts-state-${{ github.run_id }}
+          restore-keys: alerts-state-
+      - run: npm install --no-save --no-audit --no-fund web-push@3.6.7
+      - name: Check and send
+        env:
+          ALERTS_CONFIG: ${{ secrets.ALERTS_CONFIG }}
+          ALERTS_TEST: ${{ github.event.inputs.test }}
+        run: node tools/alerts.mjs

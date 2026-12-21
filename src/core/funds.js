@@ -475,6 +475,8 @@ Answer in ${types.length} part(s), one per scheme type, each as ONE fenced json 
      "manager": "name", "managerSince": "YYYY", "benchmark": "string",
      "top5Weight": number, "holdings": number, "largeMidSmall": [number, number, number], "pe": number, "turnover": number,
      "ytm": number, "modDuration": number, "aaaPct": number,
+     "top10": [{ "name": "company or security", "isin": "INE… if known", "weight": number }],
+     "portfolioDate": "YYYY-MM-DD of the factsheet the holdings are from",
      "note": "<= 20 words: anything an investor must know (manager change, merger, style drift, credit event)" }
   ],
   "managers": [
@@ -540,7 +542,9 @@ export function readFundResearch(parts, typeKeys) {
       const n = (v) => (v == null || v === '' || !isFinite(+v) ? null : +v);
       t.schemes[String(s.code).trim()] = { ...(t.schemes[String(s.code).trim()] || {}), aumCr: n(s.aumCr) ?? (t.schemes[String(s.code).trim()] || {}).aumCr ?? null, terDirect: n(s.terDirect), terRegular: n(s.terRegular), exitLoad: s.exitLoad || null,
         manager: s.manager || null, managerSince: s.managerSince || null, benchmark: s.benchmark || null, top5Weight: n(s.top5Weight), holdings: n(s.holdings),
-        largeMidSmall: Array.isArray(s.largeMidSmall) ? s.largeMidSmall.map(n) : null, pe: n(s.pe), turnover: n(s.turnover), ytm: n(s.ytm), modDuration: n(s.modDuration), aaaPct: n(s.aaaPct), note: s.note || null };
+        largeMidSmall: Array.isArray(s.largeMidSmall) ? s.largeMidSmall.map(n) : null, pe: n(s.pe), turnover: n(s.turnover), ytm: n(s.ytm), modDuration: n(s.modDuration), aaaPct: n(s.aaaPct),
+        top10: [].concat(s.top10 || []).filter((h) => h && h.name && n(h.weight) != null).slice(0, 15).map((h) => ({ name: String(h.name).slice(0, 80), isin: h.isin ? String(h.isin).trim().slice(0, 12) : null, weight: n(h.weight) })),
+        portfolioDate: s.portfolioDate || null, note: s.note || null };
     }
   }
   return out;

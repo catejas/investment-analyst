@@ -39,7 +39,7 @@ await p.click('.bottombar [data-go="ipo"]'); await p.waitForTimeout(1500);
 ok('IPO opens Find & Analyse IPOs directly, with no IPO landing page (build 55)', /\/ipo\/index\.html#analyse$/.test(p.url()) && await p.evaluate(() => !document.getElementById('iaBack')), p.url());
 await p.goBack(); await p.waitForTimeout(2500); await p.waitForFunction(() => window.EQ && window.go);
 await p.evaluate(() => go('portfolio')); await p.waitForTimeout(250);
-ok('My Portfolio, Watchlist, then Needs Attention in a fold, then the statement import (build 55)', await p.evaluate(() => [...document.querySelectorAll('#tab-portfolio > .card')].map((c) => c.id).join() === 'portBox,watchBox,attnBox,casBox' && document.getElementById('attnBox').getAttribute('data-fold') === 'attn') && /Sector Finder · start here/.test(await p.evaluate(() => document.getElementById('homeAttention').innerText)));
+ok('My Portfolio, Watchlist, then Needs Attention in a fold, then the statement import (build 55)', await p.evaluate(() => [...document.querySelectorAll('#tab-portfolio > .card')].map((c) => c.id).join() === 'portBox,watchBox,attnBox,cgBox,actBox,casBox' && document.getElementById('attnBox').getAttribute('data-fold') === 'attn') && /Sector Finder · start here/.test(await p.evaluate(() => document.getElementById('homeAttention').innerText)));
 await p.evaluate(() => go('home')); await p.waitForTimeout(200);
 ok('an old link to Home opens Equity Research', (await state()).route === 'equity');
 
