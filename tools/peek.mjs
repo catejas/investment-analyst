@@ -19,10 +19,11 @@ if (/^https?:/.test(arg)) {
     console.log('--- around api/TER ---\n' + hits.join('\n...\n'));
     const js = [...new Set((h.match(/\/_next\/static\/chunks\/[^"' ]+\.js/g) || []))];
     console.log('--- chunks ---\n' + js.join('\n'));
-    if (process.env.PEEK_JS) for (const c of js.filter((x) => /app\/|page/.test(x)).slice(0, 8)) {
+    if (process.env.PEEK_JS) for (const c of js.slice(0, 20)) {
       const jr = await client.get(new URL(c, u).href, '*/*'); const t = jr.text || '';
-      const ap = [...new Set(t.match(/["'`](?:https?:\/\/[^"'`]+|\/api\/[^"'`]+|\/[a-z\-]+\/[A-Za-z0-9_\-\/]*(?:ter|TER|expense|portfolio)[A-Za-z0-9_\-\/]*)["'`]/g) || [])];
-      console.log('chunk ' + c + ' ' + t.length + ': ' + ap.slice(0, 40).join(' '));
+      const ap = []; const rx = /(TER|[Tt]er[A-Z]|getTer|portfolio|baseURL|NEXT_PUBLIC_[A-Z_]+|\/api\/)/g; let mm;
+      while ((mm = rx.exec(t)) && ap.length < 25) ap.push(t.slice(Math.max(0, mm.index - 100), mm.index + 140).replace(/\s+/g, ' '));
+      if (ap.length) console.log('chunk ' + c + ' ' + t.length + ':\n  ' + ap.join('\n  '));
     }
   }
 } else {
