@@ -1,9 +1,9 @@
 {
- "at": "2026-12-21T12:37:31.136Z",
+ "at": "2026-12-21T15:33:56.195Z",
  "tried": 300,
  "written": 299,
  "failed": [
-  "ACCELYA: NSE: not asked this run (it was not answering); Groww: no page found for \"Accelya Solutions India Limited\""
+  "ACCELYA: NSE: no answer from NSE in 25 s; Groww: no page found for \"Accelya Solutions India Limited\""
  ],
  "sources": {
   "nse": {
@@ -11,12 +11,12 @@
    "failed": 3
   },
   "screener": {
-   "ok": 294,
-   "failed": 6
+   "ok": 290,
+   "failed": 10
   },
   "groww": {
-   "ok": 253,
-   "failed": 47
+   "ok": 252,
+   "failed": 48
   }
  },
  "known": 1907
