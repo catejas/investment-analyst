@@ -1,10 +1,10 @@
 {
- "at": "2026-12-24T07:27:55.071Z",
- "tried": 223,
- "written": 218,
+ "at": "2026-12-25T07:41:39.112Z",
+ "tried": 5,
+ "written": 0,
  "failed": [
   "ACCELYA: NSE: no answer from NSE in 25 s; Groww: no page found for \"Accelya Solutions India Limited\"",
-  "HUHTAMAKI: NSE: no answer from NSE in 25 s; Screener consolidated: ETIMEDOUT",
+  "HUHTAMAKI: NSE: no answer from NSE in 25 s; Groww: no page found for \"Huhtamaki India Limited\"",
   "SPENTEX: NSE: no answer from NSE in 25 s; Screener consolidated: HTTP 404",
   "SPYL: NSE: not asked this run (it was not answering); Screener consolidated: HTTP 404",
   "TRIL: NSE: not asked this run (it was not answering); Screener consolidated: HTTP 404"
@@ -15,12 +15,12 @@
    "failed": 3
   },
   "screener": {
-   "ok": 211,
-   "failed": 12
+   "ok": 0,
+   "failed": 5
   },
   "groww": {
-   "ok": 183,
-   "failed": 40
+   "ok": 0,
+   "failed": 5
   }
  },
  "known": 1907
