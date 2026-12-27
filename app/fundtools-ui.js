@@ -53,6 +53,20 @@
     var sp = EQ.fundtools.sips(m, m.asOf, 10000);
     h += '<h3 class="mini-h">SIP of \u20b910,000 a Month</h3><table class="tbl"><thead><tr><th>For</th><th class="num">Paid In</th><th class="num">Worth Now</th><th class="num">XIRR</th></tr></thead><tbody>'
       + sp.map(function(x){ return '<tr><td>' + x.label + '</td><td class="num">' + inr(x.invested) + '</td><td class="num">' + inr(x.value) + '</td><td class="num">' + pc(x.xirr) + '</td></tr>'; }).join('') + '</tbody></table>';
+    /* build 63: the risk and risk-adjusted measures, and portfolio hygiene */
+    var v = m.vs || {}, ex = EQ.funds.extraMetrics ? EQ.funds.extraMetrics(m, T.rf) : {}, nn = function(x, d){ return typeof x === 'number' && isFinite(x) ? x.toFixed(d == null ? 2 : d) : '\u2014'; };
+    var RM = [['Standard Deviation', nn(m.vol, 1) + (m.vol != null ? '%' : ''), 'Swing of yearly returns; lower is steadier'], ['Sharpe', nn(m.sharpe), 'Return above risk-free per unit of swing'], ['Sortino', nn(m.sortino), 'The same, counting only downside swing'],
+      ['Alpha vs Type', v.alpha != null ? (v.alpha > 0 ? '+' : '') + nn(v.alpha, 1) + '%' : '\u2014', 'Above zero: the manager added value over the type'], ['Beta', nn(v.beta), 'Below 1: calmer than its type'], ['Treynor', nn(ex.treynor), 'Return above risk-free per unit of beta'],
+      ['R\u00b2', nn(v.rsq, 0), 'Near 100 with a high fee: a closet index fund'], ['Up / Down Capture', (v.upCapture != null ? nn(v.upCapture, 0) + '%' : '\u2014') + ' / ' + (v.downCapture != null ? nn(v.downCapture, 0) + '%' : '\u2014'), 'Look for up above 100, down below 100'],
+      ['Worst Fall, 3 Y', m.fall3y != null ? nn(m.fall3y, 0) + '%' : '\u2014', 'The deepest drop from a peak'], ['Calmar', nn(ex.calmar), 'Return a year over the worst fall'], ['Information Ratio', nn(v.infoRatio), 'How well straying from the type paid']];
+    if(rs){ var t10 = (rs.top10 || []).reduce(function(a, x){ return a + (x.weight || 0); }, 0);
+      if(rs.turnover != null) RM.push(['Portfolio Turnover', nn(rs.turnover, 0) + '%', 'Above 100%: frequent trading, hidden cost']);
+      if(t10) RM.push(['Top 10 Holdings', nn(t10, 0) + '%', 'Above 60%: a concentrated fund']);
+      if(rs.topSectors && rs.topSectors.length) RM.push(['Largest Sector', esc(rs.topSectors[0].name) + ' ' + nn(rs.topSectors[0].weight, 0) + '%', 'One sector above 35% carries the fund']);
+      if(rs.ytm != null) RM.push(['YTM \u00b7 Duration', nn(rs.ytm) + '% \u00b7 ' + nn(rs.modDuration, 1) + ' yrs', 'Indicative yield; higher duration swings more with rates']);
+      if(rs.aaaPct != null) RM.push(['AAA & Sovereign', nn(rs.aaaPct, 0) + '%', 'The rest carries credit risk']); }
+    h += '<h3 class="mini-h">Risk and Portfolio</h3><table class="tbl"><tbody>' + RM.map(function(r){ return '<tr><td>' + r[0] + '<br><small class="hint">' + r[2] + '</small></td><td class="num"><b>' + r[1] + '</b></td></tr>'; }).join('') + '</tbody></table>'
+      + '<div class="hint">Alpha, beta, capture and R\u00b2 are measured against the type\u2019s average of Direct plans, the app\u2019s benchmark.</div>';
     if(rs && rs.top10 && rs.top10.length) h += '<details class="fold-mini"><summary>Top Holdings' + (rs.portfolioDate ? ' (' + esc(rs.portfolioDate) + ')' : '') + '</summary><table class="tbl"><tbody>' + rs.top10.map(function(x){ return '<tr><td>' + esc(x.name) + '</td><td class="num">' + x.weight.toFixed(1) + '%</td></tr>'; }).join('') + '</tbody></table></details>';
     /* overlap among the funds with holdings from the research: the ones you hold first */
     var withH = [];
@@ -130,4 +144,6 @@
     else if(t.id === 'btType'){ BT_TYPE = t.value; s('eq.btType', BT_TYPE); renderBacktest(); }
     else if(t.id === 'btRule'){ BT_RULE = t.value; s('eq.btRule', BT_RULE); renderBacktest(); }
   });
+  /* build 63: when the app opens straight on one of these pages */
+  setTimeout(function(){ try{ var r = typeof ROUTE !== 'undefined' ? ROUTE : ''; if(r === 'fundcard') renderFundCard(); if(r === 'backtest') renderBacktest(); }catch(e){} }, 0);
 })();

@@ -292,7 +292,22 @@ export function versusType(weeklyNav, idxAll, rf = RF) {
   /* rolling 1-year windows (52 weeks) in which the fund beat the type's average */
   let win = 0, tot = 0;
   for (let i = 52; i <= f.length; i++) { let a = 1, b = 1; for (let k = i - 52; k < i; k++) { a *= 1 + f[k]; b *= 1 + idx[k]; } tot++; if (a > b) win++; }
-  return { beta: r2(beta), alpha: r2(alpha), upCapture: r2(cap(up)), downCapture: r2(cap(dn)), beatType: tot ? r2(100 * win / tot) : null };
+  /* Build 63: R-squared (how closely the fund moves with its type: near 100 with a
+     high fee marks a closet index fund), tracking error and the information ratio */
+  let sf = 0, si = 0; for (let i = 0; i < f.length; i++) { sf += (f[i] - mf) * (f[i] - mf); }
+  si = vi; const rsq = sf > 0 && si > 0 ? (cov * cov) / (sf * si) * 100 : null;
+  const d = f.map((v, i) => v - idx[i]), md = mean(d), te = Math.sqrt(d.reduce((a, v) => a + (v - md) * (v - md), 0) / Math.max(1, d.length - 1)) * Math.sqrt(52) * 100;
+  const ir = te > 0 ? (md * 52 * 100) / te : null;
+  return { beta: r2(beta), alpha: r2(alpha), upCapture: r2(cap(up)), downCapture: r2(cap(dn)), beatType: tot ? r2(100 * win / tot) : null,
+    rsq: r2(rsq), trackErr: r2(te), infoRatio: r2(ir) };
+}
+/* Build 63: measures worked out from what the study already holds.
+   Treynor: the 3-year return above the risk-free rate per unit of beta.
+   Calmar: the 3-year return a year over the depth of the worst fall. */
+export function extraMetrics(m, rf = RF) {
+  if (!m) return {};
+  const b = m.vs && m.vs.beta, fall = m.fall3y;
+  return { treynor: m.r3y != null && b ? r2((m.r3y - rf) / b) : null, calmar: m.r3y != null && fall ? r2(m.r3y / Math.abs(fall)) : null };
 }
 export function stripWorking(m) { if (m) { delete m.weekly; delete m.weekEnd; } return m; }
 
@@ -403,6 +418,10 @@ export function topTypes(ranked, n = 5, groups) {
 export const FUND_PILLARS = [['returns', 'Returns', 35], ['riskAdj', 'Risk-Adjusted Return', 20], ['consistency', 'Consistency vs Type', 20], ['downside', 'Downside Protection', 15], ['cost', 'Cost', 10]];
 export function scoreFunds(schemes, opts = {}) {
   const plan = opts.plan || 'direct', extra = opts.extra || {};
+  /* Build 63: opts.period ('r6m', 'r1y', 'r3y', 'r5y') scores the returns
+     pillar on that one period, so a click on 1 Y ranks the fund houses on the
+     year; a fund young for three years is scored once it has that period. */
+  const period = PERIODS.some(([k]) => k === opts.period) ? opts.period : null;
   const L = schemes.filter((x) => x.plan === plan && x.m);
   const col = (f) => L.map((x) => { try { const v = f(x.m, x); return v == null || !isFinite(v) ? null : v; } catch (e) { return null; } });
   const P = {}; for (const [k] of PERIODS) P[k] = pct(col((m) => m[k]));
@@ -414,17 +433,22 @@ export function scoreFunds(schemes, opts = {}) {
   return L.map((x, i) => {
     const p = {
       /* a fund with three years but not five counts as average for the type over five, so a short record is not flattered */
-      returns: wavg(PERIODS.map(([k]) => [P[k][i] == null && k === 'r5y' && x.m.r3y != null ? 50 : P[k][i], RET_W[k]])),
+      returns: period ? P[period][i] : wavg(PERIODS.map(([k]) => [P[k][i] == null && k === 'r5y' && x.m.r3y != null ? 50 : P[k][i], RET_W[k]])),
       riskAdj: wavg([[sharpe[i], 0.4], [sortino[i], 0.3], [alpha[i], 0.3]]),
       consistency: wavg([[beat[i], 0.5], [pos[i], 0.25], [rmin[i], 0.25]]),
       downside: wavg([[fall[i], 0.5], [dcap[i], 0.5]]),
       cost: ter[i] == null ? null : ter[i],
     };
+    /* by one period, a fund too young for the three-year risk measures counts
+       as average on them, so its short record is not judged on returns alone */
+    if (period) for (const k of ['riskAdj', 'consistency', 'downside']) if (p[k] == null) p[k] = 50;
     for (const k in p) if (p[k] != null) p[k] = Math.round(p[k]);
-    const score = x.m.r3y == null ? null : Math.round(wavg(FUND_PILLARS.map(([k]) => [p[k], W[k]])) * 10) / 10;
+    const score = (period ? x.m[period] == null : x.m.r3y == null) ? null : Math.round(wavg(FUND_PILLARS.map(([k]) => [p[k], W[k]])) * 10) / 10;
     const q = {}; for (const [k] of PERIODS) q[k] = P[k][i] == null ? null : P[k][i] >= 75 ? 1 : P[k][i] >= 50 ? 2 : P[k][i] >= 25 ? 3 : 4;
-    return { code: x.code, name: x.name, house: x.house, pair: x.pair, plan: x.plan, m: x.m, pillars: p, score, quartile: q, young: x.m.r3y == null };
-  }).sort((a, b) => (a.young - b.young) || ((b.score ?? -1) - (a.score ?? -1))).map((r, i) => ({ ...r, rank: i + 1 }));
+    return { code: x.code, name: x.name, house: x.house, pair: x.pair, plan: x.plan, m: x.m, pillars: p, score, quartile: q, young: x.m.r3y == null, period };
+  }).sort((a, b) => ((a.score == null) - (b.score == null)) || ((b.score ?? -1) - (a.score ?? -1)) || ((b.m.r1y ?? -999) - (a.m.r1y ?? -999)))
+    /* every row numbered, the unscored after the scored (build 63: rows past 28 had no number) */
+    .map((r, i) => ({ ...r, rank: i + 1 }));
 }
 /* Direct beside Regular for each fund house's scheme. */
 export function pairs(schemes) {
@@ -435,7 +459,7 @@ export function pairs(schemes) {
 
 /* ---------------- the research tool: what NAVs cannot tell ---------------- */
 
-export function fundPrompt(types, asOf) {
+export function fundPrompt(types, asOf, opts = {}) {
   const lines = types.map((t, i) => {
     const lead = (t.funds || []).map((f) => `   - ${f.code} | ${f.name}`).join('\n');
     const all = (t.all || []).map((f) => f.code).join(', ');
@@ -444,8 +468,14 @@ export function fundPrompt(types, asOf) {
   }).join('\n\n');
   return `You are a mutual fund research analyst for Indian funds. The app has already computed every return, risk and consistency figure from AMFI NAVs (as of ${asOf}); do NOT send returns of schemes. Find what NAVs cannot tell, from the latest factsheets, AMFI and SEBI disclosures, Value Research, Morningstar India, the RBI, the Union Budget and current market news, and give the month of every figure.
 
-Answer in ${types.length} part(s), one per scheme type, each as ONE fenced json block, so a reply that runs long can continue in the next message. Use null where a figure is not found; never estimate a figure.
+${opts.update ? `THIS IS AN UPDATE. The facts the app holds are as of ${opts.update.asOf || 'an earlier month'}. Send the full set again with the latest published figures, and list in "changes" every figure that moved (manager changes, expense ratio changes, fund size, outlook view).
 
+` : ''}DELIVER THE WHOLE ANSWER AS ONE DOWNLOADABLE FILE named fund-research-${String(asOf).replace(/[^0-9]+/g, '-')}.json, holding ONE json object for all ${types.length} scheme type(s):
+{ "fundResearchSet": { "asOf": "YYYY-MM", "types": [ <one fundResearch object per scheme type, in the order listed below> ]${opts.update ? ', "changes": [ { "type": "scheme type", "item": "what", "before": "old value", "now": "new value" } ]' : ''} } }
+If you cannot create a file, send the same single object in ONE fenced json block. If it does not fit in one message, stop at the end of a line and carry on in the next message exactly where you stopped, repeating nothing; the app joins the pieces. Do not split it into separate objects, and do not ask whether to continue.
+Fill every field for every scheme listed: search the factsheet, AMFI, Value Research and Morningstar India before giving null; use null only when no source publishes the figure, and never estimate one.
+
+Each element of "types" has this shape:
 {
  "fundResearch": {
   "part": "1 of ${types.length}",
@@ -476,6 +506,8 @@ Answer in ${types.length} part(s), one per scheme type, each as ONE fenced json 
      "top5Weight": number, "holdings": number, "largeMidSmall": [number, number, number], "pe": number, "turnover": number,
      "ytm": number, "modDuration": number, "aaaPct": number,
      "top10": [{ "name": "company or security", "isin": "INE… if known", "weight": number }],
+     "topSectors": [{ "name": "sector", "weight": number }],  /* the three largest sector weights, equity and hybrid */
+     "cashPct": number, "creditBelowAA": number,  /* cash and equivalents %; debt: share rated below AA, % */
      "portfolioDate": "YYYY-MM-DD of the factsheet the holdings are from",
      "note": "<= 20 words: anything an investor must know (manager change, merger, style drift, credit event)" }
   ],
@@ -493,6 +525,56 @@ largeMidSmall, pe and turnover for equity and hybrid schemes; ytm, modDuration a
 ${lines}`;
 }
 export function isFundResearch(o) { return !!(o && typeof o === 'object' && o.fundResearch && typeof o.fundResearch === 'object'); }
+/* Build 63: one file for the whole Top 5. {"fundResearchSet":{"asOf","types":[{"fundResearch":…}|{…}],"changes":[…]}} */
+export function isFundSet(o) { return !!(o && typeof o === 'object' && o.fundResearchSet && Array.isArray(o.fundResearchSet.types)); }
+export function expandSet(o) {
+  const S = o.fundResearchSet, asOf = S.asOf || null;
+  const parts = S.types.filter((t) => t && typeof t === 'object').map((t) => (isFundResearch(t) ? t : { fundResearch: t }))
+    .map((t) => ({ fundResearch: { asOf, ...t.fundResearch } }));
+  if (Array.isArray(S.changes) && parts.length) parts[0].changes = S.changes;
+  return parts;
+}
+/* Pieces of one object pasted one after another: fences dropped, joined, read
+   when whole. Returns { blocks, pending } — pending is the text still waiting. */
+export function joinPieces(prev, text) {
+  const clean = (t) => String(t || '').replace(/```(?:json)?/gi, '').trim();
+  const joined = (prev ? clean(prev) : '') + clean(text);
+  const blocks = fundBlocks(joined);
+  if (blocks.length) return { blocks, pending: '' };
+  return { blocks: [], pending: /\{\s*"fundResearch(Set)?"/.test(joined) ? joined : '' };
+}
+/* What the Top 5 research still lacks, for one follow-up file. leading: {typeKey: [codes]} */
+export function fundGaps(research, leading, names = {}) {
+  const T = (research && research.types) || {}, out = [];
+  for (const k of Object.keys(leading || {})) {
+    const t = T[k], miss = [];
+    if (!t) { out.push({ key: k, name: names[k] || k, all: true, items: ['everything'] }); continue; }
+    if (!t.outlook) miss.push('outlook');
+    if (!t.typeAum) miss.push('typeAum');
+    if (!(t.managers || []).length) miss.push('managers');
+    const sch = [];
+    for (const c of leading[k] || []) {
+      const x = (t.schemes || {})[c] || {}, need = [];
+      for (const f of ['aumCr', 'terDirect', 'terRegular', 'manager', 'turnover']) if (x[f] == null) need.push(f);
+      if (!(x.top10 || []).length) need.push('top10');
+      if (need.length) sch.push({ code: c, need });
+    }
+    if (miss.length || sch.length) out.push({ key: k, name: names[k] || k, items: miss, schemes: sch });
+  }
+  return out;
+}
+export function gapCount(gaps) { return (gaps || []).reduce((a, g) => a + (g.all ? 1 : g.items.length + (g.schemes || []).reduce((b, x) => b + x.need.length, 0)), 0); }
+export function fundFollowUpPrompt(gaps, asOf) {
+  const L = (gaps || []).map((g) => g.all ? `- ${g.name}: the full fundResearch object (nothing was received for this type)`
+    : `- ${g.name}:` + (g.items.length ? ` ${g.items.join(', ')};` : '') + (g.schemes || []).map((x) => `\n    scheme ${x.code}: ${x.need.join(', ')}`).join('')).join('\n');
+  return `FOLLOW-UP to the mutual fund research (NAVs as of ${asOf}). Only these items are still missing; search the latest factsheets, AMFI monthly data, Value Research and Morningstar India for each, and send null only where no source publishes it.
+
+${L}
+
+Send ONE downloadable file named fund-research-followup.json (or, if you cannot make a file, ONE fenced json block, carried on in the next message where it stops) with the same shape as before:
+{ "fundResearchSet": { "asOf": "YYYY-MM", "types": [ { "fundResearch": { "type": "<scheme type>", "asOf": "YYYY-MM", "outlook": {…}, "typeAum": {…}, "managers": [ … ], "schemes": [ { "code": "<AMFI code>", "aumCr": …, "terDirect": …, "terRegular": …, "manager": "…", "turnover": …, "top10": [ { "name": "…", "isin": "…", "weight": … } ] } ] } } ] } }
+Include only the types and fields listed; the app merges them into what it already holds.`;
+}
 /* Every {"fundResearch": …} object in a paste: fenced, bare, several at once. */
 export function fundBlocks(text) {
   const t = String(text || ''), out = [];
@@ -507,7 +589,8 @@ export function fundBlocks(text) {
     }
     if (end < 0) break;
     let o = null; try { o = JSON.parse(t.slice(start, end + 1)); } catch (e) { o = null; }
-    if (isFundResearch(o)) { out.push(o); i = end + 1; } else i = start + 1;
+    if (isFundSet(o)) { for (const x of expandSet(o)) out.push(x); i = end + 1; }
+    else if (isFundResearch(o)) { out.push(o); i = end + 1; } else i = start + 1;
   }
   return out;
 }
@@ -520,6 +603,7 @@ export function readFundResearch(parts, typeKeys) {
     const near = K.filter((k) => s.includes(k) || k.includes(s)).sort((a, b) => Math.abs(a.length - s.length) - Math.abs(b.length - s.length));
     return near[0] || s; };
   for (const p of [].concat(parts || [])) {
+    if (p && Array.isArray(p.changes)) out.changes = p.changes.filter((c) => c && c.item).slice(0, 60).map((c) => ({ type: String(c.type || ''), item: String(c.item), before: c.before == null ? null : String(c.before), now: c.now == null ? null : String(c.now) }));
     const r = p && p.fundResearch; if (!r) continue;
     out.asOf = r.asOf || out.asOf;
     const k = keyOf(r.type), t = out.types[k] || (out.types[k] = { outlook: null, schemes: {} });
@@ -544,6 +628,8 @@ export function readFundResearch(parts, typeKeys) {
         manager: s.manager || null, managerSince: s.managerSince || null, benchmark: s.benchmark || null, top5Weight: n(s.top5Weight), holdings: n(s.holdings),
         largeMidSmall: Array.isArray(s.largeMidSmall) ? s.largeMidSmall.map(n) : null, pe: n(s.pe), turnover: n(s.turnover), ytm: n(s.ytm), modDuration: n(s.modDuration), aaaPct: n(s.aaaPct),
         top10: [].concat(s.top10 || []).filter((h) => h && h.name && n(h.weight) != null).slice(0, 15).map((h) => ({ name: String(h.name).slice(0, 80), isin: h.isin ? String(h.isin).trim().slice(0, 12) : null, weight: n(h.weight) })),
+        topSectors: [].concat(s.topSectors || []).filter((h) => h && h.name && n(h.weight) != null).slice(0, 5).map((h) => ({ name: String(h.name).slice(0, 60), weight: n(h.weight) })),
+        cashPct: n(s.cashPct), creditBelowAA: n(s.creditBelowAA),
         portfolioDate: s.portfolioDate || null, note: s.note || null };
     }
   }

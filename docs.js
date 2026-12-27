@@ -55,6 +55,8 @@ function currentPayload(kind){
   /* Build 53: Mutual Fund Research. */
   if(kind === 'fundscreen') return typeof window.fundScreenPayload === 'function' ? window.fundScreenPayload() : null;
   if(kind === 'fundcompare' || /^fundcompare-/.test(kind)) return typeof window.fundComparePayload === 'function' ? window.fundComparePayload(kind.replace(/^fundcompare-?/, '')) : null;
+  /* build 63: the summary and the fact sheet are built from the same payload */
+  if(/^fund(exec|facts)(-|$)/.test(kind)) return typeof window.fundComparePayload === 'function' ? window.fundComparePayload(kind.replace(/^fund(exec|facts)-?/, '')) : null;
   if(!window.composedReport) return null;
   /* Accept the row form too — "solo:exec" — so a caller that has not been
      through doAction still resolves to the right record. */
@@ -132,9 +134,9 @@ function companyIndexFor(p, kind){
   return (p && p.companyIndex) || 0;
 }
 function fileBase(p, kind, lang){
-  if(kind === 'fundscreen' || kind === 'fundcompare' || /^fundcompare-/.test(kind)){
+  if(kind === 'fundscreen' || /^fund(compare|exec|facts)(-|$)/.test(kind)){
     var fd = new Date((p && p.asOf) || Date.now()), fz = function(v){ return (v < 10 ? '0' : '') + v; };
-    var nm = kind === 'fundscreen' ? 'Scheme_Type_Screen' : 'Fund_House_Comparison' + (p && p.compare && p.compare.types && p.compare.types.length === 1 ? '_' + String(p.compare.types[0].name).replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') : '_Top_5');
+    var nm = kind === 'fundscreen' ? 'Scheme_Type_Screen' : (/^fundexec/.test(kind) ? 'Fund_Executive_Summary' : /^fundfacts/.test(kind) ? 'Fund_Fact_Sheet' : 'Fund_House_Comparison') + (p && p.compare && p.compare.types && p.compare.types.length === 1 ? '_' + String(p.compare.types[0].name).replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') : '_Top_5');
     return nm + '_' + fz(fd.getDate()) + '-' + fz(fd.getMonth() + 1) + '-' + fd.getFullYear();
   }
   if(kind === 'finder'){
@@ -237,6 +239,8 @@ function buildHTML(p, kind, lang){
   if(kind === 'finder') return EQDocs.buildFinder(p, lang);
   if(kind === 'fundscreen') return EQDocs.buildFundScreen(p, lang);
   if(kind === 'fundcompare' || /^fundcompare-/.test(kind)) return EQDocs.buildFundCompare(p, lang);
+  if(/^fundexec(-|$)/.test(kind)) return EQDocs.buildFundExec(p, lang);
+  if(/^fundfacts(-|$)/.test(kind)) return EQDocs.buildFundFacts(p, lang);
   /* Build 42: a company's result note and one-page tear sheet. */
   if(kind === 'result') return EQDocs.buildResultNote(p, lang);
   if(kind === 'tear') return EQDocs.buildTearSheetDoc(p, lang);

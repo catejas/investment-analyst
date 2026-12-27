@@ -95,6 +95,17 @@ header.ia-top nav button.on{background:var(--ia-acc);border-color:var(--ia-acc);
 .ia-bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--surf);border-top:1px solid var(--line);padding:6px 2px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;width:100%;}
 .ia-bottom a{background:none;border:0;color:var(--ink3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;min-height:50px;padding:0 1px;border-radius:12px;text-decoration:none;font-family:inherit;line-height:1.5;}
 .ia-bottom a.on{color:var(--ink);font-weight:800;background:var(--ia-soft);}
+/* build 63: the page follows the screen, as on the app's other pages */
+:root{--pagew:820px;}
+@media (min-width:900px){ :root{--pagew:calc(100vw - 48px);} }
+@media (min-width:1300px){ :root{--pagew:1240px;} }
+.wrap, header .in{max-width:var(--pagew);}
+@media (min-width:900px){
+  .wrap{padding-left:0;padding-right:0;}
+  header{padding-left:0;padding-right:0;}
+  .ia-bottom{left:0;right:0;margin:0 auto;width:var(--pagew);max-width:var(--pagew);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;padding-bottom:calc(6px + env(safe-area-inset-bottom));}
+  .ia-bottom a{flex-direction:row;gap:8px;font-size:13.5px;min-height:46px;}
+}
 /* the gold arrow on folds, as on the app's other pages */
 .ia-gold>summary{display:flex;align-items:center;gap:8px;list-style:none;}
 .ia-gold>summary::-webkit-details-marker{display:none;}

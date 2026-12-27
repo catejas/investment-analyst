@@ -157,4 +157,6 @@
       refresh(); return;
     }
   });
+  /* build 63: drawn once the engine is ready, also when the app opens on Portfolio */
+  (function wait(){ if(window.EQ && EQ.capgains && EQ.portfolio){ try{ renderCg(); renderActs(); }catch(e){} } else setTimeout(wait, 200); })();
 })();

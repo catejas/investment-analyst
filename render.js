@@ -10577,6 +10577,10 @@ function buildFundScreen(p, lang){
       { cells: ['AMFI, NAVAll.txt (amfiindia.com)', 'Every scheme, its fund house, plan, option and SEBI category'] },
       { cells: ['mfapi.in (republishes AMFI NAVs)', 'Each scheme’s NAV history, about five years'] },
       { cells: ['Research tool reply' + (F.researchAsOf ? ', ' + e(F.researchAsOf) : ''), 'Outlook for each researched type'] }], { widths: ['45%', '55%'] });
+  /* Build 63: the reader's own Take Out / Put In, each with its note */
+  if(arr(F.review).length) out += S3('Your Review of the Top 5')
+    + tbl(['Change', 'Scheme Type', 'Your Note', 'Date'], F.review.map(function(x){ return { cells: [x.act === 'out' ? 'Taken out' : 'Put in', e(x.name), e(S(x.note)), e(fDmy(x.at))] }; }), { widths: ['14%', '22%', '50%', '14%'] })
+    + '<p class="mut">The screen\u2019s own ranking is in the tables above; these are your changes to it, each with its reason.</p>';
   if(arr(F.notes).length) out += S3('Notes') + eqList(F.notes);
   var built = blocksFromBody(out);
   return packDoc(p, lang, { B: built.B, TITLES: built.TITLES, leadIn: leadIn, runHead: DOC, docName: DOC, shellTitle: 'Mutual Fund Research — ' + DOC, noContents: true, seedPages: 10, maxPages: 24 });
@@ -10592,6 +10596,17 @@ function fundFlags(f, type, x){
   if(x.aumCr != null && x.aumCr < 300) out.push('Small: ₹' + n(x.aumCr, 0) + ' Crs');
   if(x.aumCr != null && /small cap|mid cap/i.test(type.name) && x.aumCr > 25000) out.push('Very large for its type (₹' + n(x.aumCr, 0) + ' Crs): size can slow it');
   if(x.managerSince && /^\d{4}/.test(x.managerSince) && (new Date().getFullYear() - +String(x.managerSince).slice(0, 4)) < 2) out.push('Manager in charge since ' + e(String(x.managerSince).slice(0, 4)) + ': the record is mostly a predecessor’s');
+  /* Build 63: portfolio hygiene and the category checks */
+  var v = m.vs || {};
+  if(v.rsq != null && v.rsq >= 95 && x.terDirect != null && type.terMedian != null && x.terDirect >= type.terMedian) out.push('Moves almost exactly with its type (R² ' + n(v.rsq, 0) + ') at an average-or-higher fee: close to an index fund at an active price');
+  if(x.turnover != null && x.turnover > 100) out.push('Portfolio turnover ' + n(x.turnover, 0) + '%: frequent trading adds hidden cost');
+  var t10 = arr(x.top10).reduce(function(a, h){ return a + (h.weight || 0); }, 0);
+  if(t10 > 60 && type.group !== 'debt' && type.group !== 'index') out.push('Top 10 holdings ' + n(t10, 0) + '% of the fund: concentrated');
+  var sec0 = arr(x.topSectors)[0];
+  if(sec0 && sec0.weight > 35 && !/sector|thematic|banking|infra|pharma|technology|consumption/i.test(type.name)) out.push(S(sec0.name) + ' ' + n(sec0.weight, 0) + '% of the fund: one sector carries it');
+  if(type.group === 'debt' && x.creditBelowAA != null && x.creditBelowAA > 10 && !/credit risk/i.test(type.name)) out.push(n(x.creditBelowAA, 0) + '% of the portfolio rated below AA: credit risk');
+  if(type.group === 'debt' && x.modDuration != null && /liquid|overnight|ultra short|low duration|money market/i.test(type.name) && x.modDuration > 1) out.push('Duration ' + n(x.modDuration, 1) + ' years, long for its type');
+  if(x.cashPct != null && x.cashPct > 15 && type.group === 'equity') out.push('Holds ' + n(x.cashPct, 0) + '% in cash: a drag in rising markets');
   if(x.note) out.push(S(x.note));
   return out;
 }
@@ -10656,12 +10671,13 @@ function buildFundCompare(p, lang){
             + (med != null ? '; the type’s median is ' + fPct(med) + ', so the tenth place (' + fPct(L[L.length - 1].m[pr[0]]) + ') is still ' + (L[L.length - 1].m[pr[0]] >= med ? 'above' : 'below') + ' it' : '') + '. '
             + (also != null ? also + ' of these ten were also in the top ten over ' + FPER[pi - 1][1].toLowerCase() + (also >= 6 ? ': the leaders persist.' : also <= 3 ? ': the leadership changes with the period, so judge on the longer record.' : '.') : 'Six months is the shortest view; a strong half-year alone says little.') });
       });
-      out += tbl(['#', 'Fund House · Scheme', '6 M', '1 Y', '3 Y', '5 Y', 'Quartile 1·3·5 Y', 'Score'], ranked.slice(0, 30).map(function(f){
+      /* build 63: every scheme numbered, the ones under three years after the ranked */
+      out += tbl(['#', 'Fund House · Scheme', '6 M', '1 Y', '3 Y', '5 Y', 'Quartile 1·3·5 Y', 'Score'], Fs.filter(function(f){ return f.m; }).slice(0, 45).map(function(f){
           var q = f.quartile || {}, qq = [q.r1y, q.r3y, q.r5y].map(function(v){ return v ? 'Q' + v : '–'; }).join(' ');
-          return { cells: [String(f.rank), '<b>' + e(f.house) + '</b><br><span class="mut">' + e(S(f.name).replace(/\s*-\s*(Direct Plan|Direct)[\s\S]*$/i, '')) + '</span>', fPct(f.m.r6m), fPct(f.m.r1y), fPct(f.m.r3y), fPct(f.m.r5y), qq, '<b>' + n(f.score, 1) + '</b>'] }; }),
+          return { cells: [String(f.rank), '<b>' + e(f.house) + '</b><br><span class="mut">' + e(S(f.name).replace(/\s*-\s*(Direct Plan|Direct)[\s\S]*$/i, '')) + (f.score == null ? ' · under 3 years, not scored' : '') + '</span>', fPct(f.m.r6m), fPct(f.m.r1y), fPct(f.m.r3y), fPct(f.m.r5y), qq, f.score == null ? '—' : '<b>' + n(f.score, 1) + '</b>'] }; }),
         { num: [0, 2, 3, 4, 5, 7], widths: ['5%', '37%', '9%', '9%', '9%', '9%', '13%', '9%'], chunk: 22 })
-        + '<p class="mut">' + (ranked.length > 30 ? 'The 30 highest-scored of ' + ranked.length + ' Direct schemes with three years of NAVs. ' : '') + 'Q1 is the top quarter of the type for that period, Q4 the bottom. A fund in Q1 or Q2 over one, three and five years has done well through more than one market.'
-        + (Fs.length > ranked.length ? ' ' + (Fs.length - ranked.length) + ' younger scheme' + (Fs.length - ranked.length === 1 ? ' is' : 's are') + ' not ranked.' : '') + '</p>';
+        + '<p class="mut">' + (Fs.length > 45 ? 'The first 45 of ' + Fs.length + ' Direct schemes. ' : '') + 'Q1 is the top quarter of the type for that period, Q4 the bottom. A fund in Q1 or Q2 over one, three and five years has done well through more than one market.'
+        + (Fs.length > ranked.length ? ' ' + (Fs.length - ranked.length) + ' younger scheme' + (Fs.length - ranked.length === 1 ? ' is' : 's are') + ' listed after the ranked ones, numbered but not scored.' : '') + '</p>';
     }
 
     if(K && five.length){
@@ -10703,8 +10719,8 @@ function buildFundCompare(p, lang){
           + (O.marketNow.note ? '<p class="mut">' + e(O.marketNow.note) + '</p>' : '') : '')
         + (O.forecast ? '<div class="vb"><div class="h">The Next ' + e(O.forecast.horizon || '12 months') + '</div><div class="c"><div class="lead">' + e(S(O.forecast.view))
             + (arr(O.forecast.returnRange).length === 2 && O.forecast.returnRange[0] != null ? ' <b>Return range: ' + fPct(O.forecast.returnRange[0], 0) + ' to ' + fPct(O.forecast.returnRange[1], 0) + '.</b>' : '')
-            + (O.forecast.basis ? ' <span class="mut">Basis: ' + e(O.forecast.basis) + '.</span>' : '') + '</div></div></div>' : '')
-        + (arr(O.risks).length ? '<p class="mut" style="margin-top:2mm"><b>Risks to the view:</b> ' + e(O.risks.join('; ')) + '.</p>' : '')
+            + (O.forecast.basis ? ' <span class="mut">Basis: ' + e(S(O.forecast.basis).replace(/[.\s]+$/, '')) + '.</span>' : '') + '</div></div></div>' : '')
+        + (arr(O.risks).length ? '<p class="mut" style="margin-top:2mm"><b>Risks to the view:</b> ' + e(O.risks.map(function(r){ return S(r).replace(/[.;\s]+$/, ''); }).join('; ')) + '.</p>' : '')
         + '<p class="mut">From the research tool\u2019s reply' + (R.asOf ? ' (' + e(R.asOf) + ')' : '') + '. A forecast is a view, not a promise; the figures elsewhere in this report are the funds\u2019 actual record.</p>';
     }
 
@@ -10757,7 +10773,7 @@ function buildFundCompare(p, lang){
       var recs = MG.map(function(m){ var TR = arr(m.trackRecord).filter(function(x){ return x.cagr != null && x.benchmarkCagr != null; }); if(!TR.length) return null;
           var yrs = function(x){ var a = parseInt(x.from, 10), b = /now/i.test(x.to || '') ? new Date().getFullYear() : parseInt(x.to, 10); return isFinite(a) && isFinite(b) ? Math.max(1, b - a) : 1; };
           var w = TR.reduce(function(a, x){ return a + yrs(x); }, 0); return { name: m.name, years: w, excess: TR.reduce(function(a, x){ return a + (x.cagr - x.benchmarkCagr) * yrs(x); }, 0) / w }; }).filter(Boolean);
-      if(K && recs.length >= 2) out += K.columns({ title: fShort(t.name) + ': each manager\u2019s record against the benchmark, all funds run', source: 'Research tool; yearly return less the benchmark\u2019s, weighted by years', unit: 'points a year', xTitle: 'Manager', yFmt: function(v){ return n(v, 1); },
+      if(K && recs.length >= 2) out += K.columns({ title: fShort(t.name) + ': each manager\u2019s record against the benchmark, all funds run', source: 'Research tool; yearly return less the benchmark\u2019s, weighted by years', unit: 'points a year', xTitle: 'Manager', yFmt: function(v){ return n(v, 1); }, wide: true,
           categories: recs.map(function(r){ return r.name; }), series: [{ name: 'Ahead of benchmark, points a year', values: recs.map(function(r){ return Math.round(r.excess * 10) / 10; }) }],
           note: 'Above zero, a manager has beaten the benchmark over the funds and years shown; the longer the record (' + recs.map(function(r){ return r.name.split(' ')[0] + ' ' + r.years + ' yrs'; }).join(', ') + '), the more it says. A good record under one fund house does not travel automatically to the next.' });
       out += '<p class="mut">From the research tool\u2019s reply, from factsheets and fund house disclosures; check a manager\u2019s record against the fund house\u2019s own page.</p>';
@@ -10803,7 +10819,112 @@ function buildFundCompare(p, lang){
   return packDoc(p, lang, { B: built.B, TITLES: built.TITLES, leadIn: leadIn, runHead: 'Fund House Comparison', docName: 'Fund House Comparison', shellTitle: 'Mutual Fund Research — ' + DOC, noContents: true, seedPages: 12, maxPages: 60 });
 }
 
-global.EQDocs = { buildFundScreen:buildFundScreen, buildFundCompare:buildFundCompare, buildDeck:buildDeck, buildEventNote:buildEventNote, buildResultNote:buildResultNote, buildTearSheetDoc:buildTearSheetDoc, buildCompany:buildCompany, buildExec:buildExec, buildUpdate:buildUpdate, buildFinder:buildFinder,
+
+/* ===== Build 63 (Tejas, 26-12-2026): an Executive Summary and a Fund Fact
+   Sheet beside each Fund House Comparison (the Top 5's runs to about 48 pages,
+   a single type's to about 10), for quick reference. Same payload. ===== */
+function fundExtra(m){ return window.EQ && window.EQ.funds && window.EQ.funds.extraMetrics ? window.EQ.funds.extraMetrics(m) : {}; }
+function fundSips(m){ return window.EQ && window.EQ.fundtools ? window.EQ.fundtools.sips(m, m && m.asOf) : []; }
+function fundHouseLine(f){ return '<b>' + e(f.house) + '</b><br><span class="mut">' + e(S(f.name).replace(/\s*-\s*(Direct Plan|Direct|Regular Plan|Regular)[\s\S]*$/i, '')) + '</span>'; }
+
+function buildFundExec(p, lang){
+  lang = lang || 'en';
+  var C = (p && p.compare) || {}, TY = arr(C.types), K = CH_(), out = '', no = 0;
+  var DOC = (TY.length === 1 ? TY[0].name : 'Top 5 Scheme Types') + ': Executive Summary';
+  function S3(t){ no += 1; return sec(no < 10 ? '0' + no : String(no), t); }
+  if(window.EQCharts) window.EQCharts.resetFigures();
+  var leadIn = '<div style="height:3mm"></div>'
+    + '<div class="eyebrow en">Executive Summary &nbsp;·&nbsp; Fund House Comparison &nbsp;·&nbsp; Direct plans</div>'
+    + '<h1 class="en" style="margin-top:1.5mm;font-size:17pt">' + e(TY.length === 1 ? TY[0].name : 'Top 5 Scheme Types') + '</h1>'
+    + '<div class="mut" style="margin-top:1mm;font-size:7.9pt">NAVs to ' + e(fDmy(C.asOf)) + (C.researchAsOf ? ' &nbsp;·&nbsp; fund facts as of ' + e(C.researchAsOf) : ' &nbsp;·&nbsp; fund facts not yet researched') + ' &nbsp;·&nbsp; the full comparison and the fund fact sheet carry the detail</div>'
+    + '<div style="height:.9mm;background:var(--accent);width:22mm;margin:3mm 0 4mm"></div>';
+  /* the headline: one line per type */
+  var head = TY.map(function(t){ var R = arr(t.funds).filter(function(f){ return f.score != null; }), st = (t.stats && t.stats.direct) || {}, O = (t.research || {}).outlook;
+    var L = R[0];
+    return '<b>' + e(t.name) + '.</b> ' + (L ? e(L.house) + ' leads (score ' + n(L.score, 1) + ', ' + fPct(L.m.r3y) + ' a year over 3 years against the type’s ' + fPct(fMed(st, 'r3y')) + ')' + (R[1] ? ', then ' + e(R[1].house) + ' and ' + (R[2] ? e(R[2].house) : '') : '') + '.' : 'No scheme has three years of NAVs.')
+      + (st.spread3y != null ? ' The top and bottom quarters are ' + n(st.spread3y, 1) + ' points a year apart, so ' + (st.spread3y > 4 ? 'the fund house matters a great deal.' : st.spread3y > 2 ? 'the fund house matters.' : 'most schemes deliver much the same.') : '')
+      + (O ? ' Outlook: <b>' + e(O.view) + '</b>.' : ''); });
+  out += S3('The Bottom Line') + updList(head);
+  if(TY.length > 1){
+    out += S3('The Types Side by Side')
+      + tbl(['Scheme Type', '1 Y', '3 Y', '5 Y', 'Worst Fall', 'Leader', 'Outlook'], TY.map(function(t){ var s0 = (t.stats && t.stats.direct) || {}, L = arr(t.funds).filter(function(f){ return f.score != null; })[0], O = (t.research || {}).outlook;
+          return { cells: [e(fShort(t.name)), fPct(fMed(s0, 'r1y')), fPct(fMed(s0, 'r3y')), fPct(fMed(s0, 'r5y')), fPct(s0.fall3y, 0), L ? e(L.house) : '—', O ? e(O.view) : '—'] }; }),
+        { num: [1, 2, 3, 4], widths: ['24%', '10%', '10%', '10%', '12%', '20%', '14%'] })
+      + '<p class="mut">Medians of the Direct plans; 3 and 5 years a year, compounded.</p>';
+  }
+  TY.forEach(function(t){
+    var F = arr(t.funds).filter(function(f){ return f.score != null; }).slice(0, 5), X = (t.research || {}).schemes || {}, st = (t.stats && t.stats.direct) || {};
+    if(!F.length) return;
+    out += S3(fShort(t.name) + ': the Five Leading Fund Houses')
+      + tbl(['#', 'Fund House · Scheme', '1 Y', '3 Y', '5 Y', 'Sortino', 'Worst Fall', 'Expense', 'Score'], F.map(function(f, i){ var k = X[f.code] || {};
+          return { cells: [String(i + 1), fundHouseLine(f), fPct(f.m.r1y), fPct(f.m.r3y), fPct(f.m.r5y), fNum(f.m.sortino), fPct(f.m.fall3y, 0), k.terDirect != null ? n(k.terDirect, 2) + '%' : '—', '<b>' + n(f.score, 1) + '</b>'] }; }),
+        { num: [0, 2, 3, 4, 5, 6, 7, 8], widths: ['5%', '33%', '9%', '9%', '9%', '9%', '10%', '8%', '8%'] })
+      + '<p class="mut">Type median: ' + fPct(fMed(st, 'r1y')) + ' (1 Y), ' + fPct(fMed(st, 'r3y')) + ' (3 Y a year), ' + fPct(fMed(st, 'r5y')) + ' (5 Y a year).</p>';
+    var w = F.slice(0, 3).map(function(f){ var fl = fundFlags(f, t, X[f.code]); return fl.length ? '<b>' + e(f.house) + ':</b> ' + e(fl.join('; ')) : ''; }).filter(Boolean);
+    if(w.length) out += '<p class="mut"><b>Watch:</b></p>' + updList(w);
+  });
+  if(K && TY.length > 1){
+    out += K.columns({ title: 'The leader of each type against the type’s median, 3 years a year', source: 'AMFI NAVs; Direct plans', unit: '%', xTitle: 'Scheme Type', yFmt: fPctFmt, wide: true,
+      categories: TY.map(function(t){ return fShort(t.name); }),
+      series: [{ name: 'Leader', values: TY.map(function(t){ var L = arr(t.funds).filter(function(f){ return f.score != null; })[0]; return L ? L.m.r3y : null; }) },
+               { name: 'Type median', values: TY.map(function(t){ return fMed((t.stats && t.stats.direct) || {}, 'r3y'); }) }],
+      note: 'How far the best-scored fund house of each type ran ahead of the type’s middle scheme over three years.' });
+  }
+  out += S3('How to Read This') + '<div class="lead"><p>The score is out of 100 against the other funds of the same type: returns (35), return for the risk taken (20), consistency against the type (20), protection in falls (15) and cost (10). Sortino is the return above the risk-free rate per unit of downside swing. A study for academic purposes and private circulation, not advice; past returns are no promise of future ones.</p></div>';
+  var built = blocksFromBody(out);
+  return packDoc(p, lang, { B: built.B, TITLES: built.TITLES, leadIn: leadIn, runHead: 'Executive Summary', docName: 'Fund Executive Summary', shellTitle: 'Mutual Fund Research — ' + DOC, noContents: true, seedPages: 3, maxPages: 12 });
+}
+
+function buildFundFacts(p, lang){
+  lang = lang || 'en';
+  var C = (p && p.compare) || {}, TY = arr(C.types), out = '', no = 0;
+  var DOC = (TY.length === 1 ? TY[0].name : 'Top 5 Scheme Types') + ': Fund Fact Sheet';
+  function S3(t){ no += 1; return sec(no < 10 ? '0' + no : String(no), t); }
+  if(window.EQCharts) window.EQCharts.resetFigures();
+  var leadIn = '<div style="height:3mm"></div>'
+    + '<div class="eyebrow en">Fund Fact Sheet &nbsp;·&nbsp; the leading Direct plans of each type</div>'
+    + '<h1 class="en" style="margin-top:1.5mm;font-size:17pt">' + e(TY.length === 1 ? TY[0].name : 'Top 5 Scheme Types') + '</h1>'
+    + '<div class="mut" style="margin-top:1mm;font-size:7.9pt">NAVs to ' + e(fDmy(C.asOf)) + (C.researchAsOf ? ' &nbsp;·&nbsp; fund facts as of ' + e(C.researchAsOf) : '') + ' &nbsp;·&nbsp; risk measures over 3 years, against the type’s average of Direct plans</div>'
+    + '<div style="height:.9mm;background:var(--accent);width:22mm;margin:3mm 0 4mm"></div>';
+  var per = TY.length === 1 ? 5 : 3;
+  TY.forEach(function(t){
+    var F = arr(t.funds).filter(function(f){ return f.score != null; }).slice(0, per), X = (t.research || {}).schemes || {}, st = (t.stats && t.stats.direct) || {}, debt = t.group === 'debt';
+    F.forEach(function(f, i){
+      var m = f.m || {}, v = m.vs || {}, k = X[f.code] || {}, ex = fundExtra(m), sp = fundSips(m), r1 = m.roll1y || {}, r3 = m.roll3y || {};
+      out += S3(fShort(t.name) + ' · ' + (i + 1) + '. ' + f.house)
+        + '<div class="lead" style="margin-bottom:1.5mm"><b>' + e(S(f.name)) + '</b><br><span class="mut">' + [k.benchmark ? 'Benchmark ' + S(k.benchmark) : null, k.manager ? 'Manager ' + S(k.manager) + (k.managerSince ? ' since ' + S(k.managerSince) : '') : null, k.exitLoad ? 'Exit load ' + S(k.exitLoad) : null].filter(Boolean).map(e).join(' · ') + '</span></div>'
+        + tbl(['Fund Facts', '', 'Returns', 'Fund', 'Type Median'], [
+            { cells: ['NAV', m.nav != null ? '₹' + n(m.nav, 2) : '—', '6 months', fPct(m.r6m), fPct(fMed(st, 'r6m'))] },
+            { cells: ['Fund size', k.aumCr != null ? '₹' + n(k.aumCr, 0) + ' Crs' : '—', '1 year', fPct(m.r1y), fPct(fMed(st, 'r1y'))] },
+            { cells: ['Expense ratio, Direct / Regular', k.terDirect != null ? n(k.terDirect, 2) + '% / ' + (k.terRegular != null ? n(k.terRegular, 2) + '%' : '—') : '—', '3 years, a year', fPct(m.r3y), fPct(fMed(st, 'r3y'))] },
+            { cells: ['Score in its type', '<b>' + n(f.score, 1) + '</b> · rank ' + f.rank, '5 years, a year', fPct(m.r5y), fPct(fMed(st, 'r5y'))] }
+          ], { num: [3, 4], widths: ['30%', '22%', '18%', '15%', '15%'] })
+        + tbl(['Risk', '', 'Consistency & Capture', ''], [
+            { cells: ['Standard deviation, a year', fPct(m.vol).replace('+', ''), 'Up-market capture', v.upCapture != null ? n(v.upCapture, 0) + '%' : '—'] },
+            { cells: ['Sharpe · Sortino', fNum(m.sharpe) + ' · ' + fNum(m.sortino), 'Down-market capture', v.downCapture != null ? n(v.downCapture, 0) + '%' : '—'] },
+            { cells: ['Alpha vs type · Beta', fPct(v.alpha) + ' · ' + fNum(v.beta), 'Rolling 1-year: worst · in profit', fPct(r1.min) + ' · ' + (r1.pos != null ? n(r1.pos, 0) + '%' : '—')] },
+            { cells: ['Treynor · R²', fNum(ex.treynor) + ' · ' + (v.rsq != null ? n(v.rsq, 0) : '—'), 'Rolling 3-year: worst · average', fPct(r3.min) + ' · ' + fPct(r3.avg)] },
+            { cells: ['Worst fall, 3 · 5 years', fPct(m.fall3y, 0) + ' · ' + fPct(m.fall5y, 0), 'Ahead of its type', v.beatType != null ? n(v.beatType, 0) + '% of rolling years' : '—'] },
+            { cells: ['Calmar · tracking error', fNum(ex.calmar) + ' · ' + (v.trackErr != null ? n(v.trackErr, 1) + '%' : '—'), 'Information ratio', fNum(v.infoRatio)] }
+          ], { widths: ['30%', '20%', '30%', '20%'] })
+        + tbl(['SIP of ₹10,000 a Month', 'Paid In', 'Worth Now', 'XIRR'], sp.map(function(x){ return { cells: [e(x.label), x.invested != null ? '₹' + n(x.invested, 0) : '—', x.value != null ? '₹' + n(x.value, 0) : '—', fPct(x.xirr)] }; }), { num: [1, 2, 3], widths: ['40%', '20%', '20%', '20%'] });
+      var pf = debt ? [['Yield to maturity', fPct(k.ytm, 2).replace('+', '')], ['Modified duration', k.modDuration != null ? n(k.modDuration, 2) + ' years' : '—'], ['AAA & sovereign', k.aaaPct != null ? n(k.aaaPct, 0) + '%' : '—'], ['Rated below AA', k.creditBelowAA != null ? n(k.creditBelowAA, 0) + '%' : '—']]
+        : [['Holdings · top 5 weight', (k.holdings != null ? n(k.holdings, 0) : '—') + ' · ' + (k.top5Weight != null ? n(k.top5Weight, 0) + '%' : '—')], ['Large · mid · small', arr(k.largeMidSmall).length ? k.largeMidSmall.map(function(x){ return x == null ? '–' : n(x, 0); }).join(' · ') + '%' : '—'], ['P/E · turnover', fNum(k.pe, 1) + ' · ' + (k.turnover != null ? n(k.turnover, 0) + '%' : '—')], ['Largest sectors', arr(k.topSectors).length ? k.topSectors.slice(0, 3).map(function(x){ return S(x.name) + ' ' + n(x.weight, 0) + '%'; }).map(e).join(', ') : '—'], ['Cash', k.cashPct != null ? n(k.cashPct, 1) + '%' : '—']];
+      var hold = arr(k.top10).slice(0, 10);
+      out += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:4mm">'
+        + tbl(['Portfolio' + (k.portfolioDate ? ' · ' + e(fDmy(k.portfolioDate)) : ''), ''], pf.map(function(x){ return { cells: [x[0], x[1]] }; }), { widths: ['55%', '45%'] })
+        + (hold.length ? tbl(['Top Holdings', 'Weight'], hold.map(function(h){ return { cells: [e(S(h.name)), n(h.weight, 1) + '%'] }; }), { num: [1], widths: ['78%', '22%'] }) : '<p class="mut">Top holdings arrive with the research tool’s reply.</p>')
+        + '</div>';
+      var fl = fundFlags(f, t, k);
+      if(fl.length) out += '<p class="mut"><b class="neg">Watch:</b> ' + e(fl.join('; ')) + '.</p>';
+    });
+  });
+  out += S3('The Measures') + '<div class="lead"><p><b>Standard deviation</b>: how widely yearly returns swing. <b>Sharpe</b>: return above the risk-free rate per unit of that swing; <b>Sortino</b>: per unit of downside swing only. <b>Alpha</b> and <b>beta</b>: the return above, and the sensitivity to, the type’s average of Direct plans (the app’s benchmark, as an official index series is not published free). <b>Treynor</b>: return above the risk-free rate per unit of beta. <b>R²</b>: how closely the fund moves with its type (near 100 with a high fee marks a closet index fund). <b>Capture</b>: how much of the type’s rises and falls the fund caught (look for up above 100, down below 100). <b>Calmar</b>: return a year over the worst fall. <b>Tracking error</b> and <b>information ratio</b>: how far the fund strays from its type, and how well that straying paid. SIP XIRR: the yearly return of ₹10,000 put in each month.</p></div>';
+  var built = blocksFromBody(out);
+  return packDoc(p, lang, { B: built.B, TITLES: built.TITLES, leadIn: leadIn, runHead: 'Fund Fact Sheet', docName: 'Fund Fact Sheet', shellTitle: 'Mutual Fund Research — ' + DOC, noContents: true, seedPages: TY.length * 2, maxPages: 40 });
+}
+
+global.EQDocs = { buildFundScreen:buildFundScreen, buildFundCompare:buildFundCompare, buildFundExec:buildFundExec, buildFundFacts:buildFundFacts, buildDeck:buildDeck, buildEventNote:buildEventNote, buildResultNote:buildResultNote, buildTearSheetDoc:buildTearSheetDoc, buildCompany:buildCompany, buildExec:buildExec, buildUpdate:buildUpdate, buildFinder:buildFinder,
                    buildCompanyExec:buildCompanyExec,
                    buildSector:buildSector,
                    charts:{ financials:chartFinancials, gauge:chartGauge,

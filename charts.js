@@ -144,6 +144,14 @@
       + ' preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img">'
       + inner + '</svg>';
   }
+  /* Build 63: text on a fill: dark on a light fill, white only on a dark one
+     (white figures on the pastel bars could hardly be read). */
+  function inkOn(fill) {
+    var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(fill || ''));
+    if (!m) return '#fff';
+    var l = (0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16)) / 255;
+    return l > 0.6 ? '#22272E' : '#fff';
+  }
   function T(x, y, s, cls, anchor, fill) {
     return '<text x="' + (+x).toFixed(1) + '" y="' + (+y).toFixed(1) + '"'
       + (anchor ? ' text-anchor="' + anchor + '"' : '')
@@ -323,7 +331,7 @@
           var v = s.values[i]; if (!isNum(v)) return;
           var y0 = f.y(base + v), y1 = f.y(base), hh = Math.abs(y1 - y0);
           body += R(x, Math.min(y0, y1), bw, hh, cols[si]);
-          if (showVals && hh > 11) body += T(x + bw / 2, (y0 + y1) / 2 + 3, vf(v), 'ax val', 'middle', '#fff');
+          if (showVals && hh > 11) body += T(x + bw / 2, (y0 + y1) / 2 + 3, vf(v), 'ax val', 'middle', inkOn(cols[si]));
           base += v;
         });
         if (showVals && opts.total !== false) body += T(x + bw / 2, f.y(base) - 3, vf(base), 'ax val', 'middle');
@@ -660,16 +668,23 @@
     yt.forEach(function (t) { body += Ln(padL, Y(t), w - padR, Y(t), C.grid, 0.6) + T(padL - 4, Y(t) + 3, fmt(t), 'ax', 'end'); });
     xt.forEach(function (t) { body += Ln(X(t), top, X(t), top + plotH, C.grid, 0.6) + T(X(t), top + plotH + 11, fmt(t), 'ax', 'middle'); });
     body += Ln(padL, top + plotH, w - padR, top + plotH, C.rule, 0.9) + Ln(padL, top, padL, top + plotH, C.rule, 0.9);
-    if (opts.yLabel) body += T(2, 9, '(' + opts.yLabel + ')', 'ax');
+    /* Build 63: the median cross the fund report's note speaks of, drawn */
+    if (isNum(opts.xMid) && opts.xMid >= xr[0] && opts.xMid <= xr[1]) body += '<line x1="' + X(opts.xMid).toFixed(1) + '" y1="' + top + '" x2="' + X(opts.xMid).toFixed(1) + '" y2="' + (top + plotH) + '" stroke="#8A97A6" stroke-width="0.7" stroke-dasharray="3 3"/>';
+    if (isNum(opts.yMid) && opts.yMid >= yr[0] && opts.yMid <= yr[1]) body += '<line x1="' + padL + '" y1="' + Y(opts.yMid).toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + Y(opts.yMid).toFixed(1) + '" stroke="#8A97A6" stroke-width="0.7" stroke-dasharray="3 3"/>';
+    if (opts.yLabel) body += T(2, 9, /^\(.*\)$/.test(opts.yLabel) ? opts.yLabel : '(' + opts.yLabel + ')', 'ax');
     if (opts.xLabel) body += T(padL + plotW / 2, h - 3, opts.xLabel, 'ax axt', 'middle');
     var placed = [];
     pts.forEach(function (p, i) {
       var col = p.emph ? C.navy : (p.color || C.series[i % C.series.length]);
-      body += '<circle cx="' + X(p.x).toFixed(1) + '" cy="' + Y(p.y).toFixed(1) + '" r="' + (p.emph ? 6 : p.label && !p.title ? 7 : 4.5)
+      /* Build 63: a label longer than a few letters (a fund house's name) no
+         longer prints in white inside the dot, where it ran onto the white
+         page; it goes beside the point in dark ink, like a title. */
+      var inDot = p.label && !p.title && String(p.label).length <= 3;
+      body += '<circle cx="' + X(p.x).toFixed(1) + '" cy="' + Y(p.y).toFixed(1) + '" r="' + (p.emph ? 6 : inDot ? 7 : p.label ? 5.5 : 4.5)
         + '" fill="' + col + '" stroke="#fff" stroke-width="0.8"/>';
-      if (p.title) {
+      if (p.title || (p.label && !inDot)) {
         var right = X(p.x) < padL + plotW * 0.66;
-        var lab = fitLabel(p.title, plotW * 0.34);
+        var lab = fitLabel(p.title || p.label, plotW * 0.34);
         var lw = lab.length * CH * 1.02, lx0 = right ? X(p.x) + 8 : X(p.x) - 8 - lw;
         /* Labels of nearby points are moved apart vertically so two names
            never print on top of each other (build 23: PNB, Union Bank and
@@ -679,7 +694,7 @@
         while (clash(ly) && tries < offs.length) { ly = base + offs[tries++]; }
         placed.push({ x1: lx0, x2: lx0 + lw, y: ly });
         if (Math.abs(ly - (Y(p.y) + 3)) > 1) body += Ln(X(p.x), Y(p.y), right ? lx0 - 1 : lx0 + lw + 1, ly - 3, '#B8C2CC', 0.5);
-        body += T(X(p.x) + (right ? 8 : -8), ly, lab, p.emph ? 'ax val' : 'ax ink', right ? 'start' : 'end');
+        body += T(X(p.x) + (right ? 8 : -8), ly, lab, p.emph || (p.label && !p.title) ? 'ax val' : 'ax ink', right ? 'start' : 'end', p.label && !p.title ? C.ink || '#1B2733' : null);
       } else if (p.label) {
         body += T(X(p.x), Y(p.y) + 3, p.label, 'ax val', 'middle', '#fff');
       }

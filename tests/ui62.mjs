@@ -91,8 +91,8 @@ ok('the street beside ours: Trendlyne’s EPS 16.5 and 18, our base ₹145', /Co
 
 console.log('\nThe wide layout');
 await p.setViewportSize({ width: 1280, height: 900 }); await p.evaluate(() => go('portfolio')); await p.waitForTimeout(300);
-ok('on a wide screen the page is wider and Portfolio sets cards side by side', await p.evaluate(() => { const w = document.querySelector('.wrap').getBoundingClientRect().width; return w > 1000 && getComputedStyle(document.getElementById('tab-portfolio')).display === 'grid'; }));
-ok('the bottom bar keeps to the page width', await p.evaluate(() => document.querySelector('.bottombar').getBoundingClientRect().width <= 1182));
+ok('on a wide screen the page is wider (build 63: one width for header, page and bar; cards one above another)', await p.evaluate(() => { const w = document.querySelector('.wrap').getBoundingClientRect().width; return w > 1000 && getComputedStyle(document.getElementById('tab-portfolio')).display !== 'grid'; }));
+ok('the bottom bar keeps to the page width', await p.evaluate(() => { const a = document.querySelector('.bottombar').getBoundingClientRect(), b = document.querySelector('.wrap').getBoundingClientRect(); return Math.abs(a.left - b.left) < 1 && Math.abs(a.right - b.right) < 1; }));
 ok('no page errors', errs.length === 0, errs.join(' | '));
 await b.close();
 console.log(`\n${ran - fail}/${ran} passed`);

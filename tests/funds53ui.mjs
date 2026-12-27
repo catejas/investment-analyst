@@ -14,7 +14,7 @@ await ctx.addInitScript(() => { try { localStorage.setItem('eq.navTest', 'on'); 
 const p = await ctx.newPage();
 const errs = [], dialogs = [];
 p.on('pageerror', (e) => errs.push(e.message.split('\n')[0]));
-p.on('dialog', (d) => { dialogs.push(d.message()); d.accept(); });
+p.on('dialog', (d) => { dialogs.push(d.message()); d.type() === 'prompt' ? d.accept('TEST note for the review') : d.accept(); });   /* build 63: Take Out / Put In asks for a note */
 await p.route('**/api.upstox.com/**', (r) => r.abort('failed'));
 await p.route('**/data/funds/**', (r) => { const f = FIX + r.request().url().split('/data/funds/')[1].split('?')[0];
   return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: 'application/json', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });
@@ -41,7 +41,7 @@ ok('"All" draws on every group\u2019s leaders, each scored within its group', aw
 await p.click('.ffrom[data-v="equity"]'); await p.waitForTimeout(200);
 const out = first[4], add = await p.evaluate((top) => fundRanked().find((r) => r.eligible && !top.includes(r.key)).key, first);
 await p.click(`.fstar[data-fk="${out}"]`); await p.waitForTimeout(150); await p.click(`.fstar[data-fk="${add}"]`); await p.waitForTimeout(150);
-ok('a star swaps a type in or out of the Top 5', await p.evaluate(() => fundTop()).then((t) => t.includes(add) && !t.includes(out) && t.length === 5));
+ok('a star swaps a type in or out of the Top 5, each change with its note (build 63)', await p.evaluate(() => fundTop()).then((t) => t.includes(add) && !t.includes(out) && t.length === 5) && await p.evaluate(([a, o]) => { const r = JSON.parse(localStorage.getItem('eq.funds')).review || []; return r.length === 2 && r.some((x) => x.key === a && x.act === 'in') && r.some((x) => x.key === o && x.act === 'out' && /TEST note/.test(x.note)); }, [add, out]) && /Your Review/i.test(await p.evaluate(() => document.getElementById('fundScreenBox').textContent)));
 await p.evaluate(() => setFold('fund:weights', true)); await p.waitForTimeout(150);
 await p.fill('#fw-returns', '0'); await p.fill('#fw-riskAdj', '0'); await p.fill('#fw-consistency', '0'); await p.fill('#fw-downside', '100'); await p.fill('#fw-outlook', '0');
 await p.click('#btnFundFwSave'); await p.waitForTimeout(200);
@@ -75,11 +75,11 @@ const reply = 'Part 1\n```json\n' + JSON.stringify({ fundResearch: { part: '1 of
   managers: [{ name: 'TEST Manager 0', schemes: [T0.codes[0]], experienceYears: 20, career: 'TEST career', trackRecord: [{ fund: 'TEST Old Fund', from: '2006', to: '2016', cagr: 15, benchmarkCagr: 12 }] }],
   schemes: T0.codes.map((c, i) => ({ code: c, aumCr: 5000 + i * 1000, terDirect: 0.5 + i * 0.1, terRegular: 1.5 + i * 0.1, manager: 'TEST Manager ' + i, managerSince: '2018', top5Weight: 25, largeMidSmall: [60, 25, 15], pe: 30 })) } }) + '\n```';
 await p.fill('#fundReply', reply); await p.click('#btnFundRead'); await p.waitForTimeout(300);
-ok('the reply read and kept: fund facts and outlook for the type', new RegExp('Read 1 part: ' + T0.name.replace(/[()&]/g, '.') + ' \\(' + T0.codes.length + ' funds\\)').test(await p.evaluate(() => document.getElementById('fundReplyMsg').textContent)) && await p.evaluate((k) => JSON.parse(localStorage.getItem('eq.funds')).research.types[k].outlook.view, k0) === 'positive');
+ok('the reply read and kept: fund facts and outlook for the type', new RegExp('Read 1 scheme type: ' + T0.name.replace(/[()&]/g, '.') + ' \\(' + T0.codes.length + ' funds\\)').test(await p.evaluate(() => document.getElementById('fundReplyMsg').textContent)) && await p.evaluate((k) => JSON.parse(localStorage.getItem('eq.funds')).research.types[k].outlook.view, k0) === 'positive');
 ok('the outlook now counts in the screen’s score', await p.evaluate((k) => fundRanked().find((r) => r.key === k).pillars.outlook, k0) === 85);
 await p.click(`#fundTopBox [data-fcmp="${k0}"]`); await p.waitForTimeout(800);
 const cmp = await p.evaluate(() => document.getElementById('fundCmpBox').innerText);
-ok('Compare Fund Houses opens that type: every fund house, 6 M to 5 Y, score', (await p.evaluate(() => currentRoute())) === 'fundcompare' && cmp.includes(T0.name) && /6 M\s+1 Y\s+3 Y\s+5 Y/.test(cmp) && /Sharpe/.test(cmp), cmp.slice(0, 200));
+ok('Compare Fund Houses opens that type: every fund house, 6 M to 5 Y, score', (await p.evaluate(() => currentRoute())) === 'fundcompare' && cmp.includes(T0.name) && /6 M\s+1 Y\s+3 Y\s+5 Y\s+Score/.test(cmp), cmp.slice(0, 400));
 await p.click('.fpv[data-v="regular"]'); await p.waitForTimeout(300);
 ok('the same table for the Regular plans', /Regular schemes from/.test(await p.evaluate(() => document.getElementById('fundCmpBox').innerText)));
 await p.click(`#fundCmpBox [data-doc="fundcompare-${k0}"][data-act="make"]`);
