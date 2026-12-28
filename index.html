@@ -829,6 +829,10 @@ html:not(.legacy-nav) body{padding-bottom:calc(76px + env(safe-area-inset-bottom
 .ftbl tr.top td{background:var(--seg-soft);} .ftbl td small{display:block;color:var(--ink3);font-size:11px;}
 .ftbl .pos{color:var(--pos,#1E7A47);} .ftbl .neg{color:var(--neg,#B3261E);}
 .fgroup{margin:14px 0 4px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--seg-ink);text-transform:uppercase;}
+.ftbl.ftype{table-layout:fixed;width:100%;min-width:0;} .ftbl.ftype col.c-n{width:6%;} .ftbl.ftype col.c-h{width:28%;} .ftbl.ftype col.c-p{width:12.5%;} .ftbl.ftype col.c-s{width:9%;} .ftbl.ftype col.c-t{width:7%;}
+.ftbl.ftype td, .ftbl.ftype th{padding-left:2px;padding-right:2px;overflow:hidden;} .ftbl.ftype td b{display:block;overflow-wrap:anywhere;word-break:break-word;hyphens:auto;} .ftbl.ftype th:nth-child(2){white-space:normal;} .ftbl.ftype th button.fsper{background:none;border:1px solid var(--line);border-radius:8px;padding:3px 4px;font:inherit;color:inherit;cursor:pointer;white-space:nowrap;} .ftbl.ftype th.on button.fsper{background:var(--seg-ink);color:#fff;border-color:var(--seg-ink);} .ftbl.ftype td.on{background:var(--seg-soft);font-weight:700;} .ftbl.ftype th small{display:block;font-weight:600;font-size:10px;}
+.ftbl.ftype .fstar{min-width:0;width:100%;max-width:34px;padding:4px 0;}
+@media (max-width:560px){ .ftbl.ftype{font-size:11px;} .ftbl.ftype col.c-h{width:24%;} .ftbl.ftype col.c-p{width:12.5%;} .ftbl.ftype col.c-s{width:12%;} .ftbl.ftype col.c-t{width:9%;} .ftbl.ftype col.c-n{width:5%;} .ftbl.ftype th button.fsper{padding:3px 2px;} .ftbl.ftype th:nth-last-child(-n+2){font-size:9.5px;letter-spacing:-.2px;} }
 .ftbl.fcmp{table-layout:fixed;width:100%;min-width:0;} .ftbl.fcmp col.c-n{width:7%;} .ftbl.fcmp col.c-h{width:33%;} .ftbl.fcmp col.c-p{width:11%;} .ftbl.fcmp col.c-s{width:9%;} .ftbl.fcmp col.c-f{width:7%;}
 .ftbl.fcmp td, .ftbl.fcmp th{padding-left:3px;padding-right:3px;} .ftbl.fcmp td small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;} .ftbl.fcmp td b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .ftbl.fcmp th button.fcper{background:none;border:0;padding:2px 0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;} .ftbl.fcmp th.on, .ftbl.fcmp td.on{background:var(--seg-soft);} .ftbl.fcmp th small{display:block;font-weight:600;font-size:10px;}
@@ -879,7 +883,7 @@ html.locked .wrap, html.locked header, html.locked .bottombar{visibility:hidden;
 }
 </style>
 <script>try{ if(localStorage.getItem('eq.lock') && (!navigator.webdriver || localStorage.getItem('eq.lockTest') === 'on')){ var u = +sessionStorage.getItem('ia.unlockedAt') || 0, h = +sessionStorage.getItem('ia.hiddenAt') || 0; if(!u || (h && Date.now() - h >= 300000)) document.documentElement.classList.add('locked'); } }catch(e){}</script>
-<script>window.APP_BUILD="27-12-2026.63";</script>
+<script>window.APP_BUILD="28-12-2026.64";</script>
 </head>
 <body>
 
@@ -6764,7 +6768,7 @@ function fundResearch(key){ var r = FUNDS.research && FUNDS.research.types; retu
 function fundRanked(){
   if(!FUND_INDEX) return [];
   var types = FUND_INDEX.types.map(function(t){ var r = fundResearch(t.key); return Object.assign({}, t, { outlook: r && r.outlook }); });
-  var R = EQ.funds.scoreTypes(types, { weights: FUNDS.weights, plan: FUNDS.plan || 'direct' });
+  var R = EQ.funds.scoreTypes(types, { weights: FUNDS.weights, plan: FUNDS.plan || 'direct', period: FUNDS.screenPeriod || null });
   var by = {}; types.forEach(function(t){ by[t.key] = t; });
   return R.map(function(r){ var t = by[r.key]; return Object.assign(r, { st: t.stats && t.stats[FUNDS.plan || 'direct'], stats: t.stats, gap: t.gap, outlook: t.outlook, houses: t.houses, schemes: t.schemes }); });
 }
@@ -6818,23 +6822,30 @@ function renderFundScreen(){
     + '<div class="hint" style="margin:6px 0 2px;font-weight:700;">Plan</div>' + chips('fplan', FUNDS.plan || 'direct', [['direct', 'Direct'], ['regular', 'Regular']])
     + '<div class="hint" style="margin:6px 0 2px;"><b>Top 5 From</b> · each type is scored against its own group</div>' + chips('ffrom one', FUNDS.topFrom || 'equity', [['all', 'All'], ['equity', 'Equity'], ['hybrid', 'Hybrid'], ['index', 'Index & ETFs'], ['debt', 'Debt']]);
   /* Build 54: the Top 5 shown; every other type in a folded box (as the Sector Finder shows its Top 3). */
+  /* Build 64 (Tejas, 28-12-2026): 6 M, 1 Y, 3 Y and 5 Y are buttons that rank the
+     types on that period; the table fits a phone screen without sideways scrolling. */
+  var SP = FUNDS.screenPeriod || '', spLab = { '': 'All Periods', r6m: '6 M', r1y: '1 Y', r3y: '3 Y', r5y: '5 Y' };
+  h += '<div class="hint" style="margin:6px 0 2px;font-weight:700;">Rank On</div>' + chips('fsper one', SP, [['', 'All'], ['r6m', '6 M'], ['r1y', '1 Y'], ['r3y', '3 Y'], ['r5y', '5 Y']]);
   var row = function(r){ var s = r.st || {}, on = top.indexOf(r.key) >= 0, md = function(k){ return s[k] ? s[k].median : null; };
-    return '<tr class="' + (on ? 'top' : '') + '"><td>' + (r.eligible ? r.groupRank : '—') + '</td><td><b>' + esc(r.name) + '</b><small>' + (s.schemes || 0) + ' schemes · ' + (s.houses || 0) + ' houses' + (r.why ? ' · ' + esc(r.why) : '') + '</small></td>'
-      + ['r6m', 'r1y', 'r3y', 'r5y'].map(function(k){ return '<td class="' + pctCls(md(k)) + '">' + pctTxt(md(k)) + '</td>'; }).join('')
+    return '<tr class="' + (on ? 'top' : '') + '"><td>' + (r.eligible ? r.groupRank : '—') + '</td><td><b>' + esc(r.name) + '</b><small>' + (s.schemes || 0) + ' schemes' + (r.why ? ' · ' + esc(r.why) : '') + '</small></td>'
+      + ['r6m', 'r1y', 'r3y', 'r5y'].map(function(k){ return '<td class="' + pctCls(md(k)) + (SP === k ? ' on' : '') + '">' + pctTxt(md(k)) + '</td>'; }).join('')
       + '<td><b>' + (r.score == null ? '—' : r.score.toFixed(1)) + '</b></td><td>' + (r.eligible ? '<button type="button" class="fstar' + (on ? ' on' : '') + '" data-fk="' + r.key + '" aria-label="' + (on ? 'Rank ' + (top.indexOf(r.key) + 1) + ' in the Top 5, tap to take out' : 'Put in the Top 5') + '">' + (on ? top.indexOf(r.key) + 1 : '+') + '</button>' : '') + '</td></tr>'; };
-  var head = '<tr><th>#</th><th>Scheme Type</th><th>6 M</th><th>1 Y</th><th>3 Y</th><th>5 Y</th><th>Score</th><th>Top 5</th></tr>';
+  var head = '<colgroup><col class="c-n"><col class="c-h"><col class="c-p"><col class="c-p"><col class="c-p"><col class="c-p"><col class="c-s"><col class="c-t"></colgroup><tr><th>#</th><th>Scheme Type</th>'
+    + [['r6m', '6 M'], ['r1y', '1 Y'], ['r3y', '3 Y'], ['r5y', '5 Y']].map(function(x){ return '<th class="' + (SP === x[0] ? 'on' : '') + '"><button type="button" class="fsper" data-v="' + (SP === x[0] ? '' : x[0]) + '" title="Rank on ' + x[1] + '">' + x[1] + '</button></th>'; }).join('')
+    + '<th>Score' + (SP ? '<small>' + spLab[SP] + '</small>' : '') + '</th><th>Top</th></tr>';
   var byK = {}; R.forEach(function(r){ byK[r.key] = r; });
   /* Build 63 (Tejas, 26-12-2026): Update, Import, and Take Out / Put In with a note, as on the Sector Finder */
   var RV = (FUNDS.review || []).filter(function(x){ return byKeyOf(R, x.key); });
-  h += '<div class="btnrow" style="margin-top:10px;"><button type="button" class="btn" id="btnFundUpdate">Update</button><button type="button" class="btn" id="btnFundScrFile">Import</button><input type="file" id="fundScrFileIn" accept=".json,.txt,application/json,text/plain" hidden></div>'
+  h += '<div class="btnrow oneline" style="margin-top:10px;display:flex;gap:8px;"><button type="button" class="btn sm" id="btnFundUpdate" style="flex:1">Update</button><button type="button" class="btn sm" id="btnFundScrFile" style="flex:1">Import</button><input type="file" id="fundScrFileIn" accept=".json,.txt,application/json,text/plain" hidden></div>'
     + '<p class="hint" style="margin:2px 0 0;">Update reloads the latest weekly NAV study, shows what moved, and copies the update prompt for the Top 5\u2019s fund facts. Import reads the .json file your AI tool sends back.' + (FUNDS.updatedAt ? ' Last update ' + isoDmy(FUNDS.updatedAt) + '.' : '') + '</p>'
     + (FUNDS.lastMoves && FUNDS.lastMoves.length ? '<div class="note" style="margin:6px 0;"><b>Since the last update:</b> ' + FUNDS.lastMoves.map(esc).join('; ') + '.</div>' : '');
-  h += fundDriftNote(R) + '<div class="fgroup">Top 5 Scheme Types' + (fundApproved() ? ' · approved' : '') + '</div><div class="fscroll"><table class="ftbl">' + head + top.map(function(k){ return byK[k] ? row(byK[k]) : ''; }).join('') + '</table></div>';
+  h += fundDriftNote(R) + '<div class="fgroup">Top 5 Scheme Types' + (fundApproved() ? ' · approved' : '') + '</div><div class="fscroll"><table class="ftbl ftype">' + head + top.map(function(k){ return byK[k] ? row(byK[k]) : ''; }).join('') + '</table></div>'
+    + '<p class="hint" style="margin-top:4px;">' + (SP ? 'Ranked on ' + spLab[SP] + ' returns, with risk, consistency, falls and outlook as before. Tap ' + spLab[SP] + ' again for all periods.' : 'Ranked on all four periods, the longer counting more. Tap 6 M, 1 Y, 3 Y or 5 Y to rank on one period.') + (fundApproved() ? ' Your approved Top 5 stays; only its order follows the period.' : '') + '</p>';
   var rest = R.filter(function(r){ return top.indexOf(r.key) < 0; });
   h += '<details class="fold" data-fold="fund:all" style="margin-top:12px;"><summary>All Other Scheme Types <span class="fs-r">' + rest.length + ', by group</span></summary><div class="fold-body">';
   EQ.funds.GROUPS.forEach(function(g){
     var G = rest.filter(function(r){ return r.group === g[0]; }); if(!G.length) return;
-    h += '<div class="fgroup">' + esc(g[1]) + '</div><div class="fscroll"><table class="ftbl">' + head + G.map(row).join('') + '</table></div>';
+    h += '<div class="fgroup">' + esc(g[1]) + '</div><div class="fscroll"><table class="ftbl ftype">' + head + G.map(row).join('') + '</table></div>';
   });
   h += '</div></details>';
   if(RV.length) h += '<details class="fold" data-fold="fund:review" style="margin-top:12px;" open><summary>Your Review <span class="fs-r">' + RV.length + ' note' + (RV.length === 1 ? '' : 's') + '</span></summary><div class="fold-body">'
@@ -6996,6 +7007,7 @@ document.addEventListener('click', function(ev){
   if((x = t.closest('.fplan'))){ FUNDS.plan = x.getAttribute('data-v'); fundsSave(); renderFundScreen(); return; }
   if((x = t.closest('.ffrom'))){ FUNDS.topFrom = x.getAttribute('data-v'); FUNDS.picks = []; fundsSave(); renderFundScreen(); return; }
   if((x = t.closest('.fpv'))){ FUND_PLAN_VIEW = x.getAttribute('data-v'); renderFundCompare(); return; }
+  if((x = t.closest('.fsper'))){ FUNDS.screenPeriod = x.getAttribute('data-v') || ''; fundsSave(); renderFundScreen(); renderFundFlow(); return; }
   if((x = t.closest('.fcper'))){ FUND_CMP_PERIOD = x.getAttribute('data-v') || ''; renderFundCompare(); return; }
   if((x = t.closest('.fstar'))){
     if(fundApproved()){ alert('The Top 5 is approved. Withdraw the approval first to change it.'); return; }

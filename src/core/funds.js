@@ -384,6 +384,9 @@ export function scoreTypes(types, opts = {}) {
     return all;
   }
   const W = normWeights(opts.weights), plan = opts.plan || 'direct';
+  /* Build 64 (Tejas, 28-12-2026): opts.period ranks the types on that period's
+     returns (6 M, 1 Y, 3 Y or 5 Y); the other pillars stay as they are. */
+  const period = PERIODS.some(([k]) => k === opts.period) ? opts.period : null;
   const T = types.map((t) => ({ ...t, s: t.stats && t.stats[plan] })).filter((t) => t.s);
   const col = (f) => T.map((t) => { try { const v = f(t.s, t); return v == null || !isFinite(v) ? null : v; } catch (e) { return null; } });
   const P = {}; for (const [k] of PERIODS) P[k] = pct(col((s) => s[k].median));
@@ -392,7 +395,7 @@ export function scoreTypes(types, opts = {}) {
   const fall = pct(col((s) => s.fall3y)), vol = pct(col((s) => s.vol), false);
   const OUT = { positive: 85, neutral: 50, cautious: 20 };
   const rows = T.map((t, i) => {
-    const ret = wavg(PERIODS.map(([k]) => [P[k][i] == null && k === 'r5y' && t.s.r3y && t.s.r3y.median != null ? 50 : P[k][i], RET_W[k]]));
+    const ret = period ? P[period][i] : wavg(PERIODS.map(([k]) => [P[k][i] == null && k === 'r5y' && t.s.r3y && t.s.r3y.median != null ? 50 : P[k][i], RET_W[k]]));
     const p = {
       returns: ret == null ? null : Math.round(ret),
       riskAdj: wavg([[sharpe[i], 0.6], [sortino[i], 0.4]]),
@@ -400,10 +403,13 @@ export function scoreTypes(types, opts = {}) {
       downside: wavg([[fall[i], 0.6], [vol[i], 0.4]]),
       outlook: t.outlook && OUT[t.outlook.view] != null ? OUT[t.outlook.view] : 50,
     };
+    if (period) for (const k of ['riskAdj', 'consistency', 'downside']) if (p[k] == null) p[k] = 50;
     for (const k in p) if (p[k] != null) p[k] = Math.round(p[k]);
     const has3y = t.s.r3y && t.s.r3y.median != null;
-    const score = has3y ? Math.round(wavg(TYPE_PILLARS.map(([k]) => [p[k], W[k]])) * 10) / 10 : null;
-    return { key: t.key, name: t.name, group: t.group, pillars: p, score, eligible: has3y && t.s.schemes >= 3, why: !has3y ? 'Under three years of NAVs' : t.s.schemes < 3 ? 'Fewer than three schemes' : '' };
+    const hasP = period ? !!(t.s[period] && t.s[period].median != null) : has3y;
+    const score = hasP ? Math.round(wavg(TYPE_PILLARS.map(([k]) => [p[k], W[k]])) * 10) / 10 : null;
+    const pl = { r6m: 'six months', r1y: 'a year', r3y: 'three years', r5y: 'five years' };
+    return { key: t.key, name: t.name, group: t.group, pillars: p, score, period, eligible: hasP && t.s.schemes >= 3, why: !hasP ? 'Under ' + (period ? pl[period] : 'three years') + ' of NAVs' : t.s.schemes < 3 ? 'Fewer than three schemes' : '' };
   });
   rows.sort((a, b) => (b.eligible - a.eligible) || ((b.score ?? -1) - (a.score ?? -1)));
   rows.forEach((r, i) => { r.rank = i + 1; });
