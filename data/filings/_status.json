@@ -1,7 +1,7 @@
 {
- "at": "2026-12-28T08:09:44.118Z",
- "tried": 199,
- "written": 194,
+ "at": "2026-12-29T08:22:19.429Z",
+ "tried": 300,
+ "written": 295,
  "failed": [
   "ACCELYA: NSE: no answer from NSE in 25 s; Groww: no page found for \"Accelya Solutions India Limited\"",
   "HUHTAMAKI: NSE: no answer from NSE in 25 s; Groww: no page found for \"Huhtamaki India Limited\"",
@@ -15,12 +15,12 @@
    "failed": 3
   },
   "screener": {
-   "ok": 194,
-   "failed": 5
+   "ok": 290,
+   "failed": 10
   },
   "groww": {
-   "ok": 171,
-   "failed": 28
+   "ok": 250,
+   "failed": 50
   }
  },
  "known": 1907
