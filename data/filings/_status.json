@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T11:20:28.361Z",
+ "at": "2026-12-30T07:56:13.617Z",
  "tried": 300,
  "written": 295,
  "failed": [
@@ -15,12 +15,12 @@
    "failed": 3
   },
   "screener": {
-   "ok": 286,
-   "failed": 14
+   "ok": 288,
+   "failed": 12
   },
   "groww": {
-   "ok": 248,
-   "failed": 52
+   "ok": 246,
+   "failed": 54
   }
  },
  "known": 1907
